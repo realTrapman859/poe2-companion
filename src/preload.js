@@ -1,0 +1,32 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+const on = (channel) => (fn) => {
+  const h = (_e, v) => fn(v);
+  ipcRenderer.on(channel, h);
+  return () => ipcRenderer.removeListener(channel, h);
+};
+
+contextBridge.exposeInMainWorld('api', {
+  info: () => ipcRenderer.invoke('app:info'),
+  getStore: () => ipcRenderer.invoke('store:get'),
+  setStore: (patch) => ipcRenderer.invoke('store:set', patch),
+  fetchBuilds: () => ipcRenderer.invoke('builds:fetch'),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  openExternal: (url) => ipcRenderer.invoke('open:external', url),
+  onUpdateAvailable: on('update:available'),
+  onUpdateNone: on('update:none'),
+  onUpdateProgress: on('update:progress'),
+  onUpdateReady: on('update:ready'),
+  onUpdateError: on('update:error'),
+  onBuildsUpdated: on('builds:updated'),
+  dev: {
+    saveToken: (t) => ipcRenderer.invoke('dev:saveToken', t),
+    checkToken: () => ipcRenderer.invoke('dev:checkToken'),
+    releases: () => ipcRenderer.invoke('dev:releases'),
+    test: (r) => ipcRenderer.invoke('dev:test', r),
+    publish: (o) => ipcRenderer.invoke('dev:publish', o),
+    rollback: (r) => ipcRenderer.invoke('dev:rollback', r),
+    openFolder: () => ipcRenderer.invoke('dev:openFolder')
+  }
+});

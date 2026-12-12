@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "updated": "2026-12-12",
+  "note": "Starter list based on the Mobalytics 0.5 League Starter tier list (S and A tier). Open each build to see the full guide on Mobalytics.",
+  "sources": [
+    { "name": "Mobalytics tier list", "url": "https://mobalytics.gg/poe-2/tier-list" }
+  ],
+  "builds": [
+    { "id": "m05-deadeye", "name": "Deadeye", "cls": "Ranger", "asc": "Deadeye", "tier": "S", "tags": ["League starter", "S-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-infernalist", "name": "Infernalist", "cls": "Witch", "asc": "Infernalist", "tier": "S", "tags": ["League starter", "S-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-tactician", "name": "Tactician", "cls": "Mercenary", "asc": "Tactician", "tier": "S", "tags": ["League starter", "S-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-gemling", "name": "Gemling Legionnaire", "cls": "Mercenary", "asc": "Gemling Legionnaire", "tier": "S", "tags": ["League starter", "S-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-martial-artist", "name": "Martial Artist", "cls": "", "asc": "Martial Artist", "tier": "S", "tags": ["League starter", "S-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-spirit-walker", "name": "Spirit Walker", "cls": "", "asc": "Spirit Walker", "tier": "S", "tags": ["League starter", "S-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-amazon", "name": "Amazon", "cls": "Huntress", "asc": "Amazon", "tier": "A", "tags": ["League starter", "A-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-blood-mage", "name": "Blood Mage", "cls": "Witch", "asc": "Blood Mage", "tier": "A", "tags": ["League starter", "A-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-varashta", "name": "Disciple of Varashta", "cls": "Sorceress", "asc": "Disciple of Varashta", "tier": "A", "tags": ["League starter", "A-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-lich", "name": "Lich", "cls": "Witch", "asc": "Lich", "tier": "A", "tags": ["League starter", "A-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" },
+    { "id": "m05-oracle", "name": "Oracle", "cls": "Druid", "asc": "Oracle", "tier": "A", "tags": ["League starter", "A-Tier"], "added": "2026-12-12", "url": "https://mobalytics.gg/poe-2/tier-list" }
+  ]
+}

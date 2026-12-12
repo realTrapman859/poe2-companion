@@ -1,0 +1,652 @@
+/* POE2 Companion — renderer. Plain JS, no frameworks. */
+'use strict';
+
+// ---------- icons ----------
+const P = {
+  star: '<path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/>',
+  skull: '<path d="M12 2.5c-5 0-9 3.6-9 8.2 0 2.7 1.4 5.1 3.6 6.6V20a1.5 1.5 0 0 0 1.5 1.5h1.6v-2.6h1.4v2.6h1.8v-2.6h1.4v2.6h1.6A1.5 1.5 0 0 0 17.4 20v-2.7c2.2-1.5 3.6-3.9 3.6-6.6 0-4.6-4-8.2-9-8.2z"/><circle cx="8.6" cy="11.4" r="2"/><circle cx="15.4" cy="11.4" r="2"/><path d="M12 14.2l-1.1 2h2.2z"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  code: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
+  down: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  fwd: '<path d="M9 6l6 6-6 6"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M14 9l2 2"/>',
+  shield: '<path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  // class sigils
+  Ranger: '<path d="M5 3c8 3 13 8 16 16"/><path d="M5 3c-1 6 1 12 6 16M3 21L17 7M13 7h4v4"/>',
+  Huntress: '<path d="M3 21L19 5M15 3l6 0 0 6M8 12l4 4M5 15l4 4"/>',
+  Warrior: '<path d="M14 3l7 7-4 4-7-7z"/><path d="M12 9L3 18l3 3 9-9"/>',
+  Witch: '<path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 1-9z"/>',
+  Sorceress: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  Mercenary: '<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5"/>',
+  Monk: '<circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="12" cy="16.5" r="1.2"/>',
+  Druid: '<path d="M5 19c0-9 6-15 15-15 0 9-6 15-15 15z"/><path d="M5 19L14 10"/>',
+  Other: '<path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/>'
+};
+const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.Other}</svg>`;
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (sel) => document.querySelector(sel);
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+const CLASSES = ['Warrior', 'Ranger', 'Huntress', 'Witch', 'Sorceress', 'Mercenary', 'Monk', 'Druid'];
+const ACTS = ['Act 1', 'Act 2', 'Act 3', 'Act 4', 'Interludes', 'Endgame maps'];
+const BANDS = [['1–15', 1, 15], ['16–30', 16, 30], ['31–45', 31, 45], ['46–60', 46, 60], ['61–80', 61, 80], ['81–100', 81, 100]];
+const THEMES = [
+  { id: 'ember', name: 'Ember', bg: '#0D0B0A', c: ['#D9AE5E', '#211B16', '#EEE7DA'], ic: 'star' },
+  { id: 'frost', name: 'Frost Skull', bg: '#060D18', c: ['#4CC3FF', '#10223A', '#E4F2FF'], ic: 'skull' },
+  { id: 'blood', name: 'Blood Moon', bg: '#0E0707', c: ['#E04848', '#261212', '#F6E6E6'], ic: 'skull' },
+  { id: 'toxic', name: 'Toxic', bg: '#070B07', c: ['#8EE04A', '#152015', '#E9F7E3'], ic: 'Druid' },
+  { id: 'void', name: 'Void', bg: '#0A0712', c: ['#A97CFF', '#1C1530', '#EEE8FF'], ic: 'Sorceress' },
+  { id: 'ash', name: 'Ash (light)', bg: '#EDEAE4', c: ['#8A5A1F', '#FFFFFF', '#221E1A'], ic: 'star' }
+];
+const ACCENTS = ['', '#D9AE5E', '#4CC3FF', '#E04848', '#8EE04A', '#A97CFF', '#FF8A3D', '#F06CC0'];
+const SITES = {
+  mob: { name: 'Mobalytics', home: 'https://mobalytics.gg/poe-2', links: [['Home', 'https://mobalytics.gg/poe-2'], ['Tier list', 'https://mobalytics.gg/poe-2/tier-list'], ['Classes', 'https://mobalytics.gg/poe-2/classes']] },
+  ninja: { name: 'poe.ninja', home: 'https://poe.ninja/poe2/builds', links: [['Builds', 'https://poe.ninja/poe2/builds'], ['Home', 'https://poe.ninja/poe2']] }
+};
+
+// ---------- api (real in the app, pretend in a plain browser preview) ----------
+const api = window.api || makeMockApi();
+
+// ---------- state ----------
+const S = {
+  info: { version: '?', dev: false }, data: null, builds: { builds: [] }, newIds: new Set(),
+  view: 'builds', cls: 'All', cat: 'all', q: '', charMenu: false,
+  update: null, updDismissed: false, updProgress: null, refreshing: false, lastRefresh: null, band: 0,
+  dev: { releases: [], sel: null, required: false, notes: '', busy: '', status: null, tokenInfo: null }
+};
+const cur = () => S.data.characters.find((c) => c.id === S.data.settings.activeChar) || S.data.characters[0];
+const allBuilds = () => [...(S.builds.builds || []), ...(S.data.savedBuilds || []).map((b) => ({ ...b, mine: true }))];
+const findBuild = (id) => allBuilds().find((b) => b.id === id);
+
+function save(patch) {
+  S.data = { ...S.data, ...patch };
+  api.setStore(patch).catch((e) => toast('Could not save: ' + e.message, true));
+}
+function saveSettings(p) { save({ settings: { ...S.data.settings, ...p } }); }
+function saveChar(p) {
+  const id = cur().id;
+  save({ characters: S.data.characters.map((c) => (c.id === id ? { ...c, ...p } : c)) });
+}
+
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  $('#toast-root').appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+
+function applyTheme() {
+  const s = S.data.settings, html = document.documentElement;
+  html.dataset.theme = s.theme || 'ember';
+  if (s.accent) { html.style.setProperty('--accent', s.accent); html.style.setProperty('--accent2', s.accent); html.style.setProperty('--soft', s.accent + '22'); html.style.setProperty('--glow', s.accent + '55'); }
+  else ['--accent', '--accent2', '--soft', '--glow'].forEach((v) => html.style.removeProperty(v));
+}
+const brandIcon = () => (['frost', 'blood'].includes(S.data.settings.theme) ? 'skull' : 'star');
+
+// ---------- title bar ----------
+function renderTitle() {
+  const c = cur();
+  const stamp = S.lastRefresh ? 'Updated ' + timeAgo(S.lastRefresh) : '';
+  $('#titlebar').innerHTML = `
+    <div class="brand">${icon(brandIcon())}<span>POE2 Companion</span><span class="v">v${esc(S.info.version)}</span></div>
+    <div class="grow"></div>
+    ${S.update && S.updDismissed ? `<button class="upd-pill" data-act="show-update">${icon('down')} Update ${esc(S.update.version)}</button>` : ''}
+    <div class="no-drag" style="position:relative">
+      <button class="char-btn" data-act="char-menu" aria-haspopup="menu" aria-expanded="${S.charMenu}">
+        <span class="avatar">${icon(c.cls || 'Other')}</span>
+        <span class="n">${esc(c.name)}</span><span class="s">${esc(c.cls || 'No class')} · Lv ${c.level}</span>${icon('chev')}
+      </button>
+      ${S.charMenu ? `<div class="menu" role="menu" style="right:0">
+        ${S.data.characters.map((x) => `<button role="menuitem" data-act="pick-char" data-id="${x.id}" aria-current="${x.id === c.id}"><span class="avatar">${icon(x.cls || 'Other')}</span><span class="grow">${esc(x.name)}</span><span class="muted">${esc(x.cls || '')} · ${x.level}</span></button>`).join('')}
+        <div class="sep"></div>
+        <button role="menuitem" data-act="new-char">${icon('plus')} Add character</button>
+        <button role="menuitem" data-act="go" data-v="chars">${icon('users')} Manage characters</button>
+      </div>` : ''}
+    </div>
+    <button class="btn primary ${S.refreshing ? 'spin' : ''}" data-act="refresh" title="Get the newest builds and check for app updates">${icon('refresh')} Refresh</button>
+    <span class="stamp no-drag">${esc(stamp)}</span>`;
+}
+
+// ---------- banner ----------
+function renderBanner() {
+  const u = S.update, el = $('#banner');
+  if (!u || u.required || S.updDismissed) { el.innerHTML = S.updProgress != null && !u?.required ? progressBanner() : ''; renderRequired(); return; }
+  el.innerHTML = S.updProgress != null ? progressBanner() : `
+    <div class="banner">${icon('down')}
+      <div class="t"><strong>Update available — v${esc(u.version)}.</strong> <span class="muted">${esc(firstLine(u.notes) || 'See what\'s new in the patch notes.')}</span></div>
+      <button class="btn ghost small" data-act="notes">Patch notes</button>
+      <button class="btn primary small" data-act="install">Update</button>
+      <button class="btn ghost small" data-act="dismiss">Not now</button>
+    </div>`;
+  renderRequired();
+}
+function progressBanner() {
+  return `<div class="banner">${icon('down')}<div class="t"><strong>Downloading update…</strong>
+    <div class="bar" style="margin-top:6px;max-width:420px"><i style="width:${S.updProgress || 0}%"></i></div></div><span class="muted">${S.updProgress || 0}%</span></div>`;
+}
+function renderRequired() {
+  const root = $('#modal-root');
+  if (S.update && S.update.required) {
+    root.innerHTML = `<div class="overlay"><div class="modal required" role="dialog" aria-modal="true" aria-labelledby="rq">
+      <div class="row">${icon('shield')}<h2 id="rq" class="h1" style="font-size:22px">Update required</h2></div>
+      <p class="muted" style="margin:0">Version ${esc(S.update.version)} is needed to keep using POE2 Companion.</p>
+      ${S.update.notes ? `<pre class="input" style="white-space:pre-wrap;margin:0;padding:12px">${esc(S.update.notes)}</pre>` : ''}
+      ${S.updProgress != null ? `<div class="bar"><i style="width:${S.updProgress}%"></i></div><span class="muted">${S.updProgress}% — the app restarts by itself when it's done.</span>`
+        : '<button class="btn primary" data-act="install">Update now</button>'}
+    </div></div>`;
+  } else if (root.dataset.kind === 'required') root.innerHTML = '';
+  root.dataset.kind = S.update && S.update.required ? 'required' : '';
+}
+
+// ---------- sidebar ----------
+function renderSidebar() {
+  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
+  const n = allBuilds().filter((b) => S.newIds.has(b.id)).length;
+  $('#sidebar').innerHTML = items.map(([v, ic, label]) =>
+    `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}${label}${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`).join('') +
+    (S.info.dev ? `<div class="side-sep"></div><button class="nav" data-act="go" data-v="dev" aria-current="${S.view === 'dev' ? 'page' : 'false'}">${icon('code')}Dev Panel<span class="tag">ONLY YOU</span></button>` : '') +
+    `<div class="side-foot">${icon('shield')}<div><b>Ban-safe.</b> This app never touches the game, its files or your keys.</div></div>`;
+}
+
+// ---------- views ----------
+function render() {
+  applyTheme(); renderTitle(); renderBanner(); renderSidebar();
+  const web = S.view === 'mob' || S.view === 'ninja';
+  $('#content').hidden = web;
+  $('#sites').classList.toggle('on', web);
+  document.querySelectorAll('.site').forEach((el) => el.classList.toggle('off', el.dataset.site !== S.view));
+  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+}
+
+function viewBuilds() {
+  const c = cur();
+  const all = allBuilds();
+  const q = S.q.trim().toLowerCase();
+  let list = all.filter((b) => (S.cls === 'All' || b.cls === S.cls) && (!q || [b.name, b.asc, b.cls, ...(b.tags || [])].join(' ').toLowerCase().includes(q)));
+  const cats = [['all', 'All builds'], ['top', 'Top tier'], ['newest', 'Newest'], ['starter', 'League starters'], ['mine', 'Saved by me']];
+  const inCat = (b, k) => k === 'all' || (k === 'top' && b.tier === 'S') || (k === 'newest') || (k === 'starter' && (b.tags || []).includes('League starter')) || (k === 'mine' && b.mine);
+  const counts = Object.fromEntries(cats.map(([k]) => [k, list.filter((b) => inCat(b, k)).length]));
+  list = list.filter((b) => inCat(b, S.cat));
+  if (S.cat === 'newest') list.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
+  else { const rank = { S: 0, A: 1, B: 2, C: 3 }; list.sort((a, b) => (rank[a.tier] ?? 9) - (rank[b.tier] ?? 9) || a.name.localeCompare(b.name)); }
+  const using = findBuild(c.buildId);
+  return `
+    <section class="hero">
+      <div class="sigil">${icon(c.cls || 'Other')}</div>
+      <div class="grow"><h1 class="h1">Builds</h1>
+        <div class="sub">${esc(c.name)} · ${esc(c.cls || 'pick a class')} · ${using ? 'using <b>' + esc(using.name) + '</b>' : 'no build picked yet'}${S.builds.updated ? ' · list from ' + esc(S.builds.updated) : ''}</div></div>
+      <div class="row">
+        ${c.cls ? `<button class="btn ghost" data-act="cls" data-c="${esc(c.cls)}">${icon(c.cls)} Only ${esc(c.cls)}</button>` : ''}
+        <button class="btn" data-act="add-build">${icon('plus')} Add build</button>
+      </div>
+    </section>
+    <div class="row">
+      <label class="search">${icon('search')}<span class="sr">Search builds</span><input id="q" type="search" placeholder="Search builds, skills, ascendancies…" value="${esc(S.q)}"></label>
+    </div>
+    <div class="chips" role="group" aria-label="Class">
+      ${['All', ...CLASSES].map((k) => `<button class="chip" data-act="cls" data-c="${k}" aria-pressed="${S.cls === k}">${k === 'All' ? icon('grid') : icon(k)}${k}</button>`).join('')}
+    </div>
+    <div class="tabs" role="group" aria-label="Category">
+      ${cats.map(([k, label]) => `<button class="tab" data-act="cat" data-k="${k}" aria-pressed="${S.cat === k}">${label}<span class="c">${counts[k]}</span></button>`).join('')}
+    </div>
+    ${list.length ? `<div class="grid">${list.map((b, i) => card(b, i, c)).join('')}</div>`
+      : `<div class="empty">${icon('bookmark')}<div><b>No builds here yet.</b></div><div>${S.cat === 'mine' ? 'Open Mobalytics or poe.ninja and press "Save this build", or use Add build.' : 'Try another class or category.'}</div></div>`}
+    <p class="note">${esc(S.builds.note || '')} ${S.builds.source === 'offline' ? '· Offline: showing the built-in list.' : ''}</p>`;
+}
+function card(b, i, c) {
+  const isNew = S.newIds.has(b.id), using = c.buildId === b.id;
+  return `<article class="card" style="animation-delay:${Math.min(i, 12) * 30}ms">
+    <div class="card-top">${b.tier ? `<span class="badge tier ${b.tier}">${b.tier}-TIER</span>` : ''}
+      ${isNew ? '<span class="badge new">NEW</span>' : b.mine ? '<span class="badge mine">SAVED</span>' : ''}
+      ${icon(b.cls || 'Other', 'i sig')}</div>
+    <div class="card-b">
+      <h3>${esc(b.name)}</h3>
+      <div class="muted">${esc(b.cls || 'Class: see guide')}${b.asc && b.asc !== b.name ? ' · ' + esc(b.asc) : ''}</div>
+      <div class="pills">${(b.tags || []).map((t) => `<span class="pill">${esc(t)}</span>`).join('')}</div>
+      <div class="card-actions">
+        <button class="btn small" data-act="open-build" data-id="${esc(b.id)}">${icon('ext')} Open guide</button>
+        <button class="btn small ${using ? 'primary' : 'ghost'}" data-act="use-build" data-id="${esc(b.id)}">${using ? 'Using' : 'Use for ' + esc(c.name)}</button>
+        ${b.mine ? `<button class="btn small icon danger" data-act="del-build" data-id="${esc(b.id)}" aria-label="Delete saved build">${icon('x')}</button>` : ''}
+      </div>
+    </div></article>`;
+}
+
+function viewProgress() {
+  const c = cur(), b = findBuild(c.buildId);
+  const [bn, lo, hi] = BANDS[S.band];
+  const steps = (c.tree || []).map((s, i) => ({ ...s, i })).filter((s) => s.lv >= lo && s.lv <= hi).sort((a, z) => a.lv - z.lv);
+  const actsDone = ACTS.filter((_, i) => c.acts && c.acts[i]).length;
+  const gearDone = (c.gear || []).filter((g) => g.done).length;
+  const nextStep = (c.tree || []).filter((s) => !s.done).sort((a, z) => a.lv - z.lv)[0];
+  return `
+    <section class="hero">
+      <div class="sigil">${icon(c.cls || 'Other')}</div>
+      <div class="grow"><h1 class="h1">My Progress</h1><div class="sub">${esc(c.name)} · ${esc(c.cls || 'no class')} · tracked by hand, never touches the game</div></div>
+      ${nextStep ? `<div class="linked"><div class="label">Next</div><div><b>Lv ${nextStep.lv}</b> ${esc(nextStep.text)}</div></div>` : ''}
+    </section>
+    <div class="cols">
+      <div class="stack">
+        <section class="panel">
+          <div class="label">Level</div>
+          <div class="level">
+            <button class="btn icon" data-act="lvl" data-d="-1" aria-label="Level down">−</button>
+            <div class="num">${c.level}</div>
+            <button class="btn primary" data-act="lvl" data-d="1" style="min-height:46px;font-size:15px">+1 Level</button>
+          </div>
+          <div class="bar"><i style="width:${c.level}%"></i></div>
+          <span class="muted" style="font-size:12px">${c.level} / 100</span>
+        </section>
+        <section class="panel">
+          <div class="row"><div class="label grow">Campaign</div><span class="muted">${actsDone}/${ACTS.length}</span></div>
+          ${ACTS.map((a, i) => `<label class="check ${c.acts && c.acts[i] ? 'done' : ''}"><input type="checkbox" data-chg="act" data-i="${i}" ${c.acts && c.acts[i] ? 'checked' : ''}><span class="t">${a}</span></label>`).join('')}
+        </section>
+        <section class="panel">
+          <div class="label">Build</div>
+          ${b ? `<div class="linked"><div class="sigil">${icon(b.cls || 'Other')}</div><div class="grow"><b>${esc(b.name)}</b><div class="muted">${esc(b.cls || '')}${b.tier ? ' · ' + b.tier + '-Tier' : ''}</div></div><button class="btn small" data-act="open-build" data-id="${esc(b.id)}">${icon('ext')} Guide</button></div>`
+            : `<p class="muted" style="margin:0">No build picked. Go to Builds and press "Use for ${esc(c.name)}".</p><button class="btn" data-act="go" data-v="builds">${icon('grid')} Pick a build</button>`}
+        </section>
+      </div>
+      <div class="stack">
+        <section class="panel">
+          <div class="label">Skill tree plan by level</div>
+            <div class="bands" role="group" aria-label="Level range">${BANDS.map(([n], i) => `<button class="chip" data-act="band" data-i="${i}" aria-pressed="${S.band === i}">${n}</button>`).join('')}</div>
+          ${steps.length ? steps.map((s) => `<label class="check ${s.done ? 'done' : ''}"><input type="checkbox" data-chg="step" data-i="${s.i}" ${s.done ? 'checked' : ''}><span class="lv">Lv ${s.lv}</span><span class="t">${esc(s.text)}</span><button class="x" data-act="del-step" data-i="${s.i}" aria-label="Remove step">${icon('x')}</button></label>`).join('')
+            : `<p class="muted" style="margin:0">No points planned for levels ${bn} yet. Add what to take from your build guide.</p>`}
+          <form class="add-row" data-form="step">
+            <input class="input" name="lv" type="number" min="${lo}" max="${hi}" value="${Math.min(Math.max(c.level, lo), hi)}" style="width:86px" aria-label="Level">
+            <input class="input grow" name="text" placeholder="e.g. Take the projectile damage notable" aria-label="What to take" required>
+            <button class="btn">${icon('plus')} Add</button>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="row"><div class="label grow">Gems &amp; gear</div><span class="muted">${gearDone}/${(c.gear || []).length}</span></div>
+          ${(c.gear || []).map((g, i) => `<label class="check ${g.done ? 'done' : ''}"><input type="checkbox" data-chg="gear" data-i="${i}" ${g.done ? 'checked' : ''}><span class="t">${esc(g.text)}</span><button class="x" data-act="del-gear" data-i="${i}" aria-label="Remove item">${icon('x')}</button></label>`).join('') || '<p class="muted" style="margin:0">Add the gems and gear your build needs.</p>'}
+          <form class="add-row" data-form="gear"><input class="input grow" name="text" placeholder="e.g. Lightning Arrow gem" aria-label="Gem or gear" required><button class="btn">${icon('plus')} Add</button></form>
+        </section>
+        <section class="panel">
+          <label class="field"><span>Notes</span><textarea class="input" data-chg="notes" placeholder="Anything to remember for this character">${esc(c.notes || '')}</textarea></label>
+        </section>
+      </div>
+    </div>`;
+}
+
+function viewChars() {
+  return `
+    <section class="hero"><div class="sigil">${icon('users')}</div><div class="grow"><h1 class="h1">Characters</h1><div class="sub">Each character keeps its own build, level and progress.</div></div>
+      <button class="btn primary" data-act="new-char">${icon('plus')} Add character</button></section>
+    <div class="grid">${S.data.characters.map((c) => {
+      const b = findBuild(c.buildId);
+      return `<article class="card"><div class="card-top">${c.id === cur().id ? '<span class="badge tier">PLAYING</span>' : ''}${icon(c.cls || 'Other', 'i sig')}</div>
+        <div class="card-b"><h3>${esc(c.name)}</h3><div class="muted">${esc(c.cls || 'No class')} · Level ${c.level}</div>
+          <div class="muted">${b ? 'Build: ' + esc(b.name) : 'No build yet'}</div>
+          <div class="card-actions">
+            <button class="btn small ${c.id === cur().id ? 'primary' : ''}" data-act="pick-char" data-id="${c.id}">${c.id === cur().id ? 'Playing' : 'Switch'}</button>
+            <button class="btn small ghost" data-act="edit-char" data-id="${c.id}">Edit</button>
+            ${S.data.characters.length > 1 ? `<button class="btn small icon danger" data-act="del-char" data-id="${c.id}" aria-label="Delete ${esc(c.name)}">${icon('x')}</button>` : ''}
+          </div></div></article>`;
+    }).join('')}</div>`;
+}
+
+function viewSettings() {
+  const s = S.data.settings;
+  return `
+    <section class="hero"><div class="sigil">${icon('gear')}</div><div class="grow"><h1 class="h1">Settings</h1><div class="sub">Themes, colors and background updates</div></div></section>
+    <div class="stack">
+      <section class="panel"><div class="label">Theme</div>
+        <div class="themes">${THEMES.map((t) => `<button class="theme" data-act="theme" data-t="${t.id}" aria-pressed="${s.theme === t.id}">
+          <div class="sw" style="background:${t.bg};color:${t.c[0]}">${icon(t.ic)}${t.c.map((x) => `<i style="background:${x}"></i>`).join('')}</div>
+          <div class="nm"><span>${t.name}</span>${s.theme === t.id ? '<span style="color:var(--accent2)">✓</span>' : ''}</div></button>`).join('')}</div>
+      </section>
+      <section class="panel"><div class="label">Accent color</div>
+        <div class="swatches">${ACCENTS.map((a) => `<button class="swatch" data-act="accent" data-a="${a}" aria-pressed="${(s.accent || '') === a}" aria-label="${a || 'Theme default'}" style="background:${a || 'linear-gradient(135deg, var(--panel2) 50%, var(--line2) 50%)'}"></button>`).join('')}
+          <label class="row muted" style="margin-left:8px">Custom <input type="color" data-chg="accent" value="${s.accent || '#D9AE5E'}" style="width:40px;height:34px;border:0;background:none"></label></div>
+      </section>
+      <section class="panel"><div class="label">Updates</div>
+        <label class="toggle"><input type="checkbox" data-chg="tray" ${s.tray ? 'checked' : ''}><span><b>Background mode</b><br><span class="muted">Keeps a small tray icon running and checks for new builds every few hours, even when the window is closed. Starts with Windows.</span></span></label>
+        <div class="row"><button class="btn" data-act="refresh">${icon('refresh')} Check for updates now</button><span class="muted">You have v${esc(S.info.version)}${S.update ? ' · v' + esc(S.update.version) + ' is available' : ''}</span></div>
+      </section>
+      <section class="panel"><div class="label">Ban safety</div>
+        <p style="margin:0" class="muted">POE2 Companion is its own window. It never reads game memory, never reads or changes game files (including the log), never sends key presses and never injects anything.</p>
+      </section>
+    </div>`;
+}
+
+function viewDev() {
+  if (!S.info.dev) return '<div class="empty">Dev mode is off on this PC.</div>';
+  const d = S.dev, sel = d.releases.find((r) => r.id === d.sel);
+  const live = d.releases.find((r) => !r.draft);
+  return `
+    <section class="hero"><div class="sigil">${icon('code')}</div>
+      <div class="grow"><div class="row"><h1 class="h1">Dev Panel</h1><span class="dev-tag">DEV</span></div><div class="sub">Test updates on your PC, then choose what everyone gets. Only this PC can see this page.</div></div>
+      <button class="btn ghost" data-act="dev-folder">${icon('folder')} Dev folder</button>
+      <button class="btn ${d.busy === 'list' ? 'spin' : ''}" data-act="dev-load">${icon('refresh')} Reload versions</button></section>
+    <div class="stack">
+      <section class="panel">
+        <div class="row"><div class="label grow">GitHub key</div>${d.tokenInfo ? `<span class="st live">Connected to ${esc(d.tokenInfo.repo)}${d.tokenInfo.canPush ? '' : ' · no push rights'}</span>` : `<span class="st draft">${S.info.hasToken ? 'Saved' : 'Not added yet'}</span>`}</div>
+        <form class="add-row" data-form="token"><input class="input grow" name="token" type="password" autocomplete="off" placeholder="Paste a GitHub key with access to poe2-companion-releases" aria-label="GitHub key"><button class="btn">${icon('key')} Save key</button></form>
+        <span class="muted" style="font-size:12px">Saved encrypted on this PC only. It is never sent anywhere except GitHub.</span>
+      </section>
+      <div class="cols">
+        <section class="panel"><div class="label">Versions</div>
+          ${d.releases.length ? d.releases.map((r) => `<div class="rel ${r.id === d.sel ? 'sel' : ''}">
+            <div class="grow"><div class="row"><b>v${esc(r.version)}</b>${r.draft ? '<span class="st draft">Test only</span>' : `<span class="st live">Live</span>`}${!r.draft && r.required ? '<span class="st req">Required</span>' : ''}${r === live ? '<span class="st live">Latest</span>' : ''}</div>
+              <div class="muted" style="font-size:12px">${esc((r.published || r.created || '').slice(0, 10))}${r.installer ? '' : ' · building…'}</div></div>
+            <button class="btn small ghost ${d.busy === 'test' + r.id ? 'spin' : ''}" data-act="dev-test" data-id="${r.id}" ${r.installer ? '' : 'disabled'}>${icon('down')} Test on my PC</button>
+            <button class="btn small" data-act="dev-sel" data-id="${r.id}">Select</button></div>`).join('')
+            : `<p class="muted" style="margin:0">${d.status || 'Press Reload versions.'}</p>`}
+        </section>
+        <section class="panel"><div class="label">Push update</div>
+          ${sel ? `<div style="font-size:16px">Sending <b style="color:var(--accent2)">v${esc(sel.version)}</b> to everyone</div>
+            <div class="seg" role="radiogroup" aria-label="Update type">
+              <button role="radio" aria-pressed="${!d.required}" aria-checked="${!d.required}" data-act="dev-req" data-r="0"><b>Optional</b><small>Players can update or decline</small></button>
+              <button role="radio" aria-pressed="${d.required}" aria-checked="${d.required}" data-act="dev-req" data-r="1"><b>Required</b><small>Must update to keep using it</small></button>
+            </div>
+            <label class="field"><span>Patch notes players will see</span><textarea class="input" data-chg="dev-notes" rows="5">${esc(d.notes)}</textarea></label>
+            <button class="btn primary ${d.busy === 'push' ? 'spin' : ''}" data-act="dev-push" style="min-height:46px">${icon('down')} Push to everyone</button>
+            ${!sel.draft && live && sel.id !== live.id ? `<button class="btn danger ${d.busy === 'rb' ? 'spin' : ''}" data-act="dev-rollback">Roll back everyone to v${esc(sel.version)}</button>` : ''}
+            <span class="muted" style="font-size:12px">New versions arrive here as "Test only" after the GitHub build finishes. Test, then push.</span>`
+            : '<p class="muted" style="margin:0">Select a version on the left.</p>'}
+        </section>
+      </div>
+    </div>`;
+}
+
+// ---------- web sites (kept alive so pages don't reload) ----------
+function buildSites() {
+  const root = $('#sites');
+  const inApp = !!window.api && navigator.userAgent.includes('Electron');
+  root.innerHTML = Object.entries(SITES).map(([k, s]) => `
+    <div class="site off" data-site="${k}">
+      <div class="webbar">
+        <button class="btn icon ghost" data-act="web-back" data-s="${k}" aria-label="Back">${icon('back')}</button>
+        <button class="btn icon ghost" data-act="web-fwd" data-s="${k}" aria-label="Forward">${icon('fwd')}</button>
+        <button class="btn icon ghost" data-act="web-reload" data-s="${k}" aria-label="Reload page">${icon('refresh')}</button>
+        ${s.links.map(([n, u]) => `<button class="btn small ghost" data-act="web-go" data-s="${k}" data-u="${u}">${n}</button>`).join('')}
+        <div class="url" id="url-${k}">${s.home}</div>
+        <button class="btn small" data-act="web-save" data-s="${k}">${icon('bookmark')} Save this build</button>
+        <button class="btn small ghost icon" data-act="web-ext" data-s="${k}" aria-label="Open in your browser">${icon('ext')}</button>
+      </div>
+      <div class="webwrap">${inApp ? `<webview id="wv-${k}" src="${s.home}" partition="persist:web"></webview>`
+        : `<div class="ph"><div>${icon('globe')}<p><b>${s.name}</b> opens here inside the app.</p><p class="muted">Their live site, with their pictures and newest builds.</p></div></div>`}</div>
+    </div>`).join('');
+  Object.keys(SITES).forEach((k) => {
+    const wv = document.getElementById('wv-' + k);
+    if (!wv) return;
+    const upd = () => { const u = document.getElementById('url-' + k); if (u) u.textContent = wv.getURL(); };
+    wv.addEventListener('did-navigate', upd);
+    wv.addEventListener('did-navigate-in-page', upd);
+  });
+}
+function webOf(k) { return document.getElementById('wv-' + k); }
+function openSite(k, url) {
+  S.view = k; render();
+  const wv = webOf(k);
+  if (wv && url) wv.loadURL(url);
+  else if (!wv && url) api.openExternal(url);
+}
+
+// ---------- modals ----------
+function modal(html) {
+  const root = $('#modal-root');
+  if (root.dataset.kind === 'required') return;
+  root.innerHTML = `<div class="overlay" data-act="close-modal-bg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  root.dataset.kind = 'modal';
+  const f = root.querySelector('input,select,textarea'); if (f) f.focus();
+}
+function closeModal() { const r = $('#modal-root'); if (r.dataset.kind === 'modal') { r.innerHTML = ''; r.dataset.kind = ''; } }
+const classSelect = (v) => `<select class="select input" name="cls"><option value="">Not sure</option>${CLASSES.map((c) => `<option ${c === v ? 'selected' : ''}>${c}</option>`).join('')}</select>`;
+function buildModal(pre = {}) {
+  modal(`<h2 class="h1" style="font-size:22px">Save a build</h2>
+    <form class="stack" style="gap:12px" data-form="build">
+      <label class="field"><span>Name</span><input class="input" name="name" required value="${esc(pre.name || '')}" placeholder="e.g. Lightning Arrow Deadeye"></label>
+      <div class="row" style="align-items:flex-start">
+        <label class="field grow"><span>Class</span>${classSelect(pre.cls || cur().cls)}</label>
+        <label class="field grow"><span>Ascendancy</span><input class="input" name="asc" value="${esc(pre.asc || '')}" placeholder="optional"></label>
+      </div>
+      <label class="field"><span>Link</span><input class="input" name="url" value="${esc(pre.url || '')}" placeholder="https://…"></label>
+      <label class="field"><span>Tags (comma separated)</span><input class="input" name="tags" value="${esc(pre.tags || '')}" placeholder="Easy to start, Bossing, Budget"></label>
+      <div class="row"><div class="grow"></div><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary">${icon('bookmark')} Save build</button></div>
+    </form>`);
+}
+function charModal(c) {
+  modal(`<h2 class="h1" style="font-size:22px">${c ? 'Edit character' : 'Add character'}</h2>
+    <form class="stack" style="gap:12px" data-form="char" data-id="${c ? c.id : ''}">
+      <label class="field"><span>Name</span><input class="input" name="name" required value="${esc(c ? c.name : '')}" placeholder="e.g. Boss alt"></label>
+      <div class="row" style="align-items:flex-start">
+        <label class="field grow"><span>Class</span>${classSelect(c ? c.cls : '')}</label>
+        <label class="field" style="width:120px"><span>Level</span><input class="input" name="level" type="number" min="1" max="100" value="${c ? c.level : 1}"></label>
+      </div>
+      <div class="row"><div class="grow"></div><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary">Save</button></div>
+    </form>`);
+}
+
+// ---------- actions ----------
+async function refresh() {
+  if (S.refreshing) return;
+  S.refreshing = true; S.updDismissed = false; renderTitle();
+  try {
+    const list = await api.fetchBuilds();
+    setBuilds(list);
+    await api.checkUpdate();
+    S.lastRefresh = Date.now();
+    toast(list.source === 'offline' ? 'Offline — showing the built-in build list.' : 'Builds are up to date.');
+  } catch (e) { toast('Refresh failed: ' + e.message, true); }
+  S.refreshing = false; render();
+}
+function setBuilds(list) {
+  S.builds = list || { builds: [] };
+  const seen = new Set(S.data.seenBuildIds || []);
+  const firstRun = !(S.data.seenBuildIds || []).length;
+  (S.builds.builds || []).forEach((b) => { if (!firstRun && !seen.has(b.id)) S.newIds.add(b.id); });
+  save({ seenBuildIds: [...new Set([...seen, ...(S.builds.builds || []).map((b) => b.id)])] });
+}
+
+async function loadReleases() {
+  S.dev.busy = 'list'; render();
+  try {
+    if (S.info.hasToken && !S.dev.tokenInfo) S.dev.tokenInfo = await api.dev.checkToken();
+    S.dev.releases = await api.dev.releases();
+    S.dev.status = S.dev.releases.length ? null : 'No versions on GitHub yet.';
+  } catch (e) { S.dev.status = e.message; toast(e.message, true); }
+  S.dev.busy = ''; render();
+}
+
+const ACTIONS = {
+  go: (el) => { S.view = el.dataset.v; S.charMenu = false; if (S.view === 'progress') S.band = bandFor(cur().level); render(); if (S.view === 'dev' && !S.dev.releases.length && S.info.hasToken) loadReleases(); },
+  'char-menu': () => { S.charMenu = !S.charMenu; renderTitle(); },
+  'pick-char': (el) => { S.charMenu = false; saveSettings({ activeChar: el.dataset.id }); S.band = bandFor(cur().level); render(); },
+  'new-char': () => { S.charMenu = false; renderTitle(); charModal(null); },
+  'edit-char': (el) => charModal(S.data.characters.find((c) => c.id === el.dataset.id)),
+  'del-char': (el) => {
+    const c = S.data.characters.find((x) => x.id === el.dataset.id);
+    if (!c || !confirm(`Delete ${c.name} and its progress? This can't be undone.`)) return;
+    const rest = S.data.characters.filter((x) => x.id !== c.id);
+    save({ characters: rest }); if (S.data.settings.activeChar === c.id) saveSettings({ activeChar: rest[0].id }); render();
+  },
+  refresh,
+  cls: (el) => { S.cls = el.dataset.c; render(); },
+  cat: (el) => { S.cat = el.dataset.k; render(); },
+  band: (el) => { S.band = +el.dataset.i; render(); },
+  'add-build': () => buildModal(),
+  'open-build': (el) => {
+    const b = findBuild(el.dataset.id); if (!b || !b.url) return toast('This build has no link.', true);
+    if (/mobalytics\.gg/.test(b.url)) openSite('mob', b.url); else if (/poe\.ninja/.test(b.url)) openSite('ninja', b.url); else api.openExternal(b.url);
+  },
+  'use-build': (el) => {
+    const b = findBuild(el.dataset.id);
+    saveChar({ buildId: b.id, ...(b.cls && !cur().cls ? { cls: b.cls } : {}) });
+    toast(`${cur().name} now uses ${b.name}.`); render();
+  },
+  'del-build': (el) => { save({ savedBuilds: S.data.savedBuilds.filter((b) => b.id !== el.dataset.id) }); render(); },
+  lvl: (el) => { saveChar({ level: Math.min(100, Math.max(1, cur().level + +el.dataset.d)) }); render(); },
+  'del-step': (el, e) => { e.preventDefault(); saveChar({ tree: cur().tree.filter((_, i) => i !== +el.dataset.i) }); render(); },
+  'del-gear': (el, e) => { e.preventDefault(); saveChar({ gear: cur().gear.filter((_, i) => i !== +el.dataset.i) }); render(); },
+  theme: (el) => { saveSettings({ theme: el.dataset.t }); render(); },
+  accent: (el) => { saveSettings({ accent: el.dataset.a }); render(); },
+  install: async () => {
+    S.updProgress = 0; render();
+    try { await api.installUpdate(); } catch (e) { S.updProgress = null; toast(e.message, true); render(); }
+  },
+  dismiss: () => { S.updDismissed = true; render(); },
+  'show-update': () => { S.updDismissed = false; render(); },
+  notes: () => modal(`<h2 class="h1" style="font-size:22px">What's new in v${esc(S.update.version)}</h2><pre class="input" style="white-space:pre-wrap;margin:0;padding:12px">${esc(S.update.notes || 'No patch notes.')}</pre><div class="row"><div class="grow"></div><button class="btn primary" data-act="close-modal">Close</button></div>`),
+  'close-modal': () => closeModal(),
+  'close-modal-bg': (el, e) => { if (e.target === el) closeModal(); },
+  'web-back': (el) => { const w = webOf(el.dataset.s); if (w && w.canGoBack()) w.goBack(); },
+  'web-fwd': (el) => { const w = webOf(el.dataset.s); if (w && w.canGoForward()) w.goForward(); },
+  'web-reload': (el) => { const w = webOf(el.dataset.s); if (w) w.reload(); },
+  'web-go': (el) => { const w = webOf(el.dataset.s); if (w) w.loadURL(el.dataset.u); },
+  'web-ext': (el) => { const w = webOf(el.dataset.s); api.openExternal(w ? w.getURL() : SITES[el.dataset.s].home); },
+  'web-save': (el) => {
+    const w = webOf(el.dataset.s);
+    const title = w ? w.getTitle().replace(/\s*[-|–]\s*(Mobalytics|poe\.ninja).*$/i, '') : '';
+    buildModal({ name: title, url: w ? w.getURL() : '' });
+  },
+  'dev-load': loadReleases,
+  'dev-folder': () => api.dev.openFolder(),
+  'dev-sel': (el) => { const r = S.dev.releases.find((x) => x.id === +el.dataset.id); S.dev.sel = r.id; S.dev.required = r.required; S.dev.notes = r.notes; render(); },
+  'dev-req': (el) => { S.dev.required = el.dataset.r === '1'; render(); },
+  'dev-test': async (el) => {
+    const r = S.dev.releases.find((x) => x.id === +el.dataset.id); S.dev.busy = 'test' + r.id; render();
+    try { const f = await api.dev.test(r); toast('Installer opened: ' + f.split(/[\\/]/).pop()); } catch (e) { toast(e.message, true); }
+    S.dev.busy = ''; render();
+  },
+  'dev-push': async () => {
+    const r = S.dev.releases.find((x) => x.id === S.dev.sel);
+    if (!confirm(`Send v${r.version} to everyone as ${S.dev.required ? 'REQUIRED' : 'optional'}?`)) return;
+    S.dev.busy = 'push'; render();
+    try { await api.dev.publish({ id: r.id, version: r.version, required: S.dev.required, notes: S.dev.notes }); toast(`v${r.version} is live for everyone.`); await loadReleases(); }
+    catch (e) { toast(e.message, true); }
+    S.dev.busy = ''; render();
+  },
+  'dev-rollback': async () => {
+    const r = S.dev.releases.find((x) => x.id === S.dev.sel);
+    if (!confirm(`Roll everyone back to v${r.version}? Newer live versions will be hidden.`)) return;
+    S.dev.busy = 'rb'; render();
+    try { S.dev.releases = await api.dev.rollback(r); toast(`Everyone goes back to v${r.version} on their next check.`); } catch (e) { toast(e.message, true); }
+    S.dev.busy = ''; render();
+  }
+};
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) { if (S.charMenu && !e.target.closest('.menu')) { S.charMenu = false; renderTitle(); } return; }
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) fn(el, e);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeModal(); if (S.charMenu) { S.charMenu = false; renderTitle(); } }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') {
+    S.q = e.target.value; const pos = e.target.selectionStart; render();
+    const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos);
+  }
+  if (e.target.dataset.chg === 'dev-notes') S.dev.notes = e.target.value;
+});
+document.addEventListener('change', (e) => {
+  const t = e.target, k = t.dataset.chg, c = S.data && cur();
+  if (!k) return;
+  if (k === 'act') { saveChar({ acts: { ...(c.acts || {}), [t.dataset.i]: t.checked } }); render(); }
+  if (k === 'step') { saveChar({ tree: c.tree.map((s, i) => (i === +t.dataset.i ? { ...s, done: t.checked } : s)) }); render(); }
+  if (k === 'gear') { saveChar({ gear: c.gear.map((g, i) => (i === +t.dataset.i ? { ...g, done: t.checked } : g)) }); render(); }
+  if (k === 'notes') saveChar({ notes: t.value });
+  if (k === 'tray') { saveSettings({ tray: t.checked }); toast(t.checked ? 'Background mode on.' : 'Background mode off.'); }
+  if (k === 'accent') { saveSettings({ accent: t.value }); render(); }
+});
+document.addEventListener('submit', async (e) => {
+  const f = e.target, kind = f.dataset.form; if (!kind) return;
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(f).entries());
+  const c = cur();
+  if (kind === 'step') { saveChar({ tree: [...(c.tree || []), { lv: Math.min(100, Math.max(1, +v.lv || 1)), text: v.text.trim(), done: false }] }); render(); }
+  if (kind === 'gear') { saveChar({ gear: [...(c.gear || []), { text: v.text.trim(), done: false }] }); render(); }
+  if (kind === 'build') {
+    if (v.url && !/^https:\/\//.test(v.url)) return toast('Links must start with https://', true);
+    const b = { id: 'mine-' + uid(), name: v.name.trim(), cls: v.cls, asc: v.asc.trim(), url: v.url.trim(), tags: v.tags.split(',').map((x) => x.trim()).filter(Boolean), added: new Date().toISOString().slice(0, 10) };
+    save({ savedBuilds: [...(S.data.savedBuilds || []), b] }); closeModal(); S.view = 'builds'; S.cat = 'mine'; render(); toast('Build saved.');
+  }
+  if (kind === 'char') {
+    const id = f.dataset.id;
+    const fields = { name: v.name.trim(), cls: v.cls, level: Math.min(100, Math.max(1, +v.level || 1)) };
+    if (id) save({ characters: S.data.characters.map((x) => (x.id === id ? { ...x, ...fields } : x)) });
+    else { const n = { id: uid(), buildId: null, acts: {}, tree: [], gear: [], notes: '', ...fields }; save({ characters: [...S.data.characters, n] }); saveSettings({ activeChar: n.id }); }
+    closeModal(); render();
+  }
+  if (kind === 'token') {
+    try { S.dev.tokenInfo = await api.dev.saveToken(v.token); S.info.hasToken = true; toast('GitHub key saved.'); loadReleases(); }
+    catch (e2) { toast('Key not saved: ' + e2.message, true); }
+  }
+});
+
+// ---------- helpers ----------
+function bandFor(lv) { const i = BANDS.findIndex(([, lo, hi]) => lv >= lo && lv <= hi); return i < 0 ? 0 : i; }
+function firstLine(s) { return String(s || '').split('\n').map((x) => x.replace(/^[-*\s]+/, '')).find(Boolean) || ''; }
+function timeAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+setInterval(() => { if (S.data && S.lastRefresh) renderTitle(); }, 60000);
+
+// ---------- start ----------
+(async function start() {
+  S.info = await api.info();
+  S.data = await api.getStore();
+  buildSites();
+  api.onUpdateAvailable((u) => { S.update = u; S.updDismissed = false; render(); });
+  api.onUpdateNone(() => { S.update = null; render(); });
+  api.onUpdateProgress((p) => { S.updProgress = p; renderBanner(); });
+  api.onUpdateReady(() => { S.updProgress = 100; renderBanner(); });
+  api.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
+  api.onBuildsUpdated((list) => { setBuilds(list); render(); });
+  render();
+  try { setBuilds(await api.fetchBuilds()); S.lastRefresh = Date.now(); } catch (_) {}
+  saveSettings({ lastVisit: Date.now() });
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('view')) S.view = h.get('view');
+  if (h.get('theme')) S.data.settings.theme = h.get('theme');
+  render();
+})();
+
+// ---------- pretend api for previewing in a normal browser ----------
+function makeMockApi() {
+  const noop = () => () => {};
+  let store = {
+    settings: { theme: 'ember', accent: '', tray: false, lastVisit: 0, activeChar: 'main' },
+    characters: [
+      { id: 'main', name: 'Main', cls: 'Ranger', buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], notes: '' },
+      { id: 'alt', name: 'Alt', cls: 'Sorceress', buildId: null, level: 18, acts: { 0: true }, tree: [], gear: [], notes: '' },
+      { id: 'boss', name: 'Boss alt', cls: 'Witch', buildId: 'm05-infernalist', level: 7, acts: {}, tree: [], gear: [], notes: '' }
+    ],
+    savedBuilds: [{ id: 'mine-1', name: 'Ice Shot Amazon', cls: 'Huntress', asc: 'Amazon', url: 'https://mobalytics.gg/poe-2', tags: ['Bossing'], added: '2026-12-11' }],
+    seenBuildIds: ['m05-tactician', 'm05-gemling', 'm05-amazon', 'm05-blood-mage', 'm05-lich', 'm05-oracle', 'm05-varashta', 'm05-martial-artist', 'm05-spirit-walker']
+  };
+  const rel = (id, v, draft, req, d) => ({ id, version: v, tag: 'v' + v, draft, required: req, notes: '- New class filters\n- Faster refresh', created: d, published: draft ? null : d, installer: { name: 'POE2-Companion-Setup-' + v + '.exe' } });
+  return {
+    info: async () => ({ version: '1.0.0', dev: true, hasToken: true, packaged: false }),
+    getStore: async () => JSON.parse(JSON.stringify(store)),
+    setStore: async (p) => { store = { ...store, ...p }; return store; },
+    fetchBuilds: async () => { const r = await fetch('data/builds.json'); return { ...(await r.json()), source: 'online' }; },
+    checkUpdate: async () => true, installUpdate: async () => true, openExternal: async () => {},
+    onUpdateAvailable: (fn) => { setTimeout(() => fn({ version: '1.1.0', required: false, notes: '- New class filters\n- Faster refresh' }), 300); return () => {}; },
+    onUpdateNone: noop(), onUpdateProgress: noop(), onUpdateReady: noop(), onUpdateError: noop(), onBuildsUpdated: noop(),
+    dev: {
+      saveToken: async () => ({ repo: 'realTrapman859/poe2-companion-releases', canPush: true }),
+      checkToken: async () => ({ repo: 'realTrapman859/poe2-companion-releases', canPush: true }),
+      releases: async () => [rel(4, '1.2.0', true, false, '2026-12-12'), rel(3, '1.1.0', false, false, '2026-12-10'), rel(2, '1.0.1', false, false, '2026-12-08'), rel(1, '1.0.0', false, false, '2026-12-06')],
+      test: async (r) => r.installer.name, publish: async () => ({}), rollback: async () => [], openFolder: async () => {}
+    }
+  };
+}

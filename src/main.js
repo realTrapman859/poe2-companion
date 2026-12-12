@@ -1,0 +1,203 @@
+// POE2 Companion — main process.
+// Ban safety: this app never reads game memory, never reads or writes game files (not even Client.txt),
+// never sends key presses and never injects anything. It is a separate window, like a web browser.
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, Notification, safeStorage } = require('electron');
+const fs = require('fs');
+const path = require('path');
+const { Store } = require('./store');
+const github = require('./github');
+
+let autoUpdater = null;
+try { ({ autoUpdater } = require('electron-updater')); } catch (_) { /* dev run without deps */ }
+
+const DEV_DIRS = [
+  'E:\\StudioClaudeBlenderStuff\\POE2 Companion\\dev',
+  path.join(app.getPath('userData'), 'dev')
+];
+const devDir = DEV_DIRS.find((d) => fs.existsSync(path.join(d, 'dev-unlock.json'))) || null;
+const DEV = !!devDir;
+
+let win = null, tray = null, store = null, bgTimer = null, quitting = false;
+const THEME_BAR = {
+  ember: ['#100E0C', '#E8C27A'], frost: ['#07101C', '#9ADFFF'], blood: ['#120909', '#F2A0A0'],
+  toxic: ['#0A100A', '#B8F28A'], void: ['#0E0A16', '#CDB4FF'], ash: ['#EDEAE4', '#2A2622']
+};
+
+// ---------- dev token (encrypted, stored only on this PC) ----------
+function tokenFile() { return devDir ? path.join(devDir, 'github-key.bin') : null; }
+function readToken() {
+  try {
+    const f = tokenFile();
+    if (!f || !fs.existsSync(f)) return null;
+    const buf = fs.readFileSync(f);
+    return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(buf) : null;
+  } catch (_) { return null; }
+}
+function saveToken(t) {
+  if (!DEV) throw new Error('Dev mode is off.');
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows encryption is not available.');
+  fs.writeFileSync(tokenFile(), safeStorage.encryptString(t.trim()));
+}
+
+// ---------- window ----------
+function createWindow() {
+  const theme = (store.get().settings.theme) || 'ember';
+  const [bar, sym] = THEME_BAR[theme] || THEME_BAR.ember;
+  win = new BrowserWindow({
+    width: 1360, height: 880, minWidth: 980, minHeight: 640,
+    backgroundColor: bar, show: false, title: 'POE2 Companion',
+    icon: path.join(__dirname, '..', 'renderer', 'assets', 'icon.png'),
+    titleBarStyle: 'hidden', titleBarOverlay: { color: bar, symbolColor: sym, height: 44 },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: true
+    }
+  });
+  win.removeMenu();
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+  win.once('ready-to-show', () => win.show());
+  // Links that open new windows go to the normal browser.
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.on('close', (e) => {
+    if (!quitting && store.get().settings.tray) { e.preventDefault(); win.hide(); }
+  });
+}
+
+// Webviews (Mobalytics, poe.ninja tabs): no Node, no popups into the app.
+app.on('web-contents-created', (_e, contents) => {
+  if (contents.getType() === 'webview') {
+    contents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  }
+  contents.on('will-attach-webview', (_ev, webPreferences, params) => {
+    delete webPreferences.preload;
+    webPreferences.nodeIntegration = false;
+    webPreferences.contextIsolation = true;
+    if (!/^https:\/\//.test(params.src || '')) _ev.preventDefault();
+  });
+});
+
+function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); }
+
+// ---------- tray / background mode ----------
+function applyTray() {
+  const on = !!store.get().settings.tray;
+  if (on && !tray) {
+    const img = nativeImage.createFromPath(path.join(__dirname, '..', 'renderer', 'assets', 'icon.png')).resize({ width: 16, height: 16 });
+    tray = new Tray(img);
+    tray.setToolTip('POE2 Companion');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'Open POE2 Companion', click: () => { win.show(); win.focus(); } },
+      { label: 'Check for new builds now', click: () => backgroundCheck(true) },
+      { type: 'separator' },
+      { label: 'Quit', click: () => { quitting = true; app.quit(); } }
+    ]));
+    tray.on('click', () => { win.show(); win.focus(); });
+    bgTimer = setInterval(() => backgroundCheck(false), 3 * 60 * 60 * 1000);
+  } else if (!on && tray) {
+    tray.destroy(); tray = null; clearInterval(bgTimer); bgTimer = null;
+  }
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] });
+}
+
+async function backgroundCheck(manual) {
+  try {
+    const list = await github.fetchBuildList(readToken());
+    const seen = new Set(store.get().seenBuildIds || []);
+    const fresh = (list.builds || []).filter((b) => !seen.has(b.id));
+    if (fresh.length && Notification.isSupported()) {
+      new Notification({ title: 'POE2 Companion', body: `${fresh.length} new build${fresh.length > 1 ? 's' : ''} added. Open the app to see them.` }).show();
+    } else if (manual && Notification.isSupported()) {
+      new Notification({ title: 'POE2 Companion', body: 'No new builds since you last looked.' }).show();
+    }
+    send('builds:updated', list);
+  } catch (_) { /* offline: try again later */ }
+  checkForAppUpdate();
+}
+
+// ---------- app updates ----------
+let lastUpdate = null;
+function setupUpdater() {
+  if (!autoUpdater || !app.isPackaged) return;
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.allowDowngrade = !DEV; // players follow roll-backs; your dev copy keeps test versions
+  const token = DEV ? readToken() : null;
+  if (token) autoUpdater.setFeedURL({ provider: 'github', owner: github.OWNER, repo: github.RELEASES_REPO, private: true, token });
+  autoUpdater.on('update-available', (info) => {
+    const notes = Array.isArray(info.releaseNotes) ? info.releaseNotes.map((n) => n.note).join('\n') : (info.releaseNotes || '');
+    lastUpdate = { version: info.version, required: /\[required\]/i.test(info.releaseName || ''), notes: String(notes).replace(/<[^>]+>/g, '') };
+    send('update:available', lastUpdate);
+  });
+  autoUpdater.on('update-not-available', () => { lastUpdate = null; send('update:none', null); });
+  autoUpdater.on('download-progress', (p) => send('update:progress', Math.round(p.percent || 0)));
+  autoUpdater.on('update-downloaded', () => { send('update:ready', null); setTimeout(() => { quitting = true; autoUpdater.quitAndInstall(true, true); }, 1200); });
+  autoUpdater.on('error', (err) => send('update:error', String(err && err.message || err)));
+}
+function checkForAppUpdate() {
+  if (!autoUpdater || !app.isPackaged) { send('update:none', null); return; }
+  autoUpdater.checkForUpdates().catch((e) => send('update:error', String(e.message || e)));
+}
+
+// ---------- IPC ----------
+function bundledBuilds() {
+  return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds.json'), 'utf8'));
+}
+
+ipcMain.handle('app:info', () => ({ version: app.getVersion(), dev: DEV, packaged: app.isPackaged, devDir, hasToken: !!readToken() }));
+ipcMain.handle('store:get', () => store.get());
+ipcMain.handle('store:set', (_e, patch) => {
+  const before = store.get().settings;
+  const data = store.set(patch);
+  if (patch.settings) {
+    if (patch.settings.theme && patch.settings.theme !== before.theme && win) {
+      const [bar, sym] = THEME_BAR[patch.settings.theme] || THEME_BAR.ember;
+      try { win.setTitleBarOverlay({ color: bar, symbolColor: sym, height: 44 }); win.setBackgroundColor(bar); } catch (_) {}
+    }
+    if (patch.settings.tray !== before.tray) applyTray();
+  }
+  return data;
+});
+ipcMain.handle('builds:fetch', async () => {
+  try { return { ...(await github.fetchBuildList(readToken())), source: 'online' }; }
+  catch (e) { return { ...bundledBuilds(), source: 'offline', error: String(e.message || e) }; }
+});
+ipcMain.handle('update:check', () => { checkForAppUpdate(); return true; });
+ipcMain.handle('update:install', async () => {
+  if (!autoUpdater || !app.isPackaged) throw new Error('Updates work in the installed app.');
+  await autoUpdater.downloadUpdate();
+  return true;
+});
+ipcMain.handle('open:external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
+
+// Dev only. Every handler refuses unless this PC has the dev unlock file.
+function devOnly(fn) { return async (...args) => { if (!DEV) throw new Error('Dev mode is off on this PC.'); return fn(...args); }; }
+function needToken() { const t = readToken(); if (!t) throw new Error('Add your GitHub key first.'); return t; }
+ipcMain.handle('dev:saveToken', devOnly(async (_e, t) => { saveToken(t); return github.checkToken(t); }));
+ipcMain.handle('dev:checkToken', devOnly(async () => github.checkToken(needToken())));
+ipcMain.handle('dev:releases', devOnly(async () => github.listReleases(needToken())));
+ipcMain.handle('dev:test', devOnly(async (_e, release) => {
+  const file = await github.downloadInstaller(needToken(), release, path.join(devDir, 'test-installs'));
+  await shell.openPath(file);
+  return file;
+}));
+ipcMain.handle('dev:publish', devOnly(async (_e, { id, version, required, notes }) => github.publish(needToken(), id, version, required, notes)));
+ipcMain.handle('dev:rollback', devOnly(async (_e, release) => github.rollback(needToken(), release)));
+ipcMain.handle('dev:openFolder', devOnly(async () => shell.openPath(devDir)));
+
+// ---------- start ----------
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+  app.whenReady().then(() => {
+    store = new Store(app.getPath('userData'));
+    createWindow();
+    if (process.argv.includes('--hidden') && store.get().settings.tray) win.once('ready-to-show', () => win.hide());
+    setupUpdater();
+    applyTray();
+    // Check for an app update a moment after opening (shows "Update available" if one is waiting).
+    win.webContents.once('did-finish-load', () => setTimeout(checkForAppUpdate, 1500));
+  });
+  app.on('before-quit', () => { quitting = true; });
+  app.on('window-all-closed', () => { if (!store || !store.get().settings.tray) app.quit(); });
+}

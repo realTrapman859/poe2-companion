@@ -1,0 +1,54 @@
+name: Build Windows app
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      # With the RELEASES_TOKEN secret, the build is uploaded to poe2-companion-releases as a
+      # "Test only" draft that the Dev Panel can test and push. Without it, it only builds.
+      - name: Build installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            npx electron-builder --win nsis --publish always
+          else
+            npx electron-builder --win nsis --publish never
+          fi
+
+      - name: Keep the files
+        uses: actions/upload-artifact@v4
+        with:
+          name: POE2-Companion-${{ github.ref_name }}
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+
+      - name: Attach files to this repo's release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.exe dist/*.blockmap dist/latest.yml \
+            --title "${GITHUB_REF_NAME}" --notes-file PATCH_NOTES.md --repo "${GITHUB_REPOSITORY}" \
+          || gh release upload "${GITHUB_REF_NAME}" dist/*.exe dist/*.blockmap dist/latest.yml --clobber --repo "${GITHUB_REPOSITORY}"

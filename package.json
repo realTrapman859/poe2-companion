@@ -1,0 +1,40 @@
+{
+  "name": "poe2-companion",
+  "productName": "POE2 Companion",
+  "version": "1.0.0",
+  "description": "Path of Exile 2 companion: builds, characters, progress. Never touches the game.",
+  "main": "src/main.js",
+  "author": "realTrapman859",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.realtrapman859.poe2companion",
+    "productName": "POE2 Companion",
+    "artifactName": "POE2-Companion-Setup-${version}.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "renderer/**/*", "data/**/*", "package.json"],
+    "win": { "target": ["nsis"], "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "POE2 Companion",
+      "include": "build/installer.nsh"
+    },
+    "publish": [
+      { "provider": "github", "owner": "realTrapman859", "repo": "poe2-companion-releases", "releaseType": "draft" }
+    ]
+  }
+}
