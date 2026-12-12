@@ -1,4 +1,10 @@
-# POE2 Companion — v1.3.0
+# POE2 Companion — v1.3.1
+
+- Added the app's license: © 2026 realTrapman859, all rights reserved. Free to use; the code, screens and designs may not be copied or reused without permission.
+- New **About** section in Settings with the copyright and a fan-made notice (not affiliated with Grinding Gear Games).
+- The installer now shows the license, and the app's Windows file details show the copyright.
+
+# v1.3.0
 
 - **New: Sign in with ChatGPT.** Use your own ChatGPT Plus or Pro plan in the AI Helper. No API key, no extra bill.
   - Press **Sign in with ChatGPT**, log in in your browser, allow POE2 Companion to use your plan, and come back.

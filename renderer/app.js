@@ -362,6 +362,10 @@ function viewSettings() {
         <label class="toggle"><input type="checkbox" data-chg="tray" ${s.tray ? 'checked' : ''}><span><b>Background mode</b><br><span class="muted">Keeps a small tray icon running and checks for new builds every few hours, even when the window is closed. Starts with Windows.</span></span></label>
         <div class="row"><button class="btn" data-act="refresh">${icon('refresh')} Check for updates now</button><span class="muted">You have v${esc(S.info.version)}${S.update ? ' · v' + esc(S.update.version) + ' is available' : ''}</span></div>
       </section>
+      <section class="panel"><div class="label">About</div>
+        <p style="margin:0"><b>POE2 Companion</b> v${esc(S.info.version)} · © 2026 realTrapman859. All rights reserved.</p>
+        <p style="margin:0" class="muted">Free, fan-made app. Not affiliated with or endorsed by Grinding Gear Games. "Path of Exile" and related names and art belong to Grinding Gear Games. Passive tree data and icons from Path of Building (PoE2), MIT license. The app's code, screens and designs may not be copied or reused without permission.</p>
+      </section>
       <section class="panel"><div class="label">Ban safety</div>
         <p style="margin:0" class="muted">POE2 Companion is its own window. It never reads game memory, never reads or changes game files (including the log), never sends key presses and never injects anything.</p>
       </section>

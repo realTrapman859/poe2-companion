@@ -227,6 +227,7 @@ async function smokeShot() {
   await wait(3000); await shot('');
   send('smoke:view', 'tree'); await wait(5000); await shot('tree');
   send('smoke:view', 'ai'); await wait(3000); await shot('ai');
+  send('smoke:view', 'settings'); await wait(2000); await shot('settings');
   send('smoke:view', 'mob'); await wait(12000); await shot('mob');
   quitting = true; app.exit(0);
 }

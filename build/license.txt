@@ -1,0 +1,21 @@
+Copyright (c) 2026 realTrapman859. All rights reserved.
+
+POE2 Companion, including its source code, screens, designs, text and artwork made for it,
+is the property of realTrapman859.
+
+You may download and use the official POE2 Companion app for free, for your own personal use.
+
+Without written permission from realTrapman859, you may not:
+  - copy, modify, or redistribute the source code or any part of it;
+  - publish, sell, or share modified versions of the app;
+  - reuse its code, screens, designs, or artwork in another product.
+
+POE2 Companion is a free, fan-made app. It is not affiliated with or endorsed by
+Grinding Gear Games. "Path of Exile" and related names and art belong to Grinding Gear Games.
+
+Third-party parts keep their own licenses and are not covered by this notice:
+  - Passive tree data and icons: Path of Building Community (PoE2), MIT license,
+    built from Grinding Gear Games' passive tree export (see data/LICENSE-PathOfBuilding.md).
+  - Electron and the npm packages listed in package.json, under their own licenses.
+
+THE APP IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

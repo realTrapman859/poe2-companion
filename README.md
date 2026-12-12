@@ -1,5 +1,7 @@
 # POE2 Companion
 
+© 2026 realTrapman859. All rights reserved. See `LICENSE`. This repository is private.
+
 A Path of Exile 2 companion app for Windows: builds by class and category, Mobalytics and poe.ninja inside the app,
 characters, hand-tracked progress, themes, and an updater with a Dev Panel.
 
