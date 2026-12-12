@@ -282,3 +282,42 @@ textarea.input { padding: 10px 12px; resize: vertical; min-height: 90px; }
 .tt-b { font-size: 13px; color: #cfe3f5; line-height: 1.5; }
 .chips.sub { margin-top: -2px; align-items: center; }
 .chip.small { min-height: 30px; font-size: 12px; padding: 0 11px; }
+
+/* ===== AI Helper ===== */
+.ai-page { flex: 1; display: flex; min-height: 0; height: 100%; }
+.ai-chat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ai-head { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--bg2); flex-wrap: wrap; }
+.toggle.small { font-size: 12px; gap: 8px; color: var(--muted); }
+.toggle.small input { width: 36px; height: 20px; }
+.toggle.small input::after { width: 14px; height: 14px; }
+.toggle.small input:checked::after { transform: translateX(16px); }
+.ai-msgs { flex: 1; overflow: auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; }
+.ai-empty { margin: auto; text-align: center; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ai-empty > svg { width: 44px; height: 44px; color: var(--accent); filter: drop-shadow(0 0 12px var(--glow)); }
+.msg { display: flex; gap: 10px; align-items: flex-start; }
+.msg.user { justify-content: flex-end; }
+.bubble { max-width: min(720px, 85%); padding: 10px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); line-height: 1.55; }
+.msg.user .bubble { background: var(--soft); border-color: var(--line2); white-space: pre-wrap; }
+.bubble p { margin: 0 0 8px; } .bubble p:last-child { margin: 0; }
+.bubble ul { margin: 4px 0 8px; padding-left: 20px; }
+.bubble code { font-family: Consolas, monospace; font-size: 12px; background: var(--bg2); padding: 1px 5px; border-radius: 5px; }
+.mdh { font-weight: 700; color: var(--accent2); }
+.msg-err { margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--danger); color: var(--danger); font-size: 13px; }
+.typing { display: inline-flex; gap: 4px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 50% { opacity: .2; } }
+.ai-input { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--line); background: var(--bg2); align-items: flex-end; }
+.ai-input textarea { flex: 1; min-height: 46px; max-height: 160px; resize: vertical; padding: 11px 12px; }
+.ai-input .btn { min-height: 46px; }
+.ai-side { width: 340px; flex: none; overflow-y: auto; overflow-x: hidden; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--bg2); border-left: 1px solid var(--line); }
+.ai-pick { display: flex; flex-direction: column; gap: 8px; }
+.ai-pick button { position: relative; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel); display: flex; flex-direction: column; gap: 2px; }
+.ai-pick button small { color: var(--muted); }
+.ai-pick button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.ai-pick .st { position: absolute; right: 10px; top: 12px; }
+.howto { margin: 0; padding-left: 20px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
+.howto code { color: var(--accent2); }
+.ai-note { display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.ai-note b { color: var(--text); }
+.ai-side .add-row .input, .tree-side .add-row .input { min-width: 0; }

@@ -12,6 +12,14 @@ contextBridge.exposeInMainWorld('api', {
   setStore: (patch) => ipcRenderer.invoke('store:set', patch),
   fetchBuilds: () => ipcRenderer.invoke('builds:fetch'),
   getTree: () => ipcRenderer.invoke('tree:get'),
+  ai: {
+    saved: () => ipcRenderer.invoke('ai:saved'),
+    setKey: (provider, key) => ipcRenderer.invoke('ai:setKey', { provider, key }),
+    models: (provider, baseUrl) => ipcRenderer.invoke('ai:models', { provider, baseUrl }),
+    chat: (req) => ipcRenderer.invoke('ai:chat', req),
+    stop: (id) => ipcRenderer.invoke('ai:stop', id),
+    onChunk: on('ai:chunk')
+  },
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),

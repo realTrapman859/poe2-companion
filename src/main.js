@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { Store } = require('./store');
 const github = require('./github');
+const { AI } = require('./ai');
 
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch (_) { /* dev run without deps */ }
@@ -177,6 +178,22 @@ ipcMain.handle('builds:fetch', async () => {
   try { return { ...(await github.fetchBuildList(readToken())), source: 'online' }; }
   catch (e) { return { ...bundledBuilds(), source: 'offline', error: String(e.message || e) }; }
 });
+let ai = null;
+const getAI = () => (ai || (ai = new AI(app.getPath('userData'), safeStorage)));
+ipcMain.handle('ai:saved', () => getAI().saved());
+ipcMain.handle('ai:setKey', (_e, { provider, key }) => { getAI().setKey(provider, key); return getAI().saved(); });
+ipcMain.handle('ai:models', (_e, { provider, baseUrl }) => getAI().models(provider, baseUrl));
+ipcMain.handle('ai:chat', async (e, req) => {
+  try {
+    await getAI().chat(req, (t) => { if (!e.sender.isDestroyed()) e.sender.send('ai:chunk', { id: req.id, text: t }); });
+    return { ok: true };
+  } catch (err) {
+    if (err.name === 'AbortError') return { ok: true, stopped: true };
+    log('AI error', err.message);
+    return { ok: false, error: err.message };
+  }
+});
+ipcMain.handle('ai:stop', (_e, id) => { getAI().stop(id); return true; });
 let treeCache = null;
 ipcMain.handle('tree:get', () => {
   if (!treeCache) treeCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tree-data.json'), 'utf8'));
@@ -201,6 +218,7 @@ async function smokeShot() {
   };
   await wait(3000); await shot('');
   send('smoke:view', 'tree'); await wait(5000); await shot('tree');
+  send('smoke:view', 'ai'); await wait(3000); await shot('ai');
   send('smoke:view', 'mob'); await wait(12000); await shot('mob');
   quitting = true; app.exit(0);
 }

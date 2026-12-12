@@ -1,4 +1,13 @@
-# POE2 Companion — v1.1.0
+# POE2 Companion — v1.2.0
+
+- **New: AI Helper tab.** Chat with Claude, ChatGPT, or any OpenAI-compatible AI about your build.
+  - Pick your AI, paste your own API key, and pick any model. The model list comes straight from the AI company, so new models show up by themselves.
+  - Step-by-step help inside the tab shows where to get a key.
+  - **Know my character** (on/off): sends your class, ascendancy, level, build, tree progress and next nodes with each question.
+  - Swap AIs anytime: each key stays saved, so switching back is one click. Keys are encrypted and stay on your PC.
+  - Quick questions, live typing answers, Stop button, New chat.
+
+# v1.1.0
 
 - **New: Skill Tree.** The real Path of Exile 2 1.0 passive tree with the game's icons. Scroll to zoom, drag to move, hover for stats.
   - **Taken** mode: click to mark what you have. **Plan** mode: click your build's goal nodes. Clicking a far node takes the shortest path to it.

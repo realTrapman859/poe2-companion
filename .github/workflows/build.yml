@@ -69,7 +69,7 @@ jobs:
         run: |
           V="v$(node -p "require('./package.json').version")"
           FILES=(dist/*.exe dist/*.blockmap dist/latest.yml)
-          for f in dist/smoke.png dist/smoke-tree.png dist/smoke-mob.png dist/smoke-log.txt dist/asar-list.txt; do [ -s "$f" ] && FILES+=("$f"); done
+          for f in dist/smoke.png dist/smoke-tree.png dist/smoke-ai.png dist/smoke-mob.png dist/smoke-log.txt dist/asar-list.txt; do [ -s "$f" ] && FILES+=("$f"); done
           if gh release view "$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$V" "${FILES[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           else

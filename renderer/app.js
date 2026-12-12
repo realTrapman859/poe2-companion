@@ -54,6 +54,9 @@ const P = {
   Duelist: '<path d="M4 20L16 8M14 4h6v6M6 14l4 4M3 21l3-3"/>',
   Shadow: '<path d="M12 2l3 9-3 11-3-11z"/><path d="M8 13h8"/>',
   tree: '<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><circle cx="12" cy="12" r="2.2"/><path d="M12 7.2v2.6M10.4 13.6l-3.8 2.8M13.6 13.6l3.8 2.8"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
   Other: '<path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/>'
 };
 const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.Other}</svg>`;
@@ -183,7 +186,7 @@ function renderRequired() {
 
 // ---------- sidebar ----------
 function renderSidebar() {
-  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['tree', 'tree', 'Skill Tree'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
+  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['tree', 'tree', 'Skill Tree'], ['ai', 'spark', 'AI Helper'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
   const n = allBuilds().filter((b) => S.newIds.has(b.id)).length;
   $('#sidebar').innerHTML = items.map(([v, ic, label]) =>
     `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}${label}${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`).join('') +
@@ -196,12 +199,13 @@ function render() {
   applyTheme(); renderTitle(); renderBanner(); renderSidebar();
   const web = S.view === 'mob' || S.view === 'ninja';
   $('#content').hidden = web;
-  $('#content').classList.toggle('flush', S.view === 'tree');
+  $('#content').classList.toggle('flush', S.view === 'tree' || S.view === 'ai');
   if (web) ensureSite(S.view);
   $('#sites').classList.toggle('on', web);
   document.querySelectorAll('.site').forEach((el) => el.classList.toggle('off', el.dataset.site !== S.view));
-  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
   if (S.view === 'tree') mountTree();
+  if (S.view === 'ai') afterAI();
 }
 
 function viewBuilds() {
@@ -495,6 +499,132 @@ function showTip(n, x, y) {
   tip.style.left = left + 'px'; tip.style.top = Math.max(8, top) + 'px';
 }
 
+// ---------- AI Helper ----------
+const AI_INFO = {
+  anthropic: { name: 'Claude', by: 'Anthropic', keyUrl: 'https://platform.claude.com/keys/api-keys', site: 'platform.claude.com (Claude Console)', starts: 'sk-ant-' },
+  openai: { name: 'ChatGPT', by: 'OpenAI', keyUrl: 'https://platform.openai.com/api-keys', site: 'platform.openai.com', starts: 'sk-' },
+  custom: { name: 'Other', by: 'Any OpenAI-compatible service', keyUrl: '', site: '', starts: '' }
+};
+const A = { saved: {}, models: {}, tried: {}, loadingModels: false, chat: [], busy: null, setupOpen: null, err: '' };
+const aiSet = () => ({ provider: 'anthropic', model: '', baseUrl: '', useContext: true, ...(S.data.settings.ai || {}) });
+function saveAI(p) { saveSettings({ ai: { ...aiSet(), ...p } }); }
+function aiReady() { const a = aiSet(); return (A.saved[a.provider] || a.provider === 'custom') && a.model; }
+function md(t) {
+  // tiny, safe markdown: escape first, then bold, code, headings and lists
+  const lines = esc(t).split('\n');
+  let out = '', inList = false;
+  for (let l of lines) {
+    l = l.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    const li = l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/);
+    if (li) { if (!inList) { out += '<ul>'; inList = true; } out += `<li>${li[1]}</li>`; continue; }
+    if (inList) { out += '</ul>'; inList = false; }
+    const h = l.match(/^#{1,4}\s+(.*)/);
+    out += h ? `<p class="mdh">${h[1]}</p>` : l.trim() ? `<p>${l}</p>` : '';
+  }
+  return out + (inList ? '</ul>' : '');
+}
+function aiContext() {
+  const c = cur(), b = findBuild(c.buildId), p = c.passives || {};
+  let next = [];
+  if (T.view && T.view.cls) next = T.view.nextToTake().slice(0, 8).map((n) => n.name);
+  const acts = ACTS.filter((_, i) => c.acts && c.acts[i]);
+  return [
+    'You are the AI Helper inside POE2 Companion, an app for the game Path of Exile 2 (version 1.0, 10 classes).',
+    'Give clear, practical, honest answers for this player. Keep answers short unless asked for detail. If you are not sure about current game details, say so.',
+    aiSet().useContext ? `Player's character: ${c.name}, ${c.asc || c.cls || 'class not set'} (class ${c.cls || '?'}), level ${c.level}.` +
+      (b ? ` Build: ${b.name}${b.url ? ' (' + b.url + ')' : ''}.` : ' No build picked yet.') +
+      ` Passive points marked taken: ${(p.taken || []).length}, planned: ${(p.planned || []).length}.` +
+      (next.length ? ` Planned nodes they can take next: ${next.join(', ')}.` : '') +
+      (acts.length ? ` Campaign done: ${acts.join(', ')}.` : '') +
+      (c.notes ? ` Their notes: ${c.notes.slice(0, 400)}` : '') : ''
+  ].join('\n');
+}
+function viewAI() {
+  const a = aiSet(), info = AI_INFO[a.provider], ready = aiReady();
+  const models = A.models[a.provider] || [];
+  const open = A.setupOpen == null ? !ready : A.setupOpen;
+  const chips = ['What should I take next on my tree?', 'Explain my build simply', 'How do I get through the next act faster?', 'What gear should I look for?'];
+  return `
+    <div class="ai-page">
+      <section class="ai-chat">
+        <div class="ai-head">
+          <div class="avatar">${icon('spark')}</div>
+          <div class="grow"><b>AI Helper</b><div class="muted" style="font-size:12px">${ready ? `Using ${esc(info.name)} · ${esc(a.model)}` : 'Not set up yet'}</div></div>
+          <label class="toggle small" title="Send your character, build and tree progress with each question"><input type="checkbox" data-chg="ai-ctx" ${a.useContext ? 'checked' : ''}><span>Know my character</span></label>
+          <button class="btn small ghost" data-act="ai-setup">${icon('gear')} ${open ? 'Hide setup' : 'Change AI'}</button>
+          ${A.chat.length ? '<button class="btn small ghost" data-act="ai-clear">New chat</button>' : ''}
+        </div>
+        <div class="ai-msgs" id="ai-msgs">
+          ${A.chat.length ? A.chat.map((m, i) => `<div class="msg ${m.role}">${m.role === 'assistant' ? `<div class="avatar">${icon('spark')}</div>` : ''}<div class="bubble" id="msg-${i}">${m.role === 'assistant' ? (m.content ? md(m.content) : '<span class="typing"><i></i><i></i><i></i></span>') : esc(m.content)}${m.error ? `<div class="msg-err">${esc(m.error)}</div>` : ''}</div></div>`).join('')
+            : `<div class="ai-empty">${icon('spark')}<h2 class="h1" style="font-size:22px">Ask anything about your build</h2>
+                <p class="muted">${ready ? 'It knows your character, build and tree plan (you can turn that off).' : 'Set up an AI on the right first — it takes about 2 minutes.'}</p>
+                ${ready ? `<div class="chips" style="justify-content:center">${chips.map((c) => `<button class="chip" data-act="ai-ask" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}</div>`}
+        </div>
+        <form class="ai-input" data-form="ai">
+          <textarea class="input" name="q" id="ai-q" rows="2" placeholder="${ready ? 'Ask about your build, tree, gear, bosses…' : 'Set up an AI first'}" ${ready ? '' : 'disabled'}></textarea>
+          ${A.busy ? `<button type="button" class="btn" data-act="ai-stop">${icon('stop')} Stop</button>` : `<button class="btn primary" ${ready ? '' : 'disabled'}>${icon('send')} Send</button>`}
+        </form>
+      </section>
+      ${open ? `<aside class="ai-side">
+        <div class="label">1 · Pick your AI</div>
+        <div class="ai-pick">${Object.entries(AI_INFO).map(([k, v]) => `<button data-act="ai-provider" data-p="${k}" aria-pressed="${a.provider === k}"><b>${v.name}</b><small>${v.by}</small>${A.saved[k] ? '<span class="st live">Key saved</span>' : ''}</button>`).join('')}</div>
+        ${a.provider === 'custom' ? `<label class="field"><span>Service address</span><input class="input" data-chg="ai-base" value="${esc(a.baseUrl)}" placeholder="https://api.example.com/v1"></label>` : ''}
+        <div class="label">2 · Add your key</div>
+        ${info.keyUrl ? `<ol class="howto">
+          <li>Open <a href="#" data-act="ai-keysite">${info.site}</a> and sign in (or make an account).</li>
+          <li>${a.provider === 'anthropic' ? 'On the API keys page, press <b>Create key</b>, then copy it' : 'Press <b>Create new secret key</b>, then copy it'}${info.starts ? ` (it starts with <code>${info.starts}</code>)` : ''}. It's only shown once.</li>
+          <li>Add a little credit to that account. API use is paid per message and is separate from ${a.provider === 'anthropic' ? 'a Claude Pro plan' : 'a ChatGPT Plus plan'}.</li>
+          <li>Paste the key below and press Save.</li></ol>` : '<p class="muted" style="margin:0;font-size:13px">Paste the key from your service (leave it empty if it needs none).</p>'}
+        <form class="add-row" data-form="ai-key"><input class="input grow" name="key" type="password" autocomplete="off" placeholder="${A.saved[a.provider] ? 'Key saved — paste a new one to replace it' : 'Paste your ' + esc(info.name) + ' key'}" aria-label="API key"><button class="btn">${icon('key')} Save</button></form>
+        ${A.saved[a.provider] ? `<button class="btn small danger" data-act="ai-delkey">Remove ${esc(info.name)} key</button>` : ''}
+        <div class="label">3 · Pick a model</div>
+        <div class="add-row">
+          <select class="select input grow" data-chg="ai-model" ${models.length ? '' : 'disabled'}>
+            ${models.length ? models.map((m) => `<option value="${esc(m.id)}" ${a.model === m.id ? 'selected' : ''}>${esc(m.name)}${m.name !== m.id ? ' (' + esc(m.id) + ')' : ''}</option>`).join('') : `<option>${A.loadingModels ? 'Loading models…' : 'Save a key to see models'}</option>`}
+          </select>
+          <button class="btn icon ghost ${A.loadingModels ? 'spin' : ''}" data-act="ai-models" aria-label="Reload models">${icon('refresh')}</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:0">The list comes straight from ${esc(info.by)}, so new models show up here by themselves.</p>
+        ${A.err ? `<div class="msg-err">${esc(A.err)}</div>` : ''}
+        <div class="ai-note">${icon('shield')}<div><b>Swapping is easy:</b> pick another AI above. Each key stays saved, so you can switch back anytime.<br><b>Private:</b> keys are encrypted and stay on this PC. Questions go straight from this app to the AI you picked.</div></div>
+      </aside>` : ''}
+    </div>`;
+}
+async function aiLoadModels(force) {
+  const a = aiSet();
+  if (!A.saved[a.provider] && a.provider !== 'custom') return;
+  if (A.loadingModels) return;
+  if (!force && (A.models[a.provider] || A.tried[a.provider])) return;
+  A.tried[a.provider] = true;
+  A.loadingModels = true; A.err = ''; if (S.view === 'ai') render();
+  try {
+    const list = await bridge.ai.models(a.provider, a.baseUrl);
+    A.models[a.provider] = list;
+    if (!list.some((m) => m.id === a.model)) {
+      const pick = (a.provider === 'anthropic' && (list.find((m) => /sonnet/i.test(m.id)) || list[0])) || (a.provider === 'openai' && (list.find((m) => /^gpt-/i.test(m.id) && !/mini|nano/i.test(m.id)) || list[0])) || list[0];
+      if (pick) saveAI({ model: pick.id });
+    }
+  } catch (e) { A.err = e.message; }
+  A.loadingModels = false; if (S.view === 'ai') render();
+}
+function afterAI() {
+  const box = document.getElementById('ai-msgs'); if (box) box.scrollTop = box.scrollHeight;
+  aiLoadModels(false);
+}
+async function aiSend(q) {
+  q = String(q || '').trim(); if (!q || A.busy || !aiReady()) return;
+  const a = aiSet();
+  A.chat.push({ role: 'user', content: q });
+  const reply = { role: 'assistant', content: '' }; A.chat.push(reply);
+  const id = uid(); A.busy = id; render();
+  const history = A.chat.filter((m) => m !== reply && !m.error).slice(-20).map((m) => ({ role: m.role, content: m.content }));
+  const res = await bridge.ai.chat({ id, provider: a.provider, model: a.model, baseUrl: a.baseUrl, system: aiContext(), messages: history });
+  if (!res.ok) reply.error = res.error;
+  if (!reply.content && !res.ok) reply.content = '';
+  if (!reply.content && res.ok) reply.content = res.stopped ? '(stopped)' : '(no answer)';
+  A.busy = null; render();
+}
+
 // ---------- web sites (kept alive so pages don't reload) ----------
 function buildSites() {
   const root = $('#sites');
@@ -672,6 +802,18 @@ const ACTIONS = {
     if (!T.view || !confirm(w === 'planned' ? 'Clear your whole plan for this character?' : 'Clear all taken points for this character?')) return;
     T.view.clear(w);
   },
+  'ai-setup': () => { A.setupOpen = !(A.setupOpen == null ? !aiReady() : A.setupOpen); render(); },
+  'ai-clear': () => { A.chat = []; render(); },
+  'ai-ask': (el) => aiSend(el.dataset.q),
+  'ai-stop': () => { if (A.busy) bridge.ai.stop(A.busy); },
+  'ai-provider': (el) => { saveAI({ provider: el.dataset.p, model: '' }); A.err = ''; render(); aiLoadModels(false); },
+  'ai-keysite': (el, e) => { e.preventDefault(); const i = AI_INFO[aiSet().provider]; if (i.keyUrl) bridge.openExternal(i.keyUrl); },
+  'ai-models': () => aiLoadModels(true),
+  'ai-delkey': async () => {
+    const p = aiSet().provider;
+    if (!confirm(`Remove your ${AI_INFO[p].name} key from this PC?`)) return;
+    A.saved = await bridge.ai.setKey(p, ''); delete A.models[p]; saveAI({ model: '' }); render();
+  },
   'dev-load': loadReleases,
   'dev-folder': () => bridge.dev.openFolder(),
   'dev-sel': (el) => { const r = S.dev.releases.find((x) => x.id === +el.dataset.id); S.dev.sel = r.id; S.dev.required = r.required; S.dev.notes = r.notes; render(); },
@@ -706,6 +848,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'tree-q' && T.view) { T.view.nextMatch(); return; }
+  if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'ai-q') { e.preventDefault(); e.target.form.requestSubmit(); return; }
   if (e.key === 'Escape') { closeModal(); if (S.charMenu) { S.charMenu = false; renderTitle(); } }
 });
 document.addEventListener('input', (e) => {
@@ -730,6 +873,9 @@ document.addEventListener('change', (e) => {
   if (k === 'tray') { saveSettings({ tray: t.checked }); toast(t.checked ? 'Background mode on.' : 'Background mode off.'); }
   if (k === 'accent') { saveSettings({ accent: t.value }); render(); }
   if (k === 'tree-asc') { saveChar({ asc: t.value }); render(); }
+  if (k === 'ai-model') { saveAI({ model: t.value }); render(); }
+  if (k === 'ai-ctx') saveAI({ useContext: t.checked });
+  if (k === 'ai-base') { saveAI({ baseUrl: t.value.trim() }); delete A.models.custom; aiLoadModels(true); }
 });
 document.addEventListener('submit', async (e) => {
   const f = e.target, kind = f.dataset.form; if (!kind) return;
@@ -749,6 +895,14 @@ document.addEventListener('submit', async (e) => {
     if (id) save({ characters: S.data.characters.map((x) => (x.id === id ? { ...x, ...fields } : x)) });
     else { const n = { id: uid(), buildId: null, acts: {}, tree: [], gear: [], notes: '', ...fields }; save({ characters: [...S.data.characters, n] }); saveSettings({ activeChar: n.id }); }
     closeModal(); render();
+  }
+  if (kind === 'ai') { const ta = f.querySelector('textarea'); const q = ta.value; ta.value = ''; aiSend(q); return; }
+  if (kind === 'ai-key') {
+    const p = aiSet().provider;
+    if (!v.key.trim() && p !== 'custom') return toast('Paste your key first.', true);
+    try { A.saved = await bridge.ai.setKey(p, v.key.trim()); delete A.models[p]; toast('Key saved on this PC.'); aiLoadModels(true); }
+    catch (e2) { toast('Key not saved: ' + e2.message, true); }
+    return;
   }
   if (kind === 'token') {
     try { S.dev.tokenInfo = await bridge.dev.saveToken(v.token); S.info.hasToken = true; toast('GitHub key saved.'); loadReleases(); }
@@ -782,6 +936,13 @@ function loadFonts() {
   bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
   if (bridge.onSmokeView) bridge.onSmokeView((v) => { S.view = v; render(); });
+  try { A.saved = await bridge.ai.saved(); } catch (_) {}
+  bridge.ai.onChunk(({ id, text }) => {
+    if (id !== A.busy) return;
+    const m = A.chat[A.chat.length - 1]; m.content += text;
+    const el = document.getElementById('msg-' + (A.chat.length - 1));
+    if (el) { el.innerHTML = md(m.content); const box = document.getElementById('ai-msgs'); if (box) box.scrollTop = box.scrollHeight; }
+  });
   render();
   S.started = true;
   if (bridge.ready) bridge.ready(Math.round(performance.now() - BOOT_T));
@@ -814,6 +975,12 @@ function makeMockApi() {
     setStore: async (p) => { store = { ...store, ...p }; return store; },
     fetchBuilds: async () => { const r = await fetch('data/builds.json'); return { ...(await r.json()), source: 'online' }; },
     getTree: async () => (await fetch('data/tree-data.json')).json(),
+    ai: {
+      saved: async () => ({ anthropic: true, openai: false, custom: false }),
+      setKey: async () => ({ anthropic: true, openai: true, custom: false }),
+      models: async (p) => p === 'anthropic' ? [{ id: 'claude-sonnet-x', name: 'Claude Sonnet (example)' }, { id: 'claude-opus-x', name: 'Claude Opus (example)' }] : [{ id: 'gpt-x', name: 'gpt-x' }],
+      chat: async () => ({ ok: true }), stop: async () => true, onChunk: () => () => {}
+    },
     checkUpdate: async () => true, installUpdate: async () => true, openExternal: async () => {},
     onUpdateAvailable: (fn) => { setTimeout(() => fn({ version: '1.1.0', required: false, notes: '- New class filters\n- Faster refresh' }), 300); return () => {}; },
     onUpdateNone: noop(), onUpdateProgress: noop(), onUpdateReady: noop(), onUpdateError: noop(), onBuildsUpdated: noop(),
