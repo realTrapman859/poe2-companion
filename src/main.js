@@ -177,6 +177,11 @@ ipcMain.handle('builds:fetch', async () => {
   try { return { ...(await github.fetchBuildList(readToken())), source: 'online' }; }
   catch (e) { return { ...bundledBuilds(), source: 'offline', error: String(e.message || e) }; }
 });
+let treeCache = null;
+ipcMain.handle('tree:get', () => {
+  if (!treeCache) treeCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tree-data.json'), 'utf8'));
+  return treeCache;
+});
 ipcMain.handle('update:check', () => { checkForAppUpdate(); return true; });
 ipcMain.handle('update:install', async () => {
   if (!autoUpdater || !app.isPackaged) throw new Error('Updates work in the installed app.');
@@ -186,12 +191,17 @@ ipcMain.handle('update:install', async () => {
 ipcMain.on('renderer:ready', (_e, ms) => { log('renderer ready in', ms, 'ms'); if (SMOKE) smokeShot(); });
 ipcMain.on('renderer:error', (_e, msg) => log('RENDERER ERROR', msg));
 async function smokeShot() {
-  await new Promise((r) => setTimeout(r, 3000));
-  try {
-    const img = await win.webContents.capturePage();
-    fs.writeFileSync(SMOKE, img.toPNG());
-    log('smoke screenshot saved', SMOKE);
-  } catch (e) { log('smoke screenshot failed', e); }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shot = async (suffix) => {
+    try {
+      const img = await win.webContents.capturePage();
+      const file = suffix ? SMOKE.replace(/\.png$/i, '-' + suffix + '.png') : SMOKE;
+      fs.writeFileSync(file, img.toPNG()); log('smoke screenshot saved', file);
+    } catch (e) { log('smoke screenshot failed', suffix, e); }
+  };
+  await wait(3000); await shot('');
+  send('smoke:view', 'tree'); await wait(5000); await shot('tree');
+  send('smoke:view', 'mob'); await wait(12000); await shot('mob');
   quitting = true; app.exit(0);
 }
 ipcMain.handle('open:external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
@@ -217,7 +227,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
   app.whenReady().then(() => {
-    if (SMOKE) setTimeout(() => { log('SMOKE TIMEOUT: renderer never said ready'); app.exit(1); }, 60000);
+    if (SMOKE) setTimeout(() => { log('SMOKE TIMEOUT: renderer never said ready'); app.exit(1); }, 80000);
     store = new Store(app.getPath('userData'));
     createWindow();
     if (process.argv.includes('--hidden') && store.get().settings.tray) win.once('ready-to-show', () => win.hide());

@@ -10,8 +10,13 @@ function showCrash(msg) {
   el.querySelector('pre').textContent = String(msg);
   el.querySelector('#crash-reload').addEventListener('click', () => location.reload());
 }
-window.addEventListener('error', (e) => showCrash((e.error && e.error.stack) || e.message));
-window.addEventListener('unhandledrejection', (e) => showCrash((e.reason && e.reason.stack) || e.reason));
+function softError(msg) {
+  try { window.api && window.api.logError && window.api.logError(msg); } catch (_) {}
+  if (typeof toast === 'function' && typeof S !== 'undefined' && S.started) toast('Something went wrong (saved to the log): ' + String(msg).split('\n')[0].slice(0, 140), true);
+  else showCrash(msg);
+}
+window.addEventListener('error', (e) => softError((e.error && e.error.stack) || e.message));
+window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); softError((e.reason && e.reason.stack) || e.reason); });
 
 // ---------- icons ----------
 const P = {
@@ -46,6 +51,9 @@ const P = {
   Mercenary: '<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5"/>',
   Monk: '<circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="12" cy="16.5" r="1.2"/>',
   Druid: '<path d="M5 19c0-9 6-15 15-15 0 9-6 15-15 15z"/><path d="M5 19L14 10"/>',
+  Duelist: '<path d="M4 20L16 8M14 4h6v6M6 14l4 4M3 21l3-3"/>',
+  Shadow: '<path d="M12 2l3 9-3 11-3-11z"/><path d="M8 13h8"/>',
+  tree: '<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><circle cx="12" cy="12" r="2.2"/><path d="M12 7.2v2.6M10.4 13.6l-3.8 2.8M13.6 13.6l3.8 2.8"/>',
   Other: '<path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/>'
 };
 const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.Other}</svg>`;
@@ -53,8 +61,16 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const $ = (sel) => document.querySelector(sel);
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-const CLASSES = ['Warrior', 'Ranger', 'Huntress', 'Witch', 'Sorceress', 'Mercenary', 'Monk', 'Druid'];
-const ACTS = ['Act 1', 'Act 2', 'Act 3', 'Act 4', 'Interludes', 'Endgame maps'];
+const CLASSES = ['Warrior', 'Ranger', 'Huntress', 'Witch', 'Sorceress', 'Mercenary', 'Monk', 'Druid', 'Duelist', 'Shadow'];
+// Path of Exile 2 1.0: 10 classes, 26 ascendancies (from the game's passive tree data)
+const ASC = {
+  Warrior: ['Titan', 'Warbringer', 'Smith of Kitava'], Ranger: ['Deadeye', 'Pathfinder'], Huntress: ['Amazon', 'Spirit Walker', 'Ritualist'],
+  Witch: ['Infernalist', 'Blood Mage', 'Lich'], Sorceress: ['Stormweaver', 'Chronomancer', 'Disciple of Varashta'],
+  Mercenary: ['Tactician', 'Witchhunter', 'Gemling Legionnaire'], Monk: ['Martial Artist', 'Invoker', 'Acolyte of Chayula'],
+  Druid: ['Oracle', 'Shaman'], Duelist: ['Master at Arms', 'Knight'], Shadow: ['Assassin', 'Infiltrator']
+};
+const ascClass = (a) => Object.keys(ASC).find((c) => ASC[c].includes(a)) || '';
+const ACTS = ['Act 1', 'Act 2', 'Act 3', 'Act 4', 'Act 5', 'Act 6', 'Interludes', 'Endgame maps'];
 const BANDS = [['1–15', 1, 15], ['16–30', 16, 30], ['31–45', 31, 45], ['46–60', 46, 60], ['61–80', 61, 80], ['81–100', 81, 100]];
 const THEMES = [
   { id: 'ember', name: 'Ember', bg: '#0D0B0A', c: ['#D9AE5E', '#211B16', '#EEE7DA'], ic: 'star' },
@@ -76,7 +92,7 @@ const bridge = window.api || makeMockApi(); // window.api comes from preload.js
 // ---------- state ----------
 const S = {
   info: { version: '?', dev: false }, data: null, builds: { builds: [] }, newIds: new Set(),
-  view: 'builds', cls: 'All', cat: 'all', q: '', charMenu: false,
+  view: 'builds', cls: 'All', asc: '', cat: 'all', q: '', charMenu: false, started: false, treeMode: 'taken', treeQ: '', treeCount: 0,
   update: null, updDismissed: false, updProgress: null, refreshing: false, lastRefresh: null, band: 0,
   dev: { releases: [], sel: null, required: false, notes: '', busy: '', status: null, tokenInfo: null }
 };
@@ -121,7 +137,7 @@ function renderTitle() {
     <div class="no-drag" style="position:relative">
       <button class="char-btn" data-act="char-menu" aria-haspopup="menu" aria-expanded="${S.charMenu}">
         <span class="avatar">${icon(c.cls || 'Other')}</span>
-        <span class="n">${esc(c.name)}</span><span class="s">${esc(c.cls || 'No class')} · Lv ${c.level}</span>${icon('chev')}
+        <span class="n">${esc(c.name)}</span><span class="s">${esc(c.asc || c.cls || 'No class')} · Lv ${c.level}</span>${icon('chev')}
       </button>
       ${S.charMenu ? `<div class="menu" role="menu" style="right:0">
         ${S.data.characters.map((x) => `<button role="menuitem" data-act="pick-char" data-id="${x.id}" aria-current="${x.id === c.id}"><span class="avatar">${icon(x.cls || 'Other')}</span><span class="grow">${esc(x.name)}</span><span class="muted">${esc(x.cls || '')} · ${x.level}</span></button>`).join('')}
@@ -167,7 +183,7 @@ function renderRequired() {
 
 // ---------- sidebar ----------
 function renderSidebar() {
-  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
+  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['tree', 'tree', 'Skill Tree'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
   const n = allBuilds().filter((b) => S.newIds.has(b.id)).length;
   $('#sidebar').innerHTML = items.map(([v, ic, label]) =>
     `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}${label}${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`).join('') +
@@ -180,16 +196,19 @@ function render() {
   applyTheme(); renderTitle(); renderBanner(); renderSidebar();
   const web = S.view === 'mob' || S.view === 'ninja';
   $('#content').hidden = web;
+  $('#content').classList.toggle('flush', S.view === 'tree');
+  if (web) ensureSite(S.view);
   $('#sites').classList.toggle('on', web);
   document.querySelectorAll('.site').forEach((el) => el.classList.toggle('off', el.dataset.site !== S.view));
-  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+  if (S.view === 'tree') mountTree();
 }
 
 function viewBuilds() {
   const c = cur();
   const all = allBuilds();
   const q = S.q.trim().toLowerCase();
-  let list = all.filter((b) => (S.cls === 'All' || b.cls === S.cls) && (!q || [b.name, b.asc, b.cls, ...(b.tags || [])].join(' ').toLowerCase().includes(q)));
+  let list = all.filter((b) => (S.cls === 'All' || b.cls === S.cls || ascClass(b.asc) === S.cls) && (!S.asc || b.asc === S.asc) && (!q || [b.name, b.asc, b.cls, ...(b.tags || [])].join(' ').toLowerCase().includes(q)));
   const cats = [['all', 'All builds'], ['top', 'Top tier'], ['newest', 'Newest'], ['starter', 'League starters'], ['mine', 'Saved by me']];
   const inCat = (b, k) => k === 'all' || (k === 'top' && b.tier === 'S') || (k === 'newest') || (k === 'starter' && (b.tags || []).includes('League starter')) || (k === 'mine' && b.mine);
   const counts = Object.fromEntries(cats.map(([k]) => [k, list.filter((b) => inCat(b, k)).length]));
@@ -213,6 +232,8 @@ function viewBuilds() {
     <div class="chips" role="group" aria-label="Class">
       ${['All', ...CLASSES].map((k) => `<button class="chip" data-act="cls" data-c="${k}" aria-pressed="${S.cls === k}">${k === 'All' ? icon('grid') : icon(k)}${k}</button>`).join('')}
     </div>
+    ${ASC[S.cls] ? `<div class="chips sub" role="group" aria-label="Ascendancy"><span class="label">Ascendancy</span>
+      ${['', ...ASC[S.cls]].map((a) => `<button class="chip small" data-act="asc" data-a="${esc(a)}" aria-pressed="${S.asc === a}">${a || 'All ' + esc(S.cls)}</button>`).join('')}</div>` : ''}
     <div class="tabs" role="group" aria-label="Category">
       ${cats.map(([k, label]) => `<button class="tab" data-act="cat" data-k="${k}" aria-pressed="${S.cat === k}">${label}<span class="c">${counts[k]}</span></button>`).join('')}
     </div>
@@ -225,10 +246,10 @@ function card(b, i, c) {
   return `<article class="card" style="animation-delay:${Math.min(i, 12) * 30}ms">
     <div class="card-top">${b.tier ? `<span class="badge tier ${b.tier}">${b.tier}-TIER</span>` : ''}
       ${isNew ? '<span class="badge new">NEW</span>' : b.mine ? '<span class="badge mine">SAVED</span>' : ''}
-      ${icon(b.cls || 'Other', 'i sig')}</div>
+      ${icon(b.cls || ascClass(b.asc) || 'Other', 'i sig')}</div>
     <div class="card-b">
       <h3>${esc(b.name)}</h3>
-      <div class="muted">${esc(b.cls || 'Class: see guide')}${b.asc && b.asc !== b.name ? ' · ' + esc(b.asc) : ''}</div>
+      <div class="muted">${esc(b.cls || ascClass(b.asc) || 'Class: see guide')}${b.asc && b.asc !== b.name ? ' · ' + esc(b.asc) : ''}</div>
       <div class="pills">${(b.tags || []).map((t) => `<span class="pill">${esc(t)}</span>`).join('')}</div>
       <div class="card-actions">
         <button class="btn small" data-act="open-build" data-id="${esc(b.id)}">${icon('ext')} Open guide</button>
@@ -266,6 +287,10 @@ function viewProgress() {
         <section class="panel">
           <div class="row"><div class="label grow">Campaign</div><span class="muted">${actsDone}/${ACTS.length}</span></div>
           ${ACTS.map((a, i) => `<label class="check ${c.acts && c.acts[i] ? 'done' : ''}"><input type="checkbox" data-chg="act" data-i="${i}" ${c.acts && c.acts[i] ? 'checked' : ''}><span class="t">${a}</span></label>`).join('')}
+        </section>
+        <section class="panel">
+          <div class="label">Passive tree</div>
+          <div class="row"><span class="grow">${treeSummary(c)}</span><button class="btn small" data-act="go" data-v="tree">${icon('tree')} Open tree</button></div>
         </section>
         <section class="panel">
           <div class="label">Build</div>
@@ -378,6 +403,98 @@ function viewDev() {
     </div>`;
 }
 
+// ---------- skill tree ----------
+const T = { data: null, view: null, sprite: null, loading: false, tip: null };
+function treeSummary(c) {
+  const p = c.passives || {};
+  const taken = (p.taken || []).length, planned = (p.planned || []).length;
+  return taken || planned ? `${taken} points taken · ${planned} planned${c.asc ? ' · ' + esc(c.asc) : ''}` : 'Nothing marked yet.';
+}
+function themeColors() {
+  const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+  return { bg: v('--bg'), accent: v('--accent'), accent2: v('--accent2'), plan: v('--info'), glow: v('--glow'), text: v('--text'), line: v('--line2'), node: v('--line2') };
+}
+function viewTree() {
+  const c = cur();
+  const cls = c.cls || 'Ranger';
+  const v = T.view, cnt = v ? v.counts() : { main: 0, asc: 0, planned: 0 };
+  const next = v ? v.nextToTake().slice(0, 12) : [];
+  return `
+    <div class="tree-page">
+      <div class="tree-host" id="tree-host">${T.data ? '' : `<div class="boot"><div class="boot-ring"></div><div>Loading the passive tree…</div></div>`}</div>
+      <aside class="tree-side">
+        <div class="row"><span class="avatar">${icon(cls)}</span><div class="grow"><b>${esc(c.name)}</b><div class="muted" style="font-size:12px">${esc(cls)}${c.cls ? '' : ' (pick a class in Characters)'} · Lv ${c.level}</div></div></div>
+        <div class="seg two" role="radiogroup" aria-label="What clicks do">
+          <button role="radio" aria-checked="${S.treeMode === 'taken'}" aria-pressed="${S.treeMode === 'taken'}" data-act="tree-mode" data-m="taken"><b>Taken</b><small>What you have</small></button>
+          <button role="radio" aria-checked="${S.treeMode === 'plan'}" aria-pressed="${S.treeMode === 'plan'}" data-act="tree-mode" data-m="plan"><b>Plan</b><small>Your goal</small></button>
+        </div>
+        <div class="stats3">
+          <div><b>${cnt.main}</b><span>points taken</span></div>
+          <div><b>${Math.max(0, c.level - 1)}</b><span>from levels</span></div>
+          <div><b>${cnt.asc}</b><span>ascendancy</span></div>
+        </div>
+        <label class="search small">${icon('search')}<span class="sr">Search the tree</span><input id="tree-q" type="search" placeholder="Search nodes (e.g. lightning)" value="${esc(S.treeQ)}"></label>
+        ${S.treeQ.length > 1 ? `<div class="row muted" style="font-size:12px"><span class="grow">${S.treeCount} found</span><button class="btn small ghost" data-act="tree-next">Next match</button></div>` : ''}
+        <label class="field"><span>Ascendancy</span><select class="select input" data-chg="tree-asc"><option value="">None yet</option>${(ASC[cls] || []).map((a) => `<option ${c.asc === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+        <div class="row"><button class="btn small ghost grow" data-act="tree-home">${icon('target')} My start</button>${c.asc ? `<button class="btn small ghost grow" data-act="tree-asc-go">${icon('star')} Ascendancy</button>` : ''}</div>
+        <div class="row"><button class="btn small icon ghost" data-act="tree-zoom" data-f="0.8" aria-label="Zoom out">−</button><button class="btn small icon ghost" data-act="tree-zoom" data-f="1.25" aria-label="Zoom in">${icon('plus')}</button><span class="muted" style="font-size:12px">Scroll to zoom, drag to move</span></div>
+        <div class="label">Next to take</div>
+        ${next.length ? `<div class="next-list">${next.map((n) => `<button class="next" data-act="tree-go" data-id="${n.id}"><span class="dot ${n.t === 1 ? 'nt' : n.t === 2 ? 'ks' : ''}"></span>${esc(n.name)}</button>`).join('')}</div>`
+          : `<p class="muted" style="margin:0;font-size:13px">${cnt.planned ? 'Everything next to your taken points is done. Take more in Taken mode.' : 'Switch to Plan and click the nodes your build wants. Then follow them here.'}</p>`}
+        <div class="legend"><span><i class="lg t"></i>Taken</span><span><i class="lg p"></i>Planned</span><span><i class="lg m"></i>Search match</span></div>
+        <div class="row"><button class="btn small danger" data-act="tree-clear" data-w="taken">Clear taken</button><button class="btn small danger" data-act="tree-clear" data-w="planned">Clear plan</button></div>
+        <p class="muted" style="font-size:11px;margin:0">Passive tree ${esc(T.data ? T.data.version : '')} from the game's tree data via Path of Building.</p>
+      </aside>
+      <div class="tree-tip" id="tree-tip" hidden></div>
+    </div>`;
+}
+async function mountTree() {
+  const host = document.getElementById('tree-host'); if (!host) return;
+  if (!T.data) {
+    if (T.loading) return; T.loading = true;
+    try {
+      const [data] = await Promise.all([bridge.getTree(), new Promise((r) => { T.sprite = new Image(); T.sprite.onload = r; T.sprite.onerror = r; T.sprite.src = 'tree/skills.webp'; })]);
+      T.data = data;
+    } catch (e) { toast('Could not load the tree: ' + e.message, true); T.loading = false; return; }
+    T.loading = false;
+    T.view = new TreeView(T.data, T.sprite, {
+      onChange: (sets) => { saveChar({ passives: sets }); refreshTreeSide(); },
+      onHover: (n, x, y) => showTip(n, x, y)
+    });
+    const c0 = cur();
+    T.view.setCharacter({ cls: c0.cls || 'Ranger', asc: c0.asc, taken: (c0.passives || {}).taken, planned: (c0.passives || {}).planned });
+    if (S.view === 'tree') render();
+    return;
+  }
+  const c = cur();
+  host.innerHTML = ''; host.appendChild(T.view.canvas);
+  T.view.setColors(themeColors());
+  T.view.setMode(S.treeMode);
+  T.view.setCharacter({ cls: c.cls || 'Ranger', asc: c.asc, taken: (c.passives || {}).taken, planned: (c.passives || {}).planned });
+  T.view.resize();
+  if (S.treeQ) S.treeCount = T.view.setSearch(S.treeQ);
+}
+function refreshTreeSide() {
+  // re-render the side panel without moving the canvas
+  if (S.view !== 'tree') return;
+  const side = document.querySelector('.tree-side'); if (!side) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = viewTree();
+  side.replaceWith(tmp.querySelector('.tree-side'));
+}
+function showTip(n, x, y) {
+  const tip = document.getElementById('tree-tip'); if (!tip) return;
+  if (!n) { tip.hidden = true; return; }
+  const kind = ['Passive', 'Notable', 'Keystone', 'Jewel socket', 'Class start', 'Ascendancy', 'Attribute'][n.t] || 'Passive';
+  const st = T.view.taken.has(n.id) ? 'Taken' : T.view.planned.has(n.id) ? 'Planned' : '';
+  tip.innerHTML = `<div class="tt-h"><b>${esc(n.t === 4 ? (cur().cls || 'Start') : n.name)}</b><span>${kind}${n.asc ? ' · ' + esc(n.asc) : ''}${st ? ' · ' + st : ''}</span></div>${n.stats ? `<div class="tt-b">${esc(n.stats).replace(/\n/g, '<br>')}</div>` : ''}`;
+  tip.hidden = false;
+  const page = document.querySelector('.tree-page').getBoundingClientRect();
+  let left = x - page.left + 18, top = y - page.top + 18;
+  if (left + 320 > page.width) left = x - page.left - 330;
+  if (top + tip.offsetHeight > page.height) top = page.height - tip.offsetHeight - 8;
+  tip.style.left = left + 'px'; tip.style.top = Math.max(8, top) + 'px';
+}
+
 // ---------- web sites (kept alive so pages don't reload) ----------
 function buildSites() {
   const root = $('#sites');
@@ -393,23 +510,35 @@ function buildSites() {
         <button class="btn small" data-act="web-save" data-s="${k}">${icon('bookmark')} Save this build</button>
         <button class="btn small ghost icon" data-act="web-ext" data-s="${k}" aria-label="Open in your browser">${icon('ext')}</button>
       </div>
-      <div class="webwrap">${inApp ? `<webview id="wv-${k}" src="${s.home}" partition="persist:web"></webview>`
+      <div class="webwrap" id="wrap-${k}">${inApp ? `<div class="ph"><div>${icon('globe')}<p>Loading ${s.name}…</p></div></div>`
         : `<div class="ph"><div>${icon('globe')}<p><b>${s.name}</b> opens here inside the app.</p><p class="muted">Their live site, with their pictures and newest builds.</p></div></div>`}</div>
     </div>`).join('');
-  Object.keys(SITES).forEach((k) => {
-    const wv = document.getElementById('wv-' + k);
-    if (!wv) return;
-    const upd = () => { const u = document.getElementById('url-' + k); if (u) u.textContent = wv.getURL(); };
-    wv.addEventListener('did-navigate', upd);
-    wv.addEventListener('did-navigate-in-page', upd);
-  });
 }
+// A site's page only starts loading the first time you open its tab (keeps the app fast).
+const pendingUrl = {};
+function ensureSite(k) {
+  const inApp = !!window.api && navigator.userAgent.includes('Electron');
+  if (!inApp || webOf(k)) return;
+  const wrap = document.getElementById('wrap-' + k); if (!wrap) return;
+  const wv = document.createElement('webview');
+  wv.id = 'wv-' + k; wv.setAttribute('partition', 'persist:web'); wv.setAttribute('src', pendingUrl[k] || SITES[k].home);
+  wv.setAttribute('webpreferences', 'backgroundThrottling=yes, spellcheck=no');
+  wrap.innerHTML = ''; wrap.appendChild(wv);
+  const upd = () => { const u = document.getElementById('url-' + k); try { if (u) u.textContent = wv.getURL(); } catch (_) {} };
+  wv.addEventListener('did-navigate', upd);
+  wv.addEventListener('did-navigate-in-page', upd);
+  wv.addEventListener('did-fail-load', (e) => { if (e.errorCode !== -3 && e.isMainFrame) toast(`${SITES[k].name} didn't load (${e.errorDescription}). Press reload.`, true); });
+}
+function safeLoad(wv, url) { try { const p = wv.loadURL(url); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
 function webOf(k) { return document.getElementById('wv-' + k); }
 function openSite(k, url) {
+  const inApp = !!window.api && navigator.userAgent.includes('Electron');
+  if (!inApp) { if (url) bridge.openExternal(url); return; }
+  const fresh = !webOf(k);
+  if (fresh && url) pendingUrl[k] = url;
   S.view = k; render();
   const wv = webOf(k);
-  if (wv && url) wv.loadURL(url);
-  else if (!wv && url) bridge.openExternal(url);
+  if (wv && url && !fresh) safeLoad(wv, url);
 }
 
 // ---------- modals ----------
@@ -443,6 +572,7 @@ function charModal(c) {
         <label class="field grow"><span>Class</span>${classSelect(c ? c.cls : '')}</label>
         <label class="field" style="width:120px"><span>Level</span><input class="input" name="level" type="number" min="1" max="100" value="${c ? c.level : 1}"></label>
       </div>
+      <label class="field"><span>Ascendancy</span><select class="select input" name="asc"><option value="">Not yet</option>${CLASSES.map((k) => `<optgroup label="${k}">${ASC[k].map((a) => `<option ${c && c.asc === a ? 'selected' : ''}>${a}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <div class="row"><div class="grow"></div><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary">Save</button></div>
     </form>`);
 }
@@ -491,7 +621,8 @@ const ACTIONS = {
     save({ characters: rest }); if (S.data.settings.activeChar === c.id) saveSettings({ activeChar: rest[0].id }); render();
   },
   refresh,
-  cls: (el) => { S.cls = el.dataset.c; render(); },
+  cls: (el) => { S.cls = el.dataset.c; S.asc = ''; render(); },
+  asc: (el) => { S.asc = el.dataset.a; render(); },
   cat: (el) => { S.cat = el.dataset.k; render(); },
   band: (el) => { S.band = +el.dataset.i; render(); },
   'add-build': () => buildModal(),
@@ -501,7 +632,8 @@ const ACTIONS = {
   },
   'use-build': (el) => {
     const b = findBuild(el.dataset.id);
-    saveChar({ buildId: b.id, ...(b.cls && !cur().cls ? { cls: b.cls } : {}) });
+    const bc = b.cls || ascClass(b.asc);
+    saveChar({ buildId: b.id, ...(bc && !cur().cls ? { cls: bc } : {}), ...(b.asc && ASC[bc] && ASC[bc].includes(b.asc) && !cur().asc ? { asc: b.asc } : {}) });
     toast(`${cur().name} now uses ${b.name}.`); render();
   },
   'del-build': (el) => { save({ savedBuilds: S.data.savedBuilds.filter((b) => b.id !== el.dataset.id) }); render(); },
@@ -522,12 +654,23 @@ const ACTIONS = {
   'web-back': (el) => { const w = webOf(el.dataset.s); if (w && w.canGoBack()) w.goBack(); },
   'web-fwd': (el) => { const w = webOf(el.dataset.s); if (w && w.canGoForward()) w.goForward(); },
   'web-reload': (el) => { const w = webOf(el.dataset.s); if (w) w.reload(); },
-  'web-go': (el) => { const w = webOf(el.dataset.s); if (w) w.loadURL(el.dataset.u); },
-  'web-ext': (el) => { const w = webOf(el.dataset.s); bridge.openExternal(w ? w.getURL() : SITES[el.dataset.s].home); },
+  'web-go': (el) => { const w = webOf(el.dataset.s); if (w) safeLoad(w, el.dataset.u); },
+  'web-ext': (el) => { const w = webOf(el.dataset.s); let u = SITES[el.dataset.s].home; try { if (w) u = w.getURL(); } catch (_) {} bridge.openExternal(u); },
   'web-save': (el) => {
     const w = webOf(el.dataset.s);
     const title = w ? w.getTitle().replace(/\s*[-|–]\s*(Mobalytics|poe\.ninja).*$/i, '') : '';
     buildModal({ name: title, url: w ? w.getURL() : '' });
+  },
+  'tree-mode': (el) => { S.treeMode = el.dataset.m; if (T.view) T.view.setMode(S.treeMode); refreshTreeSide(); },
+  'tree-zoom': (el) => T.view && T.view.zoom(+el.dataset.f),
+  'tree-home': () => T.view && T.view.centerOn(T.view.cls.start, 0.16),
+  'tree-asc-go': () => T.view && T.view.fitAscendancy(),
+  'tree-go': (el) => T.view && T.view.centerOn(+el.dataset.id, Math.max(T.view.s, 0.35)),
+  'tree-next': () => { if (T.view) T.view.nextMatch(); },
+  'tree-clear': (el) => {
+    const w = el.dataset.w;
+    if (!T.view || !confirm(w === 'planned' ? 'Clear your whole plan for this character?' : 'Clear all taken points for this character?')) return;
+    T.view.clear(w);
   },
   'dev-load': loadReleases,
   'dev-folder': () => bridge.dev.openFolder(),
@@ -562,6 +705,7 @@ document.addEventListener('click', (e) => {
   if (fn) fn(el, e);
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.id === 'tree-q' && T.view) { T.view.nextMatch(); return; }
   if (e.key === 'Escape') { closeModal(); if (S.charMenu) { S.charMenu = false; renderTitle(); } }
 });
 document.addEventListener('input', (e) => {
@@ -570,6 +714,11 @@ document.addEventListener('input', (e) => {
     const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos);
   }
   if (e.target.dataset.chg === 'dev-notes') S.dev.notes = e.target.value;
+  if (e.target.id === 'tree-q' && T.view) {
+    S.treeQ = e.target.value; S.treeCount = T.view.setSearch(S.treeQ);
+    const pos = e.target.selectionStart; refreshTreeSide();
+    const q = $('#tree-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); }
+  }
 });
 document.addEventListener('change', (e) => {
   const t = e.target, k = t.dataset.chg, c = S.data && cur();
@@ -580,6 +729,7 @@ document.addEventListener('change', (e) => {
   if (k === 'notes') saveChar({ notes: t.value });
   if (k === 'tray') { saveSettings({ tray: t.checked }); toast(t.checked ? 'Background mode on.' : 'Background mode off.'); }
   if (k === 'accent') { saveSettings({ accent: t.value }); render(); }
+  if (k === 'tree-asc') { saveChar({ asc: t.value }); render(); }
 });
 document.addEventListener('submit', async (e) => {
   const f = e.target, kind = f.dataset.form; if (!kind) return;
@@ -595,7 +745,7 @@ document.addEventListener('submit', async (e) => {
   }
   if (kind === 'char') {
     const id = f.dataset.id;
-    const fields = { name: v.name.trim(), cls: v.cls, level: Math.min(100, Math.max(1, +v.level || 1)) };
+    const fields = { name: v.name.trim(), cls: v.asc ? ascClass(v.asc) : v.cls, asc: v.asc || '', level: Math.min(100, Math.max(1, +v.level || 1)) };
     if (id) save({ characters: S.data.characters.map((x) => (x.id === id ? { ...x, ...fields } : x)) });
     else { const n = { id: uid(), buildId: null, acts: {}, tree: [], gear: [], notes: '', ...fields }; save({ characters: [...S.data.characters, n] }); saveSettings({ activeChar: n.id }); }
     closeModal(); render();
@@ -631,7 +781,9 @@ function loadFonts() {
   bridge.onUpdateReady(() => { S.updProgress = 100; renderBanner(); });
   bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
+  if (bridge.onSmokeView) bridge.onSmokeView((v) => { S.view = v; render(); });
   render();
+  S.started = true;
   if (bridge.ready) bridge.ready(Math.round(performance.now() - BOOT_T));
   loadFonts();
   try { setBuilds(await bridge.fetchBuilds()); S.lastRefresh = Date.now(); } catch (_) {}
@@ -648,7 +800,7 @@ function makeMockApi() {
   let store = {
     settings: { theme: 'ember', accent: '', tray: false, lastVisit: 0, activeChar: 'main' },
     characters: [
-      { id: 'main', name: 'Main', cls: 'Ranger', buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], notes: '' },
+      { id: 'main', name: 'Main', cls: 'Ranger', asc: 'Deadeye', passives: {"taken":[19104,29582,35987,48401,15507,1140,13828],"planned":[34233,32545,61196,56045,24647,5702,13411,34136,29479,24825,16460,28992,43923]}, buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], notes: '' },
       { id: 'alt', name: 'Alt', cls: 'Sorceress', buildId: null, level: 18, acts: { 0: true }, tree: [], gear: [], notes: '' },
       { id: 'boss', name: 'Boss alt', cls: 'Witch', buildId: 'm05-infernalist', level: 7, acts: {}, tree: [], gear: [], notes: '' }
     ],
@@ -661,6 +813,7 @@ function makeMockApi() {
     getStore: async () => JSON.parse(JSON.stringify(store)),
     setStore: async (p) => { store = { ...store, ...p }; return store; },
     fetchBuilds: async () => { const r = await fetch('data/builds.json'); return { ...(await r.json()), source: 'online' }; },
+    getTree: async () => (await fetch('data/tree-data.json')).json(),
     checkUpdate: async () => true, installUpdate: async () => true, openExternal: async () => {},
     onUpdateAvailable: (fn) => { setTimeout(() => fn({ version: '1.1.0', required: false, notes: '- New class filters\n- Faster refresh' }), 300); return () => {}; },
     onUpdateNone: noop(), onUpdateProgress: noop(), onUpdateReady: noop(), onUpdateError: noop(), onBuildsUpdated: noop(),

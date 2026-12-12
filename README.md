@@ -24,3 +24,8 @@ Dev mode turns on only when `dev-unlock.json` exists in `E:\StudioClaudeBlenderS
 - `src/` main process: window, tray, updater (`electron-updater`), GitHub (`github.js`), save file (`store.js`)
 - `renderer/` the app's screens and themes
 - `build/` icon and installer settings (defaults to `E:\StudioClaudeBlenderStuff\POE2 Companion\App` when that drive folder exists)
+
+## Passive tree data
+`data/tree-data.json` and `renderer/tree/skills.webp` come from Path of Building (PoE2) (`src/TreeData/<version>`), which is built from
+GGG's passive tree export. To update for a new patch: run `build/lua2json.py tree.lua tree.json`, then `build/build_tree.py data/tree-data.json`
+(edit the input path in the script), and copy the new `skills.webp`. License: `data/LICENSE-PathOfBuilding.md`.

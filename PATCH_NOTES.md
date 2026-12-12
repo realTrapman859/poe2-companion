@@ -1,4 +1,17 @@
-# POE2 Companion — v1.0.1
+# POE2 Companion — v1.1.0
+
+- **New: Skill Tree.** The real Path of Exile 2 1.0 passive tree with the game's icons. Scroll to zoom, drag to move, hover for stats.
+  - **Taken** mode: click to mark what you have. **Plan** mode: click your build's goal nodes. Clicking a far node takes the shortest path to it.
+  - Click a marked node again to remove it (and anything cut off from your start).
+  - **Next to take** list shows planned nodes you can take now. Search highlights matching nodes.
+  - Ascendancy tree for your character's ascendancy. Saved per character.
+- **All 10 classes**, including the new 1.0 classes Duelist and Shadow, and all 26 ascendancies. Ascendancy filters on Builds and an Ascendancy choice per character.
+- Campaign checklist now has Acts 5 and 6.
+- **Fixed:** the Mobalytics tab error ("Error invoking remote method"). Small errors now show a short message instead of covering the screen.
+- **Faster:** Mobalytics and poe.ninja only load when you open their tab, and they slow down in the background.
+- GitHub's Windows test now also opens the Skill Tree and the Mobalytics tab.
+
+# v1.0.1
 
 - Fixed: the app could open as an empty window. It now shows a loading screen right away, and fonts load after the app is on screen.
 - If something breaks, the app shows the error instead of a blank window, and saves it to a log (dev\logs on your PC).

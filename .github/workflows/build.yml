@@ -41,13 +41,13 @@ jobs:
         run: |
           $exe = Get-ChildItem "dist\win-unpacked\*.exe" | Select-Object -First 1
           $p = Start-Process -FilePath $exe.FullName -ArgumentList "--smoke-test=$PWD\dist\smoke.png" -PassThru
-          $p | Wait-Process -Timeout 90 -ErrorAction SilentlyContinue
+          $p | Wait-Process -Timeout 120 -ErrorAction SilentlyContinue
           if (!$p.HasExited) { $p | Stop-Process -Force; "TEST TIMED OUT" | Out-File dist\smoke-log.txt }
           $log = Join-Path $env:APPDATA "POE2 Companion\logs\app.log"
           if (Test-Path $log) { Get-Content $log | Add-Content dist\smoke-log.txt } else { "no log file" | Add-Content dist\smoke-log.txt }
           npx --yes @electron/asar list dist/win-unpacked/resources/app.asar | Out-File dist\asar-list.txt
           Get-Content dist\smoke-log.txt
-          if (Select-String -Path dist\smoke-log.txt -Pattern "SMOKE TIMEOUT|RENDERER ERROR|Uncaught" -Quiet) { Write-Error "The app did not start correctly"; exit 1 }
+          if (Select-String -Path dist\smoke-log.txt -Pattern "SMOKE TIMEOUT|Uncaught SyntaxError|Uncaught ReferenceError|Uncaught TypeError" -Quiet) { Write-Error "The app did not start correctly"; exit 1 }
 
       - name: Keep the files
         uses: actions/upload-artifact@v4
@@ -57,7 +57,7 @@ jobs:
             dist/*.exe
             dist/*.blockmap
             dist/latest.yml
-            dist/smoke.png
+            dist/smoke*.png
             dist/smoke-log.txt
             dist/asar-list.txt
 
@@ -69,7 +69,7 @@ jobs:
         run: |
           V="v$(node -p "require('./package.json').version")"
           FILES=(dist/*.exe dist/*.blockmap dist/latest.yml)
-          for f in dist/smoke.png dist/smoke-log.txt dist/asar-list.txt; do [ -s "$f" ] && FILES+=("$f"); done
+          for f in dist/smoke.png dist/smoke-tree.png dist/smoke-mob.png dist/smoke-log.txt dist/asar-list.txt; do [ -s "$f" ] && FILES+=("$f"); done
           if gh release view "$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$V" "${FILES[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           else

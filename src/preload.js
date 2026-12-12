@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('api', {
   getStore: () => ipcRenderer.invoke('store:get'),
   setStore: (patch) => ipcRenderer.invoke('store:set', patch),
   fetchBuilds: () => ipcRenderer.invoke('builds:fetch'),
+  getTree: () => ipcRenderer.invoke('tree:get'),
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),
@@ -22,6 +23,7 @@ contextBridge.exposeInMainWorld('api', {
   onUpdateReady: on('update:ready'),
   onUpdateError: on('update:error'),
   onBuildsUpdated: on('builds:updated'),
+  onSmokeView: on('smoke:view'),
   dev: {
     saveToken: (t) => ipcRenderer.invoke('dev:saveToken', t),
     checkToken: () => ipcRenderer.invoke('dev:checkToken'),
