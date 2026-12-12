@@ -71,7 +71,7 @@ const SITES = {
 };
 
 // ---------- api (real in the app, pretend in a plain browser preview) ----------
-const api = window.api || makeMockApi();
+const bridge = window.api || makeMockApi(); // window.api comes from preload.js
 
 // ---------- state ----------
 const S = {
@@ -86,7 +86,7 @@ const findBuild = (id) => allBuilds().find((b) => b.id === id);
 
 function save(patch) {
   S.data = { ...S.data, ...patch };
-  api.setStore(patch).catch((e) => toast('Could not save: ' + e.message, true));
+  bridge.setStore(patch).catch((e) => toast('Could not save: ' + e.message, true));
 }
 function saveSettings(p) { save({ settings: { ...S.data.settings, ...p } }); }
 function saveChar(p) {
@@ -409,7 +409,7 @@ function openSite(k, url) {
   S.view = k; render();
   const wv = webOf(k);
   if (wv && url) wv.loadURL(url);
-  else if (!wv && url) api.openExternal(url);
+  else if (!wv && url) bridge.openExternal(url);
 }
 
 // ---------- modals ----------
@@ -452,9 +452,9 @@ async function refresh() {
   if (S.refreshing) return;
   S.refreshing = true; S.updDismissed = false; renderTitle();
   try {
-    const list = await api.fetchBuilds();
+    const list = await bridge.fetchBuilds();
     setBuilds(list);
-    await api.checkUpdate();
+    await bridge.checkUpdate();
     S.lastRefresh = Date.now();
     toast(list.source === 'offline' ? 'Offline — showing the built-in build list.' : 'Builds are up to date.');
   } catch (e) { toast('Refresh failed: ' + e.message, true); }
@@ -471,8 +471,8 @@ function setBuilds(list) {
 async function loadReleases() {
   S.dev.busy = 'list'; render();
   try {
-    if (S.info.hasToken && !S.dev.tokenInfo) S.dev.tokenInfo = await api.dev.checkToken();
-    S.dev.releases = await api.dev.releases();
+    if (S.info.hasToken && !S.dev.tokenInfo) S.dev.tokenInfo = await bridge.dev.checkToken();
+    S.dev.releases = await bridge.dev.releases();
     S.dev.status = S.dev.releases.length ? null : 'No versions on GitHub yet.';
   } catch (e) { S.dev.status = e.message; toast(e.message, true); }
   S.dev.busy = ''; render();
@@ -497,7 +497,7 @@ const ACTIONS = {
   'add-build': () => buildModal(),
   'open-build': (el) => {
     const b = findBuild(el.dataset.id); if (!b || !b.url) return toast('This build has no link.', true);
-    if (/mobalytics\.gg/.test(b.url)) openSite('mob', b.url); else if (/poe\.ninja/.test(b.url)) openSite('ninja', b.url); else api.openExternal(b.url);
+    if (/mobalytics\.gg/.test(b.url)) openSite('mob', b.url); else if (/poe\.ninja/.test(b.url)) openSite('ninja', b.url); else bridge.openExternal(b.url);
   },
   'use-build': (el) => {
     const b = findBuild(el.dataset.id);
@@ -512,7 +512,7 @@ const ACTIONS = {
   accent: (el) => { saveSettings({ accent: el.dataset.a }); render(); },
   install: async () => {
     S.updProgress = 0; render();
-    try { await api.installUpdate(); } catch (e) { S.updProgress = null; toast(e.message, true); render(); }
+    try { await bridge.installUpdate(); } catch (e) { S.updProgress = null; toast(e.message, true); render(); }
   },
   dismiss: () => { S.updDismissed = true; render(); },
   'show-update': () => { S.updDismissed = false; render(); },
@@ -523,26 +523,26 @@ const ACTIONS = {
   'web-fwd': (el) => { const w = webOf(el.dataset.s); if (w && w.canGoForward()) w.goForward(); },
   'web-reload': (el) => { const w = webOf(el.dataset.s); if (w) w.reload(); },
   'web-go': (el) => { const w = webOf(el.dataset.s); if (w) w.loadURL(el.dataset.u); },
-  'web-ext': (el) => { const w = webOf(el.dataset.s); api.openExternal(w ? w.getURL() : SITES[el.dataset.s].home); },
+  'web-ext': (el) => { const w = webOf(el.dataset.s); bridge.openExternal(w ? w.getURL() : SITES[el.dataset.s].home); },
   'web-save': (el) => {
     const w = webOf(el.dataset.s);
     const title = w ? w.getTitle().replace(/\s*[-|–]\s*(Mobalytics|poe\.ninja).*$/i, '') : '';
     buildModal({ name: title, url: w ? w.getURL() : '' });
   },
   'dev-load': loadReleases,
-  'dev-folder': () => api.dev.openFolder(),
+  'dev-folder': () => bridge.dev.openFolder(),
   'dev-sel': (el) => { const r = S.dev.releases.find((x) => x.id === +el.dataset.id); S.dev.sel = r.id; S.dev.required = r.required; S.dev.notes = r.notes; render(); },
   'dev-req': (el) => { S.dev.required = el.dataset.r === '1'; render(); },
   'dev-test': async (el) => {
     const r = S.dev.releases.find((x) => x.id === +el.dataset.id); S.dev.busy = 'test' + r.id; render();
-    try { const f = await api.dev.test(r); toast('Installer opened: ' + f.split(/[\\/]/).pop()); } catch (e) { toast(e.message, true); }
+    try { const f = await bridge.dev.test(r); toast('Installer opened: ' + f.split(/[\\/]/).pop()); } catch (e) { toast(e.message, true); }
     S.dev.busy = ''; render();
   },
   'dev-push': async () => {
     const r = S.dev.releases.find((x) => x.id === S.dev.sel);
     if (!confirm(`Send v${r.version} to everyone as ${S.dev.required ? 'REQUIRED' : 'optional'}?`)) return;
     S.dev.busy = 'push'; render();
-    try { await api.dev.publish({ id: r.id, version: r.version, required: S.dev.required, notes: S.dev.notes }); toast(`v${r.version} is live for everyone.`); await loadReleases(); }
+    try { await bridge.dev.publish({ id: r.id, version: r.version, required: S.dev.required, notes: S.dev.notes }); toast(`v${r.version} is live for everyone.`); await loadReleases(); }
     catch (e) { toast(e.message, true); }
     S.dev.busy = ''; render();
   },
@@ -550,7 +550,7 @@ const ACTIONS = {
     const r = S.dev.releases.find((x) => x.id === S.dev.sel);
     if (!confirm(`Roll everyone back to v${r.version}? Newer live versions will be hidden.`)) return;
     S.dev.busy = 'rb'; render();
-    try { S.dev.releases = await api.dev.rollback(r); toast(`Everyone goes back to v${r.version} on their next check.`); } catch (e) { toast(e.message, true); }
+    try { S.dev.releases = await bridge.dev.rollback(r); toast(`Everyone goes back to v${r.version} on their next check.`); } catch (e) { toast(e.message, true); }
     S.dev.busy = ''; render();
   }
 };
@@ -601,7 +601,7 @@ document.addEventListener('submit', async (e) => {
     closeModal(); render();
   }
   if (kind === 'token') {
-    try { S.dev.tokenInfo = await api.dev.saveToken(v.token); S.info.hasToken = true; toast('GitHub key saved.'); loadReleases(); }
+    try { S.dev.tokenInfo = await bridge.dev.saveToken(v.token); S.info.hasToken = true; toast('GitHub key saved.'); loadReleases(); }
     catch (e2) { toast('Key not saved: ' + e2.message, true); }
   }
 });
@@ -622,19 +622,19 @@ function loadFonts() {
 
 // ---------- start ----------
 (async function start() {
-  S.info = await api.info();
-  S.data = await api.getStore();
+  S.info = await bridge.info();
+  S.data = await bridge.getStore();
   buildSites();
-  api.onUpdateAvailable((u) => { S.update = u; S.updDismissed = false; render(); });
-  api.onUpdateNone(() => { S.update = null; render(); });
-  api.onUpdateProgress((p) => { S.updProgress = p; renderBanner(); });
-  api.onUpdateReady(() => { S.updProgress = 100; renderBanner(); });
-  api.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
-  api.onBuildsUpdated((list) => { setBuilds(list); render(); });
+  bridge.onUpdateAvailable((u) => { S.update = u; S.updDismissed = false; render(); });
+  bridge.onUpdateNone(() => { S.update = null; render(); });
+  bridge.onUpdateProgress((p) => { S.updProgress = p; renderBanner(); });
+  bridge.onUpdateReady(() => { S.updProgress = 100; renderBanner(); });
+  bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
+  bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
   render();
-  if (api.ready) api.ready(Math.round(performance.now() - BOOT_T));
+  if (bridge.ready) bridge.ready(Math.round(performance.now() - BOOT_T));
   loadFonts();
-  try { setBuilds(await api.fetchBuilds()); S.lastRefresh = Date.now(); } catch (_) {}
+  try { setBuilds(await bridge.fetchBuilds()); S.lastRefresh = Date.now(); } catch (_) {}
   saveSettings({ lastVisit: Date.now() });
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('view')) S.view = h.get('view');
