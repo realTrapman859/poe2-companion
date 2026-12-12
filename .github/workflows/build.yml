@@ -35,6 +35,21 @@ jobs:
             npx electron-builder --win nsis --publish never
           fi
 
+      # Opens the real app on Windows, waits until its screen is drawn and saves a screenshot + log.
+      - name: Test run on Windows
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "dist\win-unpacked\*.exe" | Select-Object -First 1
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "--smoke-test=$PWD\dist\smoke.png" -PassThru
+          $p | Wait-Process -Timeout 90 -ErrorAction SilentlyContinue
+          if (!$p.HasExited) { $p | Stop-Process -Force; "TEST TIMED OUT" | Out-File dist\smoke-log.txt }
+          $log = Join-Path $env:APPDATA "POE2 Companion\logs\app.log"
+          if (Test-Path $log) { Get-Content $log | Add-Content dist\smoke-log.txt } else { "no log file" | Add-Content dist\smoke-log.txt }
+          npx --yes @electron/asar list dist/win-unpacked/resources/app.asar | Out-File dist\asar-list.txt
+          Get-Content dist\smoke-log.txt
+          if (!(Test-Path dist\smoke.png)) { New-Item dist\smoke.png -ItemType File | Out-Null }
+
       - name: Keep the files
         uses: actions/upload-artifact@v4
         with:
@@ -43,6 +58,9 @@ jobs:
             dist/*.exe
             dist/*.blockmap
             dist/latest.yml
+            dist/smoke.png
+            dist/smoke-log.txt
+            dist/asar-list.txt
 
       # Keeps every built version as a release in this (private) code repo: v<package.json version>.
       - name: Save as a version in this repo
@@ -52,8 +70,8 @@ jobs:
         run: |
           V="v$(node -p "require('./package.json').version")"
           if gh release view "$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$V" dist/*.exe dist/*.blockmap dist/latest.yml --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$V" dist/*.exe dist/*.blockmap dist/latest.yml dist/smoke.png dist/smoke-log.txt dist/asar-list.txt --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$V" dist/*.exe dist/*.blockmap dist/latest.yml --target "$GITHUB_SHA" \
+            gh release create "$V" dist/*.exe dist/*.blockmap dist/latest.yml dist/smoke.png dist/smoke-log.txt dist/asar-list.txt --target "$GITHUB_SHA" \
               --title "$V" --notes-file PATCH_NOTES.md --repo "$GITHUB_REPOSITORY"
           fi

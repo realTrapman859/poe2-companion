@@ -18,6 +18,18 @@ const devDir = DEV_DIRS.find((d) => fs.existsSync(path.join(d, 'dev-unlock.json'
 const DEV = !!devDir;
 
 let win = null, tray = null, store = null, bgTimer = null, quitting = false;
+const SMOKE = (process.argv.find((a) => a.startsWith('--smoke-test=')) || '').slice('--smoke-test='.length) || null;
+
+// ---------- log file (helps find problems) ----------
+const LOG_DIRS = [devDir ? path.join(devDir, 'logs') : null, path.join(app.getPath('userData'), 'logs')].filter(Boolean);
+function log(...parts) {
+  const line = `[${new Date().toISOString()}] ${parts.map((p) => (p instanceof Error ? p.stack : typeof p === 'string' ? p : JSON.stringify(p))).join(' ')}\n`;
+  for (const d of LOG_DIRS) { try { fs.mkdirSync(d, { recursive: true }); fs.appendFileSync(path.join(d, 'app.log'), line); } catch (_) {} }
+  if (SMOKE) process.stdout.write(line);
+}
+process.on('uncaughtException', (e) => log('MAIN ERROR', e));
+process.on('unhandledRejection', (e) => log('MAIN PROMISE ERROR', e));
+log('start', { version: app.getVersion(), dev: DEV, exe: process.execPath });
 const THEME_BAR = {
   ember: ['#100E0C', '#E8C27A'], frost: ['#07101C', '#9ADFFF'], blood: ['#120909', '#F2A0A0'],
   toxic: ['#0A100A', '#B8F28A'], void: ['#0E0A16', '#CDB4FF'], ash: ['#EDEAE4', '#2A2622']
@@ -55,7 +67,11 @@ function createWindow() {
   });
   win.removeMenu();
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { log('window ready'); win.show(); });
+  setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) win.show(); }, 2500);
+  win.webContents.on('render-process-gone', (_e, d) => { log('RENDERER GONE', d); if (!quitting && d.reason !== 'clean-exit') setTimeout(() => win && !win.isDestroyed() && win.reload(), 800); });
+  win.webContents.on('did-fail-load', (_e, code, desc, url) => log('LOAD FAILED', code, desc, url));
+  win.webContents.on('console-message', (_e, level, message, line, source) => { if (level >= 2) log('RENDERER', message, source + ':' + line); });
   // Links that open new windows go to the normal browser.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.on('close', (e) => {
@@ -167,6 +183,17 @@ ipcMain.handle('update:install', async () => {
   await autoUpdater.downloadUpdate();
   return true;
 });
+ipcMain.on('renderer:ready', (_e, ms) => { log('renderer ready in', ms, 'ms'); if (SMOKE) smokeShot(); });
+ipcMain.on('renderer:error', (_e, msg) => log('RENDERER ERROR', msg));
+async function smokeShot() {
+  await new Promise((r) => setTimeout(r, 3000));
+  try {
+    const img = await win.webContents.capturePage();
+    fs.writeFileSync(SMOKE, img.toPNG());
+    log('smoke screenshot saved', SMOKE);
+  } catch (e) { log('smoke screenshot failed', e); }
+  quitting = true; app.exit(0);
+}
 ipcMain.handle('open:external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
 // Dev only. Every handler refuses unless this PC has the dev unlock file.
@@ -190,13 +217,13 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
   app.whenReady().then(() => {
+    if (SMOKE) setTimeout(() => { log('SMOKE TIMEOUT: renderer never said ready'); app.exit(1); }, 60000);
     store = new Store(app.getPath('userData'));
     createWindow();
     if (process.argv.includes('--hidden') && store.get().settings.tray) win.once('ready-to-show', () => win.hide());
-    setupUpdater();
-    applyTray();
+    if (!SMOKE) { setupUpdater(); applyTray(); }
     // Check for an app update a moment after opening (shows "Update available" if one is waiting).
-    win.webContents.once('did-finish-load', () => setTimeout(checkForAppUpdate, 1500));
+    if (!SMOKE) win.webContents.once('did-finish-load', () => setTimeout(checkForAppUpdate, 1500));
   });
   app.on('before-quit', () => { quitting = true; });
   app.on('window-all-closed', () => { if (!store || !store.get().settings.tray) app.quit(); });

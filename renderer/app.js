@@ -1,5 +1,17 @@
 /* POE2 Companion — renderer. Plain JS, no frameworks. */
 'use strict';
+const BOOT_T = performance.now();
+function showCrash(msg) {
+  try { window.api && window.api.logError && window.api.logError(msg); } catch (_) {}
+  const el = document.getElementById('content');
+  if (!el) return;
+  el.hidden = false;
+  el.innerHTML = '<div class="crash"><h2>Something went wrong</h2><p>The error was saved to the log. Send a screenshot of this to fix it.</p><pre></pre><button class="btn" id="crash-reload">Reload</button></div>';
+  el.querySelector('pre').textContent = String(msg);
+  el.querySelector('#crash-reload').addEventListener('click', () => location.reload());
+}
+window.addEventListener('error', (e) => showCrash((e.error && e.error.stack) || e.message));
+window.addEventListener('unhandledrejection', (e) => showCrash((e.reason && e.reason.stack) || e.reason));
 
 // ---------- icons ----------
 const P = {
@@ -600,6 +612,14 @@ function firstLine(s) { return String(s || '').split('\n').map((x) => x.replace(
 function timeAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
 setInterval(() => { if (S.data && S.lastRefresh) renderTitle(); }, 60000);
 
+// Fonts load after the app is on screen, so a slow or blocked connection never leaves it blank.
+function loadFonts() {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap';
+  document.head.appendChild(l);
+}
+
 // ---------- start ----------
 (async function start() {
   S.info = await api.info();
@@ -612,6 +632,8 @@ setInterval(() => { if (S.data && S.lastRefresh) renderTitle(); }, 60000);
   api.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   api.onBuildsUpdated((list) => { setBuilds(list); render(); });
   render();
+  if (api.ready) api.ready(Math.round(performance.now() - BOOT_T));
+  loadFonts();
   try { setBuilds(await api.fetchBuilds()); S.lastRefresh = Date.now(); } catch (_) {}
   saveSettings({ lastVisit: Date.now() });
   const h = new URLSearchParams(location.hash.slice(1));

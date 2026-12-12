@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('api', {
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),
+  ready: (ms) => ipcRenderer.send('renderer:ready', ms),
+  logError: (msg) => ipcRenderer.send('renderer:error', String(msg).slice(0, 4000)),
   onUpdateAvailable: on('update:available'),
   onUpdateNone: on('update:none'),
   onUpdateProgress: on('update:progress'),

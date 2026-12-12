@@ -1,4 +1,10 @@
-# POE2 Companion — v1.0.0
+# POE2 Companion — v1.0.1
+
+- Fixed: the app could open as an empty window. It now shows a loading screen right away, and fonts load after the app is on screen.
+- If something breaks, the app shows the error instead of a blank window, and saves it to a log (dev\logs on your PC).
+- Every build is now opened on Windows by GitHub and screenshotted, to catch blank screens before you get them.
+
+# v1.0.0
 
 First version.
 
