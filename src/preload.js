@@ -18,8 +18,12 @@ contextBridge.exposeInMainWorld('api', {
     models: (provider, baseUrl) => ipcRenderer.invoke('ai:models', { provider, baseUrl }),
     chat: (req) => ipcRenderer.invoke('ai:chat', req),
     stop: (id) => ipcRenderer.invoke('ai:stop', id),
-    onChunk: on('ai:chunk')
+    onChunk: on('ai:chunk'),
+    gptStatus: () => ipcRenderer.invoke('gpt:status'),
+    gptSignIn: () => ipcRenderer.invoke('gpt:signIn'),
+    gptSignOut: () => ipcRenderer.invoke('gpt:signOut')
   },
+  copyText: (t) => ipcRenderer.invoke('clipboard:write', t),
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),

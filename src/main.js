@@ -1,12 +1,13 @@
 // POE2 Companion — main process.
 // Ban safety: this app never reads game memory, never reads or writes game files (not even Client.txt),
 // never sends key presses and never injects anything. It is a separate window, like a web browser.
-const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, Notification, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, Notification, safeStorage, clipboard } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { Store } = require('./store');
 const github = require('./github');
 const { AI } = require('./ai');
+const { ChatGPTPlan } = require('./chatgpt');
 
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch (_) { /* dev run without deps */ }
@@ -180,12 +181,19 @@ ipcMain.handle('builds:fetch', async () => {
 });
 let ai = null;
 const getAI = () => (ai || (ai = new AI(app.getPath('userData'), safeStorage)));
+let gpt = null;
+const getGPT = () => (gpt || (gpt = new ChatGPTPlan(app.getPath('userData'), safeStorage, (url) => shell.openExternal(url))));
+ipcMain.handle('gpt:status', () => getGPT().status());
+ipcMain.handle('gpt:signIn', async () => { try { const st = await getGPT().signIn(); if (win) { win.show(); win.focus(); } return st; } catch (e) { log('ChatGPT sign-in', e.message); throw e; } });
+ipcMain.handle('gpt:signOut', () => getGPT().signOut());
+ipcMain.handle('clipboard:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
 ipcMain.handle('ai:saved', () => getAI().saved());
 ipcMain.handle('ai:setKey', (_e, { provider, key }) => { getAI().setKey(provider, key); return getAI().saved(); });
-ipcMain.handle('ai:models', (_e, { provider, baseUrl }) => getAI().models(provider, baseUrl));
+ipcMain.handle('ai:models', (_e, { provider, baseUrl }) => provider === 'chatgpt' ? getGPT().models() : getAI().models(provider, baseUrl));
 ipcMain.handle('ai:chat', async (e, req) => {
   try {
-    await getAI().chat(req, (t) => { if (!e.sender.isDestroyed()) e.sender.send('ai:chunk', { id: req.id, text: t }); });
+    const onText = (t) => { if (!e.sender.isDestroyed()) e.sender.send('ai:chunk', { id: req.id, text: t }); };
+    if (req.provider === 'chatgpt') await getGPT().chat(req, onText); else await getAI().chat(req, onText);
     return { ok: true };
   } catch (err) {
     if (err.name === 'AbortError') return { ok: true, stopped: true };
@@ -193,7 +201,7 @@ ipcMain.handle('ai:chat', async (e, req) => {
     return { ok: false, error: err.message };
   }
 });
-ipcMain.handle('ai:stop', (_e, id) => { getAI().stop(id); return true; });
+ipcMain.handle('ai:stop', (_e, id) => { getAI().stop(id); getGPT().stop(id); return true; });
 let treeCache = null;
 ipcMain.handle('tree:get', () => {
   if (!treeCache) treeCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tree-data.json'), 'utf8'));

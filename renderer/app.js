@@ -274,6 +274,7 @@ function viewProgress() {
     <section class="hero">
       <div class="sigil">${icon(c.cls || 'Other')}</div>
       <div class="grow"><h1 class="h1">My Progress</h1><div class="sub">${esc(c.name)} · ${esc(c.cls || 'no class')} · tracked by hand, never touches the game</div></div>
+      <button class="btn" data-act="copy-char">${icon('bookmark')} Copy my character info</button>
       ${nextStep ? `<div class="linked"><div class="label">Next</div><div><b>Lv ${nextStep.lv}</b> ${esc(nextStep.text)}</div></div>` : ''}
     </section>
     <div class="cols">
@@ -446,6 +447,7 @@ function viewTree() {
         ${next.length ? `<div class="next-list">${next.map((n) => `<button class="next" data-act="tree-go" data-id="${n.id}"><span class="dot ${n.t === 1 ? 'nt' : n.t === 2 ? 'ks' : ''}"></span>${esc(n.name)}</button>`).join('')}</div>`
           : `<p class="muted" style="margin:0;font-size:13px">${cnt.planned ? 'Everything next to your taken points is done. Take more in Taken mode.' : 'Switch to Plan and click the nodes your build wants. Then follow them here.'}</p>`}
         <div class="legend"><span><i class="lg t"></i>Taken</span><span><i class="lg p"></i>Planned</span><span><i class="lg m"></i>Search match</span></div>
+        <button class="btn small" data-act="copy-char">${icon('bookmark')} Copy my character info</button>
         <div class="row"><button class="btn small danger" data-act="tree-clear" data-w="taken">Clear taken</button><button class="btn small danger" data-act="tree-clear" data-w="planned">Clear plan</button></div>
         <p class="muted" style="font-size:11px;margin:0">Passive tree ${esc(T.data ? T.data.version : '')} from the game's tree data via Path of Building.</p>
       </aside>
@@ -501,14 +503,16 @@ function showTip(n, x, y) {
 
 // ---------- AI Helper ----------
 const AI_INFO = {
-  anthropic: { name: 'Claude', by: 'Anthropic', keyUrl: 'https://platform.claude.com/keys/api-keys', site: 'platform.claude.com (Claude Console)', starts: 'sk-ant-' },
-  openai: { name: 'ChatGPT', by: 'OpenAI', keyUrl: 'https://platform.openai.com/api-keys', site: 'platform.openai.com', starts: 'sk-' },
+  chatgpt: { name: 'ChatGPT (your plan)', by: 'Sign in — no key needed · recommended', keyUrl: '', site: '', starts: '', plan: true },
+  anthropic: { name: 'Claude (API key)', by: 'Anthropic · pay per use', keyUrl: 'https://platform.claude.com/keys/api-keys', site: 'platform.claude.com (Claude Console)', starts: 'sk-ant-' },
+  openai: { name: 'ChatGPT (API key)', by: 'OpenAI · pay per use', keyUrl: 'https://platform.openai.com/api-keys', site: 'platform.openai.com', starts: 'sk-' },
   custom: { name: 'Other', by: 'Any OpenAI-compatible service', keyUrl: '', site: '', starts: '' }
 };
-const A = { saved: {}, models: {}, tried: {}, loadingModels: false, chat: [], busy: null, setupOpen: null, err: '' };
-const aiSet = () => ({ provider: 'anthropic', model: '', baseUrl: '', useContext: true, ...(S.data.settings.ai || {}) });
+const A = { gpt: { signedIn: false }, signingIn: false, saved: {}, models: {}, tried: {}, loadingModels: false, chat: [], busy: null, setupOpen: null, err: '' };
+const aiSet = () => ({ provider: 'chatgpt', model: '', baseUrl: '', useContext: true, ...(S.data.settings.ai || {}) });
 function saveAI(p) { saveSettings({ ai: { ...aiSet(), ...p } }); }
-function aiReady() { const a = aiSet(); return (A.saved[a.provider] || a.provider === 'custom') && a.model; }
+function aiConnected(p) { return p === 'chatgpt' ? A.gpt.signedIn && A.gpt.planUsage : p === 'custom' || A.saved[p]; }
+function aiReady() { const a = aiSet(); return aiConnected(a.provider) && a.model; }
 function md(t) {
   // tiny, safe markdown: escape first, then bold, code, headings and lists
   const lines = esc(t).split('\n');
@@ -539,6 +543,37 @@ function aiContext() {
       (c.notes ? ` Their notes: ${c.notes.slice(0, 400)}` : '') : ''
   ].join('\n');
 }
+async function charInfoText() {
+  const c = cur(), b = findBuild(c.buildId), p = c.passives || {};
+  if (!T.data && ((p.taken || []).length || (p.planned || []).length)) { try { T.data = await bridge.getTree(); } catch (_) {} }
+  const name = (id) => (T.data && T.data.nodes[id] ? T.data.nodes[id] : null);
+  const named = (ids, types) => (ids || []).map(name).filter((n) => n && types.includes(n[2])).map((n) => n[3]);
+  const takenBig = named(p.taken, [1, 2]), plannedBig = named((p.planned || []).filter((id) => !(p.taken || []).includes(id)), [1, 2]);
+  const ascTaken = (p.taken || []).map(name).filter((n) => n && n[6] && n[2] !== 5).map((n) => n[3]);
+  const acts = ACTS.filter((_, i) => c.acts && c.acts[i]);
+  const gear = c.gear || [];
+  const next = T.view && T.view.cls ? T.view.nextToTake().map((n) => n.name) : [];
+  return [
+    'My Path of Exile 2 character (from POE2 Companion):',
+    `- Name: ${c.name}`,
+    `- Class: ${c.cls || 'not set'}${c.asc ? ' — Ascendancy: ' + c.asc : ''}`,
+    `- Level: ${c.level}`,
+    `- Build: ${b ? b.name + (b.url ? ' (' + b.url + ')' : '') : 'none picked yet'}`,
+    `- Campaign done: ${acts.length ? acts.join(', ') : 'none yet'}`,
+    `- Passive points taken: ${(p.taken || []).length}${takenBig.length ? ' — notables/keystones: ' + takenBig.join(', ') : ''}`,
+    ascTaken.length ? `- Ascendancy points: ${ascTaken.join(', ')}` : '',
+    plannedBig.length ? `- Planned notables/keystones still to take: ${plannedBig.join(', ')}` : '',
+    next.length ? `- Planned nodes I can take next: ${next.slice(0, 10).join(', ')}` : '',
+    gear.length ? `- Gems & gear: ${gear.map((g) => (g.done ? '[done] ' : '[need] ') + g.text).join('; ')}` : '',
+    c.notes ? `- My notes: ${c.notes}` : '',
+    '',
+    'My question: '
+  ].filter((l) => l !== '').join('\n').replace(/\nMy question: $/, '\n\nMy question: ');
+}
+async function copyCharInfo() {
+  try { await bridge.copyText(await charInfoText()); toast('Character info copied. Paste it into Claude or any AI, then add your question.'); }
+  catch (e) { toast('Could not copy: ' + e.message, true); }
+}
 function viewAI() {
   const a = aiSet(), info = AI_INFO[a.provider], ready = aiReady();
   const models = A.models[a.provider] || [];
@@ -551,13 +586,15 @@ function viewAI() {
           <div class="avatar">${icon('spark')}</div>
           <div class="grow"><b>AI Helper</b><div class="muted" style="font-size:12px">${ready ? `Using ${esc(info.name)} · ${esc(a.model)}` : 'Not set up yet'}</div></div>
           <label class="toggle small" title="Send your character, build and tree progress with each question"><input type="checkbox" data-chg="ai-ctx" ${a.useContext ? 'checked' : ''}><span>Know my character</span></label>
+          <button class="btn small" data-act="copy-char" title="Copy your character, build and tree for pasting into Claude or any AI">${icon('bookmark')} Copy my character info</button>
           <button class="btn small ghost" data-act="ai-setup">${icon('gear')} ${open ? 'Hide setup' : 'Change AI'}</button>
           ${A.chat.length ? '<button class="btn small ghost" data-act="ai-clear">New chat</button>' : ''}
         </div>
         <div class="ai-msgs" id="ai-msgs">
           ${A.chat.length ? A.chat.map((m, i) => `<div class="msg ${m.role}">${m.role === 'assistant' ? `<div class="avatar">${icon('spark')}</div>` : ''}<div class="bubble" id="msg-${i}">${m.role === 'assistant' ? (m.content ? md(m.content) : '<span class="typing"><i></i><i></i><i></i></span>') : esc(m.content)}${m.error ? `<div class="msg-err">${esc(m.error)}</div>` : ''}</div></div>`).join('')
             : `<div class="ai-empty">${icon('spark')}<h2 class="h1" style="font-size:22px">Ask anything about your build</h2>
-                <p class="muted">${ready ? 'It knows your character, build and tree plan (you can turn that off).' : 'Set up an AI on the right first — it takes about 2 minutes.'}</p>
+                <p class="muted">${ready ? 'It knows your character, build and tree plan (you can turn that off).' : 'Set up an AI on the right first — it takes about a minute.'}</p>
+                <p class="muted" style="font-size:13px">Using Claude or another AI in its own app? Press <b>Copy my character info</b>, paste it there, and ask your question.</p>
                 ${ready ? `<div class="chips" style="justify-content:center">${chips.map((c) => `<button class="chip" data-act="ai-ask" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}</div>`}
         </div>
         <form class="ai-input" data-form="ai">
@@ -569,6 +606,18 @@ function viewAI() {
         <div class="label">1 · Pick your AI</div>
         <div class="ai-pick">${Object.entries(AI_INFO).map(([k, v]) => `<button data-act="ai-provider" data-p="${k}" aria-pressed="${a.provider === k}"><b>${v.name}</b><small>${v.by}</small>${A.saved[k] ? '<span class="st live">Key saved</span>' : ''}</button>`).join('')}</div>
         ${a.provider === 'custom' ? `<label class="field"><span>Service address</span><input class="input" data-chg="ai-base" value="${esc(a.baseUrl)}" placeholder="https://api.example.com/v1"></label>` : ''}
+        ${a.provider === 'chatgpt' ? `
+        <div class="label">2 · Sign in</div>
+        <ol class="howto">
+          <li>Press <b>Sign in with ChatGPT</b>. Your web browser opens.</li>
+          <li>Log in to ChatGPT and allow <b>POE2 Companion</b> to use your plan.</li>
+          <li>Come back here. Pick a model below and ask away.</li>
+        </ol>
+        ${A.gpt.signedIn ? `<div class="linked"><div class="avatar">${icon('spark')}</div><div class="grow"><b>Signed in</b><div class="muted" style="font-size:12px">${esc(A.gpt.email || 'ChatGPT account')}</div></div><button class="btn small ghost" data-act="gpt-out">Sign out</button></div>
+          ${A.gpt.planUsage ? '' : '<div class="msg-err">Your account signed in, but plan use was not allowed. It needs ChatGPT Plus or Pro, and you have to approve plan use. Sign out and try again.</div>'}`
+          : `<button class="btn primary ${A.signingIn ? 'spin' : ''}" data-act="gpt-in" ${A.signingIn ? 'disabled' : ''}>${A.signingIn ? icon('refresh') + ' Waiting for your browser…' : icon('spark') + ' Sign in with ChatGPT'}</button>`}
+        <div class="ai-note">${icon('shield')}<div><b>Good to know:</b> it needs <b>ChatGPT Plus or Pro</b>. Questions use your plan's limits, and you can set a limit for this app in your ChatGPT settings. This app can't see your ChatGPT chats. No key or extra bill.</div></div>
+        ` : `
         <div class="label">2 · Add your key</div>
         ${info.keyUrl ? `<ol class="howto">
           <li>Open <a href="#" data-act="ai-keysite">${info.site}</a> and sign in (or make an account).</li>
@@ -576,15 +625,15 @@ function viewAI() {
           <li>Add a little credit to that account. API use is paid per message and is separate from ${a.provider === 'anthropic' ? 'a Claude Pro plan' : 'a ChatGPT Plus plan'}.</li>
           <li>Paste the key below and press Save.</li></ol>` : '<p class="muted" style="margin:0;font-size:13px">Paste the key from your service (leave it empty if it needs none).</p>'}
         <form class="add-row" data-form="ai-key"><input class="input grow" name="key" type="password" autocomplete="off" placeholder="${A.saved[a.provider] ? 'Key saved — paste a new one to replace it' : 'Paste your ' + esc(info.name) + ' key'}" aria-label="API key"><button class="btn">${icon('key')} Save</button></form>
-        ${A.saved[a.provider] ? `<button class="btn small danger" data-act="ai-delkey">Remove ${esc(info.name)} key</button>` : ''}
+        ${A.saved[a.provider] ? `<button class="btn small danger" data-act="ai-delkey">Remove ${esc(info.name)} key</button>` : ''}`}
         <div class="label">3 · Pick a model</div>
         <div class="add-row">
           <select class="select input grow" data-chg="ai-model" ${models.length ? '' : 'disabled'}>
-            ${models.length ? models.map((m) => `<option value="${esc(m.id)}" ${a.model === m.id ? 'selected' : ''}>${esc(m.name)}${m.name !== m.id ? ' (' + esc(m.id) + ')' : ''}</option>`).join('') : `<option>${A.loadingModels ? 'Loading models…' : 'Save a key to see models'}</option>`}
+            ${models.length ? models.map((m) => `<option value="${esc(m.id)}" ${a.model === m.id ? 'selected' : ''}>${esc(m.name)}${m.name !== m.id ? ' (' + esc(m.id) + ')' : ''}</option>`).join('') : `<option>${A.loadingModels ? 'Loading models…' : a.provider === 'chatgpt' ? 'Sign in to see models' : 'Save a key to see models'}</option>`}
           </select>
           <button class="btn icon ghost ${A.loadingModels ? 'spin' : ''}" data-act="ai-models" aria-label="Reload models">${icon('refresh')}</button>
         </div>
-        <p class="muted" style="font-size:12px;margin:0">The list comes straight from ${esc(info.by)}, so new models show up here by themselves.</p>
+        <p class="muted" style="font-size:12px;margin:0">The list comes straight from ${a.provider === 'chatgpt' ? 'your ChatGPT account' : esc(info.by)}, so new models show up here by themselves.</p>
         ${A.err ? `<div class="msg-err">${esc(A.err)}</div>` : ''}
         <div class="ai-note">${icon('shield')}<div><b>Swapping is easy:</b> pick another AI above. Each key stays saved, so you can switch back anytime.<br><b>Private:</b> keys are encrypted and stay on this PC. Questions go straight from this app to the AI you picked.</div></div>
       </aside>` : ''}
@@ -592,7 +641,7 @@ function viewAI() {
 }
 async function aiLoadModels(force) {
   const a = aiSet();
-  if (!A.saved[a.provider] && a.provider !== 'custom') return;
+  if (!aiConnected(a.provider)) return;
   if (A.loadingModels) return;
   if (!force && (A.models[a.provider] || A.tried[a.provider])) return;
   A.tried[a.provider] = true;
@@ -802,6 +851,17 @@ const ACTIONS = {
     if (!T.view || !confirm(w === 'planned' ? 'Clear your whole plan for this character?' : 'Clear all taken points for this character?')) return;
     T.view.clear(w);
   },
+  'copy-char': () => copyCharInfo(),
+  'gpt-in': async () => {
+    A.signingIn = true; A.err = ''; render();
+    try { A.gpt = await bridge.ai.gptSignIn(); delete A.models.chatgpt; A.tried.chatgpt = false; toast(A.gpt.planUsage ? 'Signed in with ChatGPT.' : 'Signed in, but plan use was not allowed.', !A.gpt.planUsage); }
+    catch (e) { A.err = e.message; toast(e.message, true); }
+    A.signingIn = false; render(); aiLoadModels(true);
+  },
+  'gpt-out': async () => {
+    if (!confirm('Sign out of ChatGPT in POE2 Companion?')) return;
+    A.gpt = await bridge.ai.gptSignOut(); delete A.models.chatgpt; if (aiSet().provider === 'chatgpt') saveAI({ model: '' }); render();
+  },
   'ai-setup': () => { A.setupOpen = !(A.setupOpen == null ? !aiReady() : A.setupOpen); render(); },
   'ai-clear': () => { A.chat = []; render(); },
   'ai-ask': (el) => aiSend(el.dataset.q),
@@ -936,7 +996,7 @@ function loadFonts() {
   bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
   if (bridge.onSmokeView) bridge.onSmokeView((v) => { S.view = v; render(); });
-  try { A.saved = await bridge.ai.saved(); } catch (_) {}
+  try { A.saved = await bridge.ai.saved(); A.gpt = await bridge.ai.gptStatus(); } catch (_) {}
   bridge.ai.onChunk(({ id, text }) => {
     if (id !== A.busy) return;
     const m = A.chat[A.chat.length - 1]; m.content += text;
@@ -979,8 +1039,10 @@ function makeMockApi() {
       saved: async () => ({ anthropic: true, openai: false, custom: false }),
       setKey: async () => ({ anthropic: true, openai: true, custom: false }),
       models: async (p) => p === 'anthropic' ? [{ id: 'claude-sonnet-x', name: 'Claude Sonnet (example)' }, { id: 'claude-opus-x', name: 'Claude Opus (example)' }] : [{ id: 'gpt-x', name: 'gpt-x' }],
-      chat: async () => ({ ok: true }), stop: async () => true, onChunk: () => () => {}
+      chat: async () => ({ ok: true }), stop: async () => true, onChunk: () => () => {},
+      gptStatus: async () => ({ signedIn: false }), gptSignIn: async () => ({ signedIn: true, email: 'you@example.com', planUsage: true }), gptSignOut: async () => ({ signedIn: false })
     },
+    copyText: async (t) => { window.__copied = t; return true; },
     checkUpdate: async () => true, installUpdate: async () => true, openExternal: async () => {},
     onUpdateAvailable: (fn) => { setTimeout(() => fn({ version: '1.1.0', required: false, notes: '- New class filters\n- Faster refresh' }), 300); return () => {}; },
     onUpdateNone: noop(), onUpdateProgress: noop(), onUpdateReady: noop(), onUpdateError: noop(), onBuildsUpdated: noop(),

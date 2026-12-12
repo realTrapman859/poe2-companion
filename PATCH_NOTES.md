@@ -1,4 +1,13 @@
-# POE2 Companion — v1.2.0
+# POE2 Companion — v1.3.0
+
+- **New: Sign in with ChatGPT.** Use your own ChatGPT Plus or Pro plan in the AI Helper. No API key, no extra bill.
+  - Press **Sign in with ChatGPT**, log in in your browser, allow POE2 Companion to use your plan, and come back.
+  - Pick any model your ChatGPT account has. Questions use your plan's limits.
+  - Sign out anytime. The app can't see your ChatGPT chats.
+- **New: Copy my character info.** One button copies your class, ascendancy, level, build, campaign, tree (notables, ascendancy points, what's next), gems & gear and notes. Paste it into Claude or any AI and add your question. It's in the AI Helper, My Progress and the Skill Tree.
+- AI choices renamed so it's clear: ChatGPT (your plan), Claude (API key), ChatGPT (API key), Other.
+
+# v1.2.0
 
 - **New: AI Helper tab.** Chat with Claude, ChatGPT, or any OpenAI-compatible AI about your build.
   - Pick your AI, paste your own API key, and pick any model. The model list comes straight from the AI company, so new models show up by themselves.

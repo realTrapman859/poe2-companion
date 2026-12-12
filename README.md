@@ -29,3 +29,8 @@ Dev mode turns on only when `dev-unlock.json` exists in `E:\StudioClaudeBlenderS
 `data/tree-data.json` and `renderer/tree/skills.webp` come from Path of Building (PoE2) (`src/TreeData/<version>`), which is built from
 GGG's passive tree export. To update for a new patch: run `build/lua2json.py tree.lua tree.json`, then `build/build_tree.py data/tree-data.json`
 (edit the input path in the script), and copy the new `skills.webp`. License: `data/LICENSE-PathOfBuilding.md`.
+
+## AI Helper
+- **ChatGPT (your plan):** OpenAI's Sign in with ChatGPT, open-source / local-app path (`src/chatgpt.js`, docs: https://developers.openai.com/siwc/token-sharing-open-source). Needs ChatGPT Plus or Pro. Sign-in is saved encrypted in the app's data folder.
+- **Claude / ChatGPT / Other with an API key:** `src/ai.js`. Keys are saved encrypted on the PC.
+- This app is free and will never be sold.
