@@ -22,7 +22,7 @@ jobs:
       - name: Install
         run: npm install --no-audit --no-fund
 
-      # With the RELEASES_TOKEN secret, the build is uploaded to poe2-companion-releases as a
+      # With the RELEASES_TOKEN secret (in this code repo), the build is uploaded to poe2-companion-releases as a
       # "Test only" draft that the Dev Panel can test and push. Without it, it only builds.
       - name: Build installer
         shell: bash
