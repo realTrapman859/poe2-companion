@@ -1,4 +1,9 @@
-# POE2 Companion — v1.5.0
+# POE2 Companion — v1.5.1
+
+- First version sent through the new update system. From now on, updates show up in the app by themselves.
+- Includes everything from v1.4.0 and v1.5.0: poe.ninja import, Gear page, Atlas with Match my game, and clearer update checks.
+
+# v1.5.0
 
 - **New: Match my game (Atlas).** Line the Atlas up with your own in-game Atlas.
   - Add a screenshot of your Atlas. It shows behind the map, and you can change how see-through and how big it is.
