@@ -29,10 +29,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |
+          mkdir -p dist
           if [ -n "$GH_TOKEN" ]; then
-            npx electron-builder --win nsis --publish always
+            echo "RELEASES_TOKEN: found (${#GH_TOKEN} characters, starts with ${GH_TOKEN:0:11})" | tee dist/build-log.txt
+            echo "Key can see the releases repo: $(gh api repos/realTrapman859/poe2-companion-releases -q .full_name 2>&1 | head -1)" | tee -a dist/build-log.txt
+            npx electron-builder --win nsis --publish always 2>&1 | tee -a dist/build-log.txt; exit ${PIPESTATUS[0]}
           else
-            npx electron-builder --win nsis --publish never
+            echo "RELEASES_TOKEN: not found, building only" | tee dist/build-log.txt
+            npx electron-builder --win nsis --publish never 2>&1 | tee -a dist/build-log.txt; exit ${PIPESTATUS[0]}
           fi
 
       # Opens the real app on Windows, waits until its screen is drawn and saves a screenshot + log.
@@ -69,7 +73,7 @@ jobs:
         run: |
           V="v$(node -p "require('./package.json').version")"
           FILES=(dist/*.exe dist/*.blockmap dist/latest.yml)
-          for f in dist/smoke.png dist/smoke-tree.png dist/smoke-ai.png dist/smoke-settings.png dist/smoke-atlas.png dist/smoke-gear.png dist/smoke-mob.png dist/smoke-log.txt dist/asar-list.txt; do [ -s "$f" ] && FILES+=("$f"); done
+          for f in dist/smoke.png dist/smoke-tree.png dist/smoke-ai.png dist/smoke-settings.png dist/smoke-atlas.png dist/smoke-gear.png dist/smoke-mob.png dist/smoke-log.txt dist/asar-list.txt dist/build-log.txt; do [ -s "$f" ] && FILES+=("$f"); done
           if gh release view "$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$V" "${FILES[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           else
