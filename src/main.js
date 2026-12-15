@@ -8,6 +8,7 @@ const { Store } = require('./store');
 const github = require('./github');
 const { AI } = require('./ai');
 const { ChatGPTPlan } = require('./chatgpt');
+const pob = require('./pob');
 
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch (_) { /* dev run without deps */ }
@@ -202,6 +203,13 @@ ipcMain.handle('ai:chat', async (e, req) => {
   }
 });
 ipcMain.handle('ai:stop', (_e, id) => { getAI().stop(id); getGPT().stop(id); return true; });
+ipcMain.handle('pob:parse', (_e, code) => pob.parse(code));
+ipcMain.handle('clipboard:read', () => clipboard.readText());
+let atlasCache = null;
+ipcMain.handle('atlas:get', () => {
+  if (!atlasCache) atlasCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'atlas-data.json'), 'utf8'));
+  return atlasCache;
+});
 let treeCache = null;
 ipcMain.handle('tree:get', () => {
   if (!treeCache) treeCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tree-data.json'), 'utf8'));
@@ -228,6 +236,8 @@ async function smokeShot() {
   send('smoke:view', 'tree'); await wait(5000); await shot('tree');
   send('smoke:view', 'ai'); await wait(3000); await shot('ai');
   send('smoke:view', 'settings'); await wait(2000); await shot('settings');
+  send('smoke:view', 'atlas'); await wait(3000); await shot('atlas');
+  send('smoke:view', 'gear'); await wait(2000); await shot('gear');
   send('smoke:view', 'mob'); await wait(12000); await shot('mob');
   quitting = true; app.exit(0);
 }

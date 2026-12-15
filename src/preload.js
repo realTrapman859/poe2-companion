@@ -24,6 +24,9 @@ contextBridge.exposeInMainWorld('api', {
     gptSignOut: () => ipcRenderer.invoke('gpt:signOut')
   },
   copyText: (t) => ipcRenderer.invoke('clipboard:write', t),
+  readClipboard: () => ipcRenderer.invoke('clipboard:read'),
+  parsePob: (code) => ipcRenderer.invoke('pob:parse', code),
+  getAtlas: () => ipcRenderer.invoke('atlas:get'),
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),

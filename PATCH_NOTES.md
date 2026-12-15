@@ -1,4 +1,19 @@
-# POE2 Companion — v1.3.1
+# POE2 Companion — v1.4.0
+
+- **New: Import your character from poe.ninja.** Open your character in the poe.ninja tab and press **Import this character**. The app takes your level, class, ascendancy, passive tree, gear, skills and stats.
+  - Or paste a **Path of Building code** (Characters → Import character, or Gear → Import character). Works with codes from poe.ninja, Mobalytics and Path of Building.
+  - Pick **a new character** or **update** one you already have. Your plans, notes and checklists are kept.
+  - **Update from poe.ninja** re-reads your page and updates everything. The top **Refresh** button does it too.
+  - Your skill tree from poe.ninja shows up in the Skill Tree tab as taken points.
+- **New: Gear page.** Your equipped items laid out like the game's inventory, with rarity colours. Click an item to see its runes, implicits, mods and corrupted state. Also shows your stats (attributes, life, ES, mana, spirit, armour, evasion, resistances) and main skills with their supports.
+- **New: Atlas page.** A game-style endgame map with every place from PoE2 1.0: 141 maps, 18 unique maps, 6 towers, 6 citadels and 5 pinnacle bosses.
+  - Click a place to see what it is, its boss and its biome, then **Mark completed**. Done places light up and clear the fog.
+  - Progress bars for each kind, an Atlas passive point counter (out of 75), filters and search.
+  - Your real in-game Atlas is randomly made for each player, so the positions are not the same as your game.
+- Campaign acts: poe.ninja does not share act progress, so acts stay a checklist in My Progress.
+- Copy my character info now includes your gear, skills and stats.
+
+# v1.3.1
 
 - Added the app's license: © 2026 realTrapman859, all rights reserved. Free to use; the code, screens and designs may not be copied or reused without permission.
 - New **About** section in Settings with the copyright and a fan-made notice (not affiliated with Grinding Gear Games).

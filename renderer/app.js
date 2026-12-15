@@ -57,6 +57,9 @@ const P = {
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  helm: '<path d="M4 14a8 8 0 0 1 16 0v4h-5l-1-3h-4l-1 3H4z"/><path d="M12 6v5"/>',
+  atlas: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  import: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
   Other: '<path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/>'
 };
 const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.Other}</svg>`;
@@ -186,7 +189,7 @@ function renderRequired() {
 
 // ---------- sidebar ----------
 function renderSidebar() {
-  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['tree', 'tree', 'Skill Tree'], ['ai', 'spark', 'AI Helper'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
+  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['tree', 'tree', 'Skill Tree'], ['ai', 'spark', 'AI Helper'], ['progress', 'target', 'My Progress'], ['gear', 'helm', 'Gear'], ['atlas', 'atlas', 'Atlas'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
   const n = allBuilds().filter((b) => S.newIds.has(b.id)).length;
   $('#sidebar').innerHTML = items.map(([v, ic, label]) =>
     `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}${label}${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`).join('') +
@@ -199,13 +202,14 @@ function render() {
   applyTheme(); renderTitle(); renderBanner(); renderSidebar();
   const web = S.view === 'mob' || S.view === 'ninja';
   $('#content').hidden = web;
-  $('#content').classList.toggle('flush', S.view === 'tree' || S.view === 'ai');
+  $('#content').classList.toggle('flush', S.view === 'tree' || S.view === 'ai' || S.view === 'atlas');
   if (web) ensureSite(S.view);
   $('#sites').classList.toggle('on', web);
   document.querySelectorAll('.site').forEach((el) => el.classList.toggle('off', el.dataset.site !== S.view));
-  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, gear: viewGear, atlas: viewAtlas, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
   if (S.view === 'tree') mountTree();
   if (S.view === 'ai') afterAI();
+  if (S.view === 'atlas') mountAtlas();
 }
 
 function viewBuilds() {
@@ -291,6 +295,7 @@ function viewProgress() {
         </section>
         <section class="panel">
           <div class="row"><div class="label grow">Campaign</div><span class="muted">${actsDone}/${ACTS.length}</span></div>
+          ${c.imported ? '<p class="muted" style="margin:0;font-size:12px">poe.ninja doesn\'t share campaign progress, so tick acts here.</p>' : ''}
           ${ACTS.map((a, i) => `<label class="check ${c.acts && c.acts[i] ? 'done' : ''}"><input type="checkbox" data-chg="act" data-i="${i}" ${c.acts && c.acts[i] ? 'checked' : ''}><span class="t">${a}</span></label>`).join('')}
         </section>
         <section class="panel">
@@ -330,15 +335,18 @@ function viewProgress() {
 function viewChars() {
   return `
     <section class="hero"><div class="sigil">${icon('users')}</div><div class="grow"><h1 class="h1">Characters</h1><div class="sub">Each character keeps its own build, level and progress.</div></div>
+      <button class="btn" data-act="import-open">${icon('import')} Import character</button>
       <button class="btn primary" data-act="new-char">${icon('plus')} Add character</button></section>
     <div class="grid">${S.data.characters.map((c) => {
       const b = findBuild(c.buildId);
       return `<article class="card"><div class="card-top">${c.id === cur().id ? '<span class="badge tier">PLAYING</span>' : ''}${icon(c.cls || 'Other', 'i sig')}</div>
         <div class="card-b"><h3>${esc(c.name)}</h3><div class="muted">${esc(c.cls || 'No class')} · Level ${c.level}</div>
           <div class="muted">${b ? 'Build: ' + esc(b.name) : 'No build yet'}</div>
+          ${c.imported ? `<div class="muted" style="font-size:12px">${syncedLine(c)}</div>` : ''}
           <div class="card-actions">
             <button class="btn small ${c.id === cur().id ? 'primary' : ''}" data-act="pick-char" data-id="${c.id}">${c.id === cur().id ? 'Playing' : 'Switch'}</button>
             <button class="btn small ghost" data-act="edit-char" data-id="${c.id}">Edit</button>
+            ${c.imported && c.imported.source && c.imported.source.url ? `<button class="btn small ghost ${S.syncing === c.id ? 'spin' : ''}" data-act="sync-char" data-id="${c.id}" title="Update from poe.ninja">${icon('refresh')}</button>` : ''}
             ${S.data.characters.length > 1 ? `<button class="btn small icon danger" data-act="del-char" data-id="${c.id}" aria-label="Delete ${esc(c.name)}">${icon('x')}</button>` : ''}
           </div></div></article>`;
     }).join('')}</div>`;
@@ -568,7 +576,10 @@ async function charInfoText() {
     ascTaken.length ? `- Ascendancy points: ${ascTaken.join(', ')}` : '',
     plannedBig.length ? `- Planned notables/keystones still to take: ${plannedBig.join(', ')}` : '',
     next.length ? `- Planned nodes I can take next: ${next.slice(0, 10).join(', ')}` : '',
-    gear.length ? `- Gems & gear: ${gear.map((g) => (g.done ? '[done] ' : '[need] ') + g.text).join('; ')}` : '',
+    gear.length ? `- Gems & gear checklist: ${gear.map((g) => (g.done ? '[done] ' : '[need] ') + g.text).join('; ')}` : '',
+    (c.equip || []).length ? `- Equipped: ${(c.equip || []).map((it) => `${it.slot}: ${it.name}${it.base && it.base !== it.name ? ' (' + it.base + ')' : ''}`).join('; ')}` : '',
+    (c.skills || []).length ? `- Skills: ${(c.skills || []).filter((g) => g.enabled).map((g) => g.gems.map((x) => x.name).join(' + ')).join('; ')}` : '',
+    c.stats && c.stats.Life ? `- Stats: ${['Life', 'EnergyShield', 'Mana', 'Spirit', 'Armour', 'Evasion', 'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist'].filter((k) => c.stats[k] != null).map((k) => k + ' ' + Math.round(c.stats[k])).join(', ')}` : '',
     c.notes ? `- My notes: ${c.notes}` : '',
     '',
     'My question: '
@@ -678,6 +689,219 @@ async function aiSend(q) {
   A.busy = null; render();
 }
 
+// ---------- import from poe.ninja / Path of Building code ----------
+const NINJA_RE = /poe\.ninja\/poe2\/profile\/([^/]+)\/([^/]+)\/character\/([^/?#]+)/i;
+function ninjaSource(url) {
+  const m = String(url || '').match(NINJA_RE); if (!m) return null;
+  return { site: 'poe.ninja', account: decodeURIComponent(m[1]).replace(/-(\d{4})$/, '#$1'), league: decodeURIComponent(m[2]), name: decodeURIComponent(m[3]), url: `https://poe.ninja/poe2/profile/${m[1]}/${m[2]}/character/${m[3]}` };
+}
+const READ_CODE_JS = `(() => {
+  const re = /^e[AFJN][A-Za-z0-9_+\/=-]{120,}$/;
+  for (const el of document.querySelectorAll('input, textarea')) { const v = (el.value || '').trim(); if (re.test(v)) return v; }
+  for (const el of document.querySelectorAll('[title], [data-code], [data-clipboard-text]')) { for (const k of ['title', 'data-code', 'data-clipboard-text']) { const v = (el.getAttribute(k) || '').trim(); if (re.test(v)) return v; } }
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n; while ((n = walker.nextNode())) { const v = n.nodeValue.trim(); if (re.test(v)) return v; }
+  return null;
+})()`;
+async function readCodeFromSite(k) {
+  const wv = webOf(k); if (!wv) return null;
+  try { return await wv.executeJavaScript(READ_CODE_JS); } catch (_) { return null; }
+}
+function waitForLoad(wv, ms) {
+  return new Promise((resolve) => {
+    let done = false; const fin = () => { if (!done) { done = true; resolve(); } };
+    wv.addEventListener('did-stop-loading', fin, { once: true }); setTimeout(fin, ms);
+  });
+}
+async function importCode(code, { targetId = null, name = '', source = null } = {}) {
+  const p = await bridge.parsePob(code);
+  const cls = CLASSES.includes(p.cls) ? p.cls : ascClass(p.asc) || p.cls || '';
+  const fields = { cls, asc: p.asc || '', level: Math.min(100, Math.max(1, p.level || 1)), equip: p.gear, skills: p.skills, stats: p.stats, imported: { at: new Date().toISOString(), source } };
+  let id = targetId || (source && (S.data.characters.find((c) => c.imported && c.imported.source && c.imported.source.url === source.url) || {}).id);
+  if (id) {
+    save({ characters: S.data.characters.map((c) => (c.id === id ? { ...c, ...fields, passives: { taken: p.taken, planned: (c.passives || {}).planned || [] } } : c)) });
+  } else {
+    id = uid();
+    save({ characters: [...S.data.characters, { id, name: name || (source && source.name) || cls || 'Imported', buildId: null, acts: {}, tree: [], gear: [], notes: '', ...fields, passives: { taken: p.taken, planned: [] } }] });
+  }
+  saveSettings({ activeChar: id });
+  if (T.view) T.view.cls = null; // re-centre the tree on the new class
+  return { id, parsed: p };
+}
+async function importFromSite(k) {
+  const wv = webOf(k);
+  let url = ''; try { url = wv ? wv.getURL() : ''; } catch (_) {}
+  const source = ninjaSource(url);
+  const code = await readCodeFromSite(k);
+  if (!code) { importModal({ source, note: k === 'ninja' ? "I couldn't read the code on this page. Open a character page, press poe.ninja's copy button next to <b>Import code for Path of Building</b>, then press <b>Paste from clipboard</b>." : "Press the site's Path of Building export / copy button, then press <b>Paste from clipboard</b>." }); return; }
+  try {
+    const r = await importCode(code, { source });
+    toast(`Imported ${cur().name}: level ${r.parsed.level} ${r.parsed.asc || r.parsed.cls}, ${r.parsed.taken.length} passives, ${r.parsed.gear.length} items.`);
+    S.view = 'gear'; render();
+  } catch (e) { toast('Import failed: ' + e.message, true); }
+}
+// Re-reads the character's poe.ninja page in the background and updates everything.
+async function syncChar(c, quiet) {
+  const src = c.imported && c.imported.source;
+  if (!src || !src.url) { if (!quiet) importModal({ targetId: c.id }); return; }
+  const inApp = !!window.api && navigator.userAgent.includes('Electron');
+  if (!inApp) return;
+  if (S.syncing) return; S.syncing = c.id; if (!quiet) render();
+  try {
+    if (!webOf('ninja')) { pendingUrl.ninja = src.url; ensureSite('ninja'); await waitForLoad(webOf('ninja'), 15000); }
+    else { const w = webOf('ninja'); safeLoad(w, src.url); await waitForLoad(w, 15000); }
+    let code = null;
+    for (let i = 0; i < 6 && !code; i++) { await new Promise((r) => setTimeout(r, 1500)); code = await readCodeFromSite('ninja'); }
+    if (!code) throw new Error("poe.ninja didn't show the character's code. Open it in the poe.ninja tab and press Import this character.");
+    const r = await importCode(code, { targetId: c.id, source: src });
+    if (!quiet) toast(`${c.name} updated from poe.ninja: level ${r.parsed.level}, ${r.parsed.taken.length} passives, ${r.parsed.gear.length} items.`);
+  } catch (e) { if (!quiet) toast('Update failed: ' + e.message, true); }
+  S.syncing = null; render();
+}
+function importModal({ targetId = null, source = null, note = '' } = {}) {
+  const c = cur();
+  modal(`<h2 class="h1" style="font-size:22px">${icon('import')} Import a character</h2>
+    ${note ? `<div class="msg-err" style="color:var(--text);border-color:var(--line2)">${note}</div>` : `<ol class="howto">
+      <li>Open your character on <b>poe.ninja</b> (in the poe.ninja tab) — or Mobalytics or Path of Building.</li>
+      <li>Easiest: in the poe.ninja tab press <b>Import this character</b>. Or copy the <b>Path of Building code</b> and paste it below.</li>
+      <li>You get the level, class, ascendancy, passive tree, gear, skills and stats. Press <b>Update</b> later to refresh it.</li></ol>`}
+    <form class="stack" style="gap:12px" data-form="import" data-target="${targetId || ''}" data-src="${source ? esc(JSON.stringify(source)) : ''}">
+      <label class="field"><span>Path of Building code</span><textarea class="input" name="code" rows="4" placeholder="eNrtPWtz2..." required></textarea></label>
+      <button type="button" class="btn ghost" data-act="paste-code">${icon('bookmark')} Paste from clipboard</button>
+      <div class="row" style="align-items:flex-start">
+        <label class="field grow"><span>Put it into</span><select class="select input" name="target">
+          <option value="new" ${targetId ? '' : 'selected'}>A new character</option>
+          ${S.data.characters.map((x) => `<option value="${x.id}" ${targetId === x.id ? 'selected' : ''}>Update ${esc(x.name)}</option>`).join('')}
+        </select></label>
+        <label class="field grow"><span>Name (new character)</span><input class="input" name="name" value="${esc(source ? source.name : '')}" placeholder="e.g. ${esc(c.name)}"></label>
+      </div>
+      <div class="row"><div class="grow"></div><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary">${icon('import')} Import</button></div>
+    </form>`);
+}
+function syncedLine(c) {
+  const im = c.imported; if (!im) return '';
+  const when = im.at ? timeAgo(Date.parse(im.at)) : '';
+  return `${im.source && im.source.site ? 'From ' + esc(im.source.site) : 'Imported'}${im.source && im.source.league ? ' · ' + esc(im.source.league) : ''} · updated ${esc(when)}`;
+}
+
+// ---------- gear ----------
+const SLOT_AREAS = { 'Weapon 1': 'w1', 'Weapon 2': 'w2', Helmet: 'hel', 'Body Armour': 'bod', Gloves: 'glo', Boots: 'bts', Belt: 'blt', Amulet: 'amu', 'Ring 1': 'r1', 'Ring 2': 'r2', 'Flask 1': 'f1', 'Flask 2': 'f2', 'Charm 1': 'c1', 'Charm 2': 'c2', 'Charm 3': 'c3' };
+const STAT_ROWS = [
+  ['Character', [['Str', 'Strength'], ['Dex', 'Dexterity'], ['Int', 'Intelligence'], ['Spirit', 'Spirit']]],
+  ['Defence', [['Life', 'Life'], ['EnergyShield', 'Energy shield'], ['Mana', 'Mana'], ['Armour', 'Armour'], ['Evasion', 'Evasion rating'], ['TotalEHP', 'Effective health pool'], ['FireResist', 'Fire resistance', '%'], ['ColdResist', 'Cold resistance', '%'], ['LightningResist', 'Lightning resistance', '%'], ['ChaosResist', 'Chaos resistance', '%']]],
+  ['Recovery', [['LifeRegenRecovery', 'Life regen', '/s'], ['EnergyShieldRegenRecovery', 'Energy shield regen', '/s']]]
+];
+const fmtNum = (v) => (Math.abs(v) >= 10000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v * 10) / 10).toString();
+function itemCard(it) {
+  const r = (it.rarity || 'NORMAL').toLowerCase();
+  const line = (m, cls) => `<div class="${cls}">${esc(m.text)}</div>`;
+  return `<div class="itip ${r}"><div class="itip-h"><b>${esc(it.name)}</b>${it.base && it.base !== it.name ? `<span>${esc(it.base)}</span>` : ''}</div>
+    <div class="itip-b">
+      <div class="muted" style="font-size:12px">${esc(it.slot)}${it.quality ? ' · Quality +' + it.quality + '%' : ''}${it.itemLevel ? ' · Item level ' + it.itemLevel : ''}</div>
+      ${it.enchants.length ? `<div class="sep"></div>${it.enchants.map((m) => line(m, 'm-ench')).join('')}` : ''}
+      ${it.implicits.length ? `<div class="sep"></div>${it.implicits.map((m) => line(m, 'm-imp')).join('')}` : ''}
+      ${it.mods.length ? `<div class="sep"></div>${it.mods.map((m) => line(m, m.crafted ? 'm-craft' : m.desecrated ? 'm-des' : m.fractured ? 'm-frac' : 'm-exp')).join('')}` : ''}
+      ${it.corrupted ? '<div class="m-cor">Corrupted</div>' : ''}
+    </div></div>`;
+}
+function viewGear() {
+  const c = cur(), eq = c.equip || [], sk = c.skills || [], st = c.stats || {};
+  const sel = eq.find((it) => it.slot === S.gearSel) || eq.find((it) => it.slot === 'Weapon 1') || eq[0];
+  const bySlot = Object.fromEntries(eq.map((it) => [it.slot, it]));
+  const slotBox = (slot) => { const it = bySlot[slot]; const area = SLOT_AREAS[slot];
+    return `<button class="slot ${it ? (it.rarity || 'normal').toLowerCase() : 'empty'} ${sel && it && sel.slot === slot ? 'on' : ''}" style="grid-area:${area}" data-act="gear-sel" data-s="${esc(slot)}" ${it ? '' : 'disabled'} aria-label="${esc(slot)}${it ? ': ' + esc(it.name) : ' (empty)'}">
+      <span class="slot-n">${esc(slot.replace('Body Armour', 'Body'))}</span>${it ? `<span class="slot-i">${esc(it.name)}</span>` : ''}</button>`; };
+  const statsHtml = STAT_ROWS.map(([title, rows]) => { const got = rows.filter(([k]) => st[k] != null); return got.length ? `<div class="label">${title}</div>${got.map(([k, n, u]) => `<div class="statrow"><span>${n}</span><b>${fmtNum(st[k])}${u || ''}</b></div>`).join('')}` : ''; }).join('');
+  const mains = sk.filter((g) => g.enabled).map((g) => ({ main: g.gems.find((x) => !x.support) || g.gems[0], sup: g.gems.filter((x) => x.support) }));
+  return `
+    <section class="hero">
+      <div class="sigil">${icon('helm')}</div>
+      <div class="grow"><h1 class="h1">Gear</h1><div class="sub">${esc(c.name)} · Level ${c.level} ${esc(c.asc || c.cls || '')}${c.imported ? ' · ' + syncedLine(c) : ''}</div></div>
+      ${c.imported && c.imported.source && c.imported.source.url ? `<button class="btn primary ${S.syncing === c.id ? 'spin' : ''}" data-act="sync-char" data-id="${c.id}" ${S.syncing ? 'disabled' : ''}>${icon('refresh')} ${S.syncing === c.id ? 'Updating…' : 'Update from poe.ninja'}</button>` : ''}
+      <button class="btn" data-act="import-open">${icon('import')} Import character</button>
+    </section>
+    ${eq.length ? `<div class="gear-page">
+      <section class="panel gear-left">
+        <div class="paperdoll">${Object.keys(SLOT_AREAS).map(slotBox).join('')}</div>
+        ${sel ? itemCard(sel) : ''}
+      </section>
+      <div class="stack gear-right">
+        <section class="panel">${statsHtml || '<p class="muted" style="margin:0">No stats in this code.</p>'}</section>
+        <section class="panel"><div class="label">Main skills</div>
+          ${mains.map((m) => `<div class="skill"><b>${esc(m.main.name)}</b><span class="muted"> Lv ${m.main.level}${m.main.quality ? ' · Q' + m.main.quality : ''}</span>${m.sup.length ? `<div class="sups">${m.sup.map((x) => `<span class="pill">${esc(x.name)}</span>`).join('')}</div>` : ''}</div>`).join('') || '<p class="muted" style="margin:0">No skills in this code.</p>'}
+        </section>
+      </div>
+    </div>`
+      : `<div class="empty">${icon('helm')}<div><b>No gear yet for ${esc(c.name)}.</b></div><div>Open your character in the <b>poe.ninja</b> tab and press <b>Import this character</b>, or paste a Path of Building code.</div>
+          <div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" data-act="go" data-v="ninja">${icon('chart')} Open poe.ninja</button><button class="btn" data-act="import-open">${icon('import')} Paste a code</button></div></div>`}`;
+}
+
+// ---------- atlas ----------
+const AT = { data: null, view: null, loading: false, filter: 'all', q: '', count: 0 };
+function atlasDone() { return (cur().atlas || {}).done || []; }
+function viewAtlas() {
+  const v = AT.view, cnt = v ? v.counts() : null, sel = v && v.sel, c = cur(), done = new Set(atlasDone());
+  const pts = (c.atlas || {}).points || 0;
+  const KIND = { map: 'Maps', unique: 'Unique maps', tower: 'Towers', citadel: 'Citadels', pinnacle: 'Pinnacle bosses' };
+  return `
+    <div class="tree-page">
+      <div class="tree-host" id="atlas-host">${AT.data ? '' : '<div class="boot"><div class="boot-ring"></div><div>Loading the Atlas…</div></div>'}</div>
+      <aside class="tree-side">
+        <div class="row"><span class="avatar">${icon('atlas')}</span><div class="grow"><b>Atlas of Worlds</b><div class="muted" style="font-size:12px">${esc(c.name)} · endgame tracker</div></div></div>
+        ${cnt ? `<div class="atlas-prog">${Object.entries(KIND).map(([k, n]) => `<div class="ap"><div class="row"><span class="grow">${n}</span><b>${cnt[k].done}/${cnt[k].total}</b></div><div class="bar"><i style="width:${cnt[k].total ? (cnt[k].done / cnt[k].total) * 100 : 0}%"></i></div></div>`).join('')}</div>` : ''}
+        <div class="row"><span class="grow">Atlas passive points</span><button class="btn small icon ghost" data-act="atlas-pts" data-d="-1" aria-label="Fewer points">−</button><b style="min-width:52px;text-align:center">${pts}/75</b><button class="btn small icon ghost" data-act="atlas-pts" data-d="1" aria-label="More points">${icon('plus')}</button></div>
+        <div class="chips" role="group" aria-label="Show" style="margin:0">${[['all', 'All'], ['todo', 'Not done'], ['done', 'Done'], ['unique', 'Unique'], ['tower', 'Towers'], ['citadel', 'Citadels'], ['pinnacle', 'Bosses']].map(([k, n]) => `<button class="chip small" data-act="atlas-filter" data-f="${k}" aria-pressed="${AT.filter === k}">${n}</button>`).join('')}</div>
+        <label class="search small">${icon('search')}<span class="sr">Search the Atlas</span><input id="atlas-q" type="search" placeholder="Search maps, bosses, biomes" value="${esc(AT.q)}"></label>
+        ${AT.q.length > 1 ? `<div class="muted" style="font-size:12px">${AT.count} found</div>` : ''}
+        ${sel ? `<section class="atlas-card ${sel.kind}">
+            <div class="label">${KIND[sel.kind] ? KIND[sel.kind].replace(/s$/, '').replace('Pinnacle bosse', 'Pinnacle boss') : 'Place'}${sel.biome ? ' · ' + esc(sel.biome) : ''}</div>
+            <h3 class="h1" style="font-size:20px">${esc(sel.name)}</h3>
+            ${sel.desc ? `<p class="muted" style="margin:0;font-style:italic">“${esc(sel.desc)}”</p>` : ''}
+            ${sel.bosses && sel.bosses.length ? `<div><span class="muted">Boss:</span> <b>${sel.bosses.map(esc).join(', ')}</b></div>` : ''}
+            ${(sel.tags || []).length ? `<div class="pills">${sel.tags.slice(0, 6).map((t) => `<span class="pill">${esc(t.replace(/_/g, ' '))}</span>`).join('')}</div>` : ''}
+            <button class="btn ${done.has(sel.id) ? '' : 'primary'}" data-act="atlas-toggle" data-id="${esc(sel.id)}">${done.has(sel.id) ? '✓ Completed — undo' : 'Mark completed'}</button>
+          </section>` : '<p class="muted" style="margin:0;font-size:13px">Click any place on the map to see what it is and mark it completed. Done places light up and clear the fog around them.</p>'}
+        <p class="muted" style="font-size:11px;margin:0">Your in-game Atlas is randomly made for each player, so this map shows every endgame place from the game's 1.0 data to track — not the same positions as your game.</p>
+      </aside>
+      <div class="tree-tip" id="atlas-tip" hidden></div>
+    </div>`;
+}
+async function mountAtlas() {
+  const host = document.getElementById('atlas-host'); if (!host) return;
+  if (!AT.data) {
+    if (AT.loading) return; AT.loading = true;
+    try { AT.data = await bridge.getAtlas(); } catch (e) { toast('Could not load the Atlas: ' + e.message, true); AT.loading = false; return; }
+    AT.loading = false;
+    AT.view = new AtlasView(AT.data, {
+      onSelect: () => refreshAtlasSide(),
+      onHover: (n, x, y) => atlasTip(n, x, y)
+    });
+    AT.view.fit();
+    if (S.view === 'atlas') render();
+    return;
+  }
+  host.innerHTML = ''; host.appendChild(AT.view.canvas);
+  AT.view.setDone(atlasDone()); AT.view.setFilter(AT.filter); AT.view.resize();
+  if (AT.q) AT.count = AT.view.setSearch(AT.q);
+  refreshAtlasSide();
+}
+function refreshAtlasSide() {
+  if (S.view !== 'atlas') return;
+  const side = document.querySelector('.tree-side'); if (!side) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = viewAtlas();
+  side.replaceWith(tmp.querySelector('.tree-side'));
+}
+function atlasTip(n, x, y) {
+  const tip = document.getElementById('atlas-tip'); if (!tip) return;
+  if (!n) { tip.hidden = true; return; }
+  tip.innerHTML = `<div class="tt-h"><b>${esc(n.name)}</b><span>${esc(n.kind === 'hub' ? 'Start' : n.kind)}${n.biome ? ' · ' + esc(n.biome) : ''}${atlasDone().includes(n.id) ? ' · Completed' : ''}</span></div>${n.bosses && n.bosses.length ? `<div class="tt-b">Boss: ${esc(n.bosses.join(', '))}</div>` : ''}`;
+  tip.hidden = false;
+  const page = document.querySelector('.tree-page').getBoundingClientRect();
+  let left = x - page.left + 18, top = y - page.top + 18;
+  if (left + 320 > page.width) left = x - page.left - 330;
+  tip.style.left = left + 'px'; tip.style.top = Math.max(8, top) + 'px';
+}
+
 // ---------- web sites (kept alive so pages don't reload) ----------
 function buildSites() {
   const root = $('#sites');
@@ -690,6 +914,7 @@ function buildSites() {
         <button class="btn icon ghost" data-act="web-reload" data-s="${k}" aria-label="Reload page">${icon('refresh')}</button>
         ${s.links.map(([n, u]) => `<button class="btn small ghost" data-act="web-go" data-s="${k}" data-u="${u}">${n}</button>`).join('')}
         <div class="url" id="url-${k}">${s.home}</div>
+        <button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button>
         <button class="btn small" data-act="web-save" data-s="${k}">${icon('bookmark')} Save this build</button>
         <button class="btn small ghost icon" data-act="web-ext" data-s="${k}" aria-label="Open in your browser">${icon('ext')}</button>
       </div>
@@ -768,6 +993,7 @@ async function refresh() {
     const list = await bridge.fetchBuilds();
     setBuilds(list);
     await bridge.checkUpdate();
+    const ic = cur(); if (ic.imported && ic.imported.source && ic.imported.source.url) await syncChar(ic, true);
     S.lastRefresh = Date.now();
     toast(list.source === 'offline' ? 'Offline — showing the built-in build list.' : 'Builds are up to date.');
   } catch (e) { toast('Refresh failed: ' + e.message, true); }
@@ -856,6 +1082,18 @@ const ACTIONS = {
     T.view.clear(w);
   },
   'copy-char': () => copyCharInfo(),
+  'web-import': (el) => importFromSite(el.dataset.s),
+  'import-open': () => importModal({}),
+  'paste-code': async () => { const t = await bridge.readClipboard(); const ta = document.querySelector('[data-form="import"] textarea'); if (ta) ta.value = (t || '').trim(); if (!t) toast('The clipboard is empty.', true); },
+  'sync-char': (el) => syncChar(S.data.characters.find((c) => c.id === el.dataset.id)),
+  'gear-sel': (el) => { S.gearSel = el.dataset.s; render(); },
+  'atlas-filter': (el) => { AT.filter = el.dataset.f; if (AT.view) AT.view.setFilter(AT.filter); refreshAtlasSide(); },
+  'atlas-toggle': (el) => {
+    const id = el.dataset.id, d = new Set(atlasDone());
+    d.has(id) ? d.delete(id) : d.add(id);
+    saveChar({ atlas: { ...(cur().atlas || {}), done: [...d] } }); AT.view.setDone([...d]); refreshAtlasSide();
+  },
+  'atlas-pts': (el) => { const a = cur().atlas || {}; saveChar({ atlas: { ...a, points: Math.min(75, Math.max(0, (a.points || 0) + +el.dataset.d)) } }); refreshAtlasSide(); },
   'gpt-in': async () => {
     A.signingIn = true; A.err = ''; render();
     try { A.gpt = await bridge.ai.gptSignIn(); delete A.models.chatgpt; A.tried.chatgpt = false; toast(A.gpt.planUsage ? 'Signed in with ChatGPT.' : 'Signed in, but plan use was not allowed.', !A.gpt.planUsage); }
@@ -921,6 +1159,11 @@ document.addEventListener('input', (e) => {
     const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos);
   }
   if (e.target.dataset.chg === 'dev-notes') S.dev.notes = e.target.value;
+  if (e.target.id === 'atlas-q' && AT.view) {
+    AT.q = e.target.value; AT.count = AT.view.setSearch(AT.q);
+    const pos = e.target.selectionStart; refreshAtlasSide();
+    const q = $('#atlas-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); }
+  }
   if (e.target.id === 'tree-q' && T.view) {
     S.treeQ = e.target.value; S.treeCount = T.view.setSearch(S.treeQ);
     const pos = e.target.selectionStart; refreshTreeSide();
@@ -960,6 +1203,15 @@ document.addEventListener('submit', async (e) => {
     else { const n = { id: uid(), buildId: null, acts: {}, tree: [], gear: [], notes: '', ...fields }; save({ characters: [...S.data.characters, n] }); saveSettings({ activeChar: n.id }); }
     closeModal(); render();
   }
+  if (kind === 'import') {
+    const src = f.dataset.src ? JSON.parse(f.dataset.src) : null;
+    const target = v.target === 'new' ? null : v.target;
+    try {
+      const r = await importCode(v.code, { targetId: target, name: v.name.trim(), source: target ? (S.data.characters.find((c) => c.id === target).imported || {}).source || src : src });
+      closeModal(); toast(`Imported: level ${r.parsed.level} ${r.parsed.asc || r.parsed.cls}, ${r.parsed.taken.length} passives, ${r.parsed.gear.length} items.`); S.view = 'gear'; render();
+    } catch (e2) { toast('Import failed: ' + e2.message, true); }
+    return;
+  }
   if (kind === 'ai') { const ta = f.querySelector('textarea'); const q = ta.value; ta.value = ''; aiSend(q); return; }
   if (kind === 'ai-key') {
     const p = aiSet().provider;
@@ -977,7 +1229,7 @@ document.addEventListener('submit', async (e) => {
 // ---------- helpers ----------
 function bandFor(lv) { const i = BANDS.findIndex(([, lo, hi]) => lv >= lo && lv <= hi); return i < 0 ? 0 : i; }
 function firstLine(s) { return String(s || '').split('\n').map((x) => x.replace(/^[-*\s]+/, '')).find(Boolean) || ''; }
-function timeAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+function timeAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
 setInterval(() => { if (S.data && S.lastRefresh) renderTitle(); }, 60000);
 
 // Fonts load after the app is on screen, so a slow or blocked connection never leaves it blank.
@@ -1025,7 +1277,7 @@ function makeMockApi() {
   let store = {
     settings: { theme: 'ember', accent: '', tray: false, lastVisit: 0, activeChar: 'main' },
     characters: [
-      { id: 'main', name: 'Main', cls: 'Ranger', asc: 'Deadeye', passives: {"taken":[19104,29582,35987,48401,15507,1140,13828],"planned":[34233,32545,61196,56045,24647,5702,13411,34136,29479,24825,16460,28992,43923]}, buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], notes: '' },
+      { id: 'main', name: 'Main', cls: 'Ranger', asc: 'Deadeye', passives: {"taken":[19104,29582,35987,48401,15507,1140,13828],"planned":[34233,32545,61196,56045,24647,5702,13411,34136,29479,24825,16460,28992,43923]}, buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], equip: [{"slot": "Weapon 1", "rarity": "RARE", "name": "Storm Thirst", "base": "Advanced Dualstring Bow", "quality": 20, "itemLevel": 74, "corrupted": false, "enchants": [{"text": "+12% increased Physical Damage", "rune": true, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "implicits": [{"text": "Bow Attacks fire an additional Arrow", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "Adds 12 to 214 Lightning Damage", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+18% to Attack Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+3 to Level of all Projectile Skills", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+92 to Accuracy Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Weapon 2", "rarity": "MAGIC", "name": "Fletcher's Quiver of Haste", "base": "Fire Quiver", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "Adds 3 to 5 Fire damage to Attacks", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+14% increased Attack Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Helmet", "rarity": "RARE", "name": "Gale Visor", "base": "Advanced Leather Hood", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+68 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+31% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+120 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Body Armour", "rarity": "UNIQUE", "name": "The Rainbowstride", "base": "Advanced Leather Vest", "quality": 0, "itemLevel": 60, "corrupted": true, "enchants": [], "implicits": [], "mods": [{"text": "+40% to all Elemental Resistances", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "25% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+215 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Gloves", "rarity": "RARE", "name": "Viper Grip", "base": "Suede Bracers", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+42 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Adds 2 to 31 Lightning Damage to Attacks", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+24% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Boots", "rarity": "RARE", "name": "Dusk Stride", "base": "Lizardscale Boots", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "30% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+55 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+28% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Belt", "rarity": "RARE", "name": "Hate Cord", "base": "Heavy Belt", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+28 to Strength", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+71 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+36% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Amulet", "rarity": "RARE", "name": "Rune Locket", "base": "Jade Amulet", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+21 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+1 to Level of all Projectile Skills", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+44 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 1", "rarity": "RARE", "name": "Glyph Coil", "base": "Sapphire Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+38% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+12 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 2", "rarity": "MAGIC", "name": "Ring of the Cobra", "base": "Ruby Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+16% to Chaos Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Flask 1", "rarity": "NORMAL", "name": "Medium Life Flask", "base": "Medium Life Flask", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}, {"slot": "Flask 2", "rarity": "NORMAL", "name": "Medium Mana Flask", "base": "Medium Mana Flask", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}, {"slot": "Charm 1", "rarity": "MAGIC", "name": "Thawing Charm", "base": "Thawing Charm", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}], skills: [{"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Arrow", "level": 17, "quality": 10, "support": false}, {"name": "Fork", "level": 1, "quality": 0, "support": true}, {"name": "Lightning Infusion", "level": 1, "quality": 0, "support": true}, {"name": "Martial Tempo", "level": 1, "quality": 0, "support": true}]}, {"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Rod", "level": 15, "quality": 0, "support": false}, {"name": "Magnified Area", "level": 1, "quality": 0, "support": true}]}], stats: {"Str": 68, "Dex": 212, "Int": 41, "Spirit": 100, "Life": 1240, "EnergyShield": 0, "Mana": 310, "Armour": 0, "Evasion": 3820, "TotalEHP": 4900, "FireResist": 75, "ColdResist": 62, "LightningResist": 75, "ChaosResist": -4}, imported: { at: new Date(Date.now() - 3 * 3600e3).toISOString(), source: { site: 'poe.ninja', league: 'Conquerors of Wraeclast', name: 'Main', url: 'https://poe.ninja/poe2/profile/demo-0000/conquerorsofwraeclast/character/Main' } }, atlas: { points: 12, done: ['MapAcademy', 'MapArchives', 'MapAridPlains', 'MapArroyo', 'MapAshlands', 'MapAugury'] }, notes: '' },
       { id: 'alt', name: 'Alt', cls: 'Sorceress', buildId: null, level: 18, acts: { 0: true }, tree: [], gear: [], notes: '' },
       { id: 'boss', name: 'Boss alt', cls: 'Witch', buildId: 'm05-infernalist', level: 7, acts: {}, tree: [], gear: [], notes: '' }
     ],
@@ -1038,7 +1290,10 @@ function makeMockApi() {
     getStore: async () => JSON.parse(JSON.stringify(store)),
     setStore: async (p) => { store = { ...store, ...p }; return store; },
     fetchBuilds: async () => { const r = await fetch('data/builds.json'); return { ...(await r.json()), source: 'online' }; },
-    getTree: async () => (await fetch('data/tree-data.json')).json(),
+    getTree: async () => (await fetch('../data/tree-data.json')).json(),
+    getAtlas: async () => (await fetch('../data/atlas-data.json')).json(),
+    parsePob: async () => { throw new Error('Only works in the app.'); },
+    readClipboard: async () => '',
     ai: {
       saved: async () => ({ anthropic: true, openai: false, custom: false }),
       setKey: async () => ({ anthropic: true, openai: true, custom: false }),

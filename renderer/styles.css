@@ -321,3 +321,41 @@ textarea.input { padding: 10px 12px; resize: vertical; min-height: 90px; }
 .ai-note { display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .ai-note b { color: var(--text); }
 .ai-side .add-row .input, .tree-side .add-row .input { min-width: 0; }
+
+/* ---------- Gear ---------- */
+.gear-page { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.gear-left { display: flex; flex-direction: column; gap: 14px; }
+.paperdoll { display: grid; gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 64px;
+  grid-template-areas: "w1 w1 hel hel w2 w2" "w1 w1 hel hel w2 w2" "w1 w1 bod bod amu amu" "w1 w1 bod bod r1 r2" "glo glo bod bod bts bts" "glo glo blt blt bts bts" "f1 f2 c1 c2 c3 .";
+  padding: 14px; border-radius: 14px; background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.05), transparent 70%), #0b0a09; border: 1px solid var(--line2); }
+.slot { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 6px 8px; text-align: left; border-radius: 8px; cursor: pointer;
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.35)); border: 1px solid #3a3328; color: var(--text); min-width: 0; font: inherit; }
+.slot:hover:not([disabled]) { border-color: var(--accent); }
+.slot.on { box-shadow: 0 0 0 2px var(--accent), 0 0 18px -4px var(--accent); }
+.slot.empty { opacity: .4; cursor: default; border-style: dashed; }
+.slot-n { position: absolute; top: 5px; left: 8px; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.slot-i { font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.slot.normal .slot-i { color: #c8c8c8; } .slot.magic .slot-i { color: #8888ff; } .slot.rare .slot-i { color: #ffff77; } .slot.unique .slot-i { color: #af6025; }
+.slot.magic { border-color: #3c3c88; } .slot.rare { border-color: #6e6b2a; } .slot.unique { border-color: #7a4316; }
+.itip { border-radius: 10px; overflow: hidden; border: 1px solid #4a4030; background: #0a0908; font-size: 13px; text-align: center; }
+.itip-h { padding: 8px 12px; display: flex; flex-direction: column; gap: 1px; font-family: 'Cinzel', Georgia, serif; font-size: 16px; }
+.itip-h span { font-size: 14px; }
+.itip.normal .itip-h { background: #2a2a2a; color: #e0e0e0; } .itip.magic .itip-h { background: #1d1d45; color: #a0a0ff; }
+.itip.rare .itip-h { background: #3a3516; color: #ffff77; } .itip.unique .itip-h { background: #3b200b; color: #e08a3a; }
+.itip-b { padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; }
+.itip .sep { height: 1px; margin: 6px 20%; background: linear-gradient(90deg, transparent, #6b5a3a, transparent); }
+.m-exp, .m-imp { color: #8888ff; } .m-ench, .m-craft { color: #b4b4ff; } .m-frac { color: #a29162; } .m-des { color: #c8a2ff; } .m-cor { color: #d20000; margin-top: 6px; }
+.gear-right { gap: 16px; }
+.statrow { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.statrow b { color: var(--accent2); font-variant-numeric: tabular-nums; }
+.gear-right .label { margin: 8px 0 4px; } .gear-right .label:first-child { margin-top: 0; }
+.skill { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.sups { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+@media (max-width: 980px) { .gear-page { grid-template-columns: 1fr; } }
+
+/* ---------- Atlas ---------- */
+.atlas-prog { display: flex; flex-direction: column; gap: 8px; }
+.ap { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.atlas-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line2); }
+.atlas-card.unique { border-color: #e0a64a; } .atlas-card.tower { border-color: #8fb7ff; } .atlas-card.citadel { border-color: #c07cff; } .atlas-card.pinnacle { border-color: #ff5a4a; }
+.pills { display: flex; flex-wrap: wrap; gap: 4px; }

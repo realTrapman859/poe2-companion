@@ -1,7 +1,7 @@
 {
   "name": "poe2-companion",
   "productName": "POE2 Companion",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Path of Exile 2 companion: builds, characters, progress. Never touches the game.",
   "main": "src/main.js",
   "author": "realTrapman859",
