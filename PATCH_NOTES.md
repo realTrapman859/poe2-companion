@@ -1,4 +1,14 @@
-# POE2 Companion — v1.4.1
+# POE2 Companion — v1.5.0
+
+- **New: Match my game (Atlas).** Line the Atlas up with your own in-game Atlas.
+  - Add a screenshot of your Atlas. It shows behind the map, and you can change how see-through and how big it is.
+  - Press **Move places** and drag places onto where they are in your game. Hold Shift and drag to move the screenshot.
+  - Your positions are saved for each character. **Reset positions** puts them back.
+  - **Only show places I moved or finished** hides the rest so it looks like your own Atlas.
+- **Clearer update checks.** **Refresh** and **Check for updates now** now say what happened: an update is ready, you have the newest version, or why the check failed.
+- When the online build list can't be reached, the message now says so plainly instead of "Offline".
+
+# v1.4.1
 
 - Fixed oversized button icons on the empty Gear page.
 

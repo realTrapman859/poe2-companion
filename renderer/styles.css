@@ -360,3 +360,7 @@ textarea.input { padding: 10px 12px; resize: vertical; min-height: 90px; }
 .atlas-card.unique { border-color: #e0a64a; } .atlas-card.tower { border-color: #8fb7ff; } .atlas-card.citadel { border-color: #c07cff; } .atlas-card.pinnacle { border-color: #ff5a4a; }
 .pills { display: flex; flex-wrap: wrap; gap: 4px; }
 .empty .btn svg { width: 16px; height: 16px; margin: 0; color: inherit; }
+.atlas-match { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel); }
+.match-h { width: 100%; background: none; border: 0; color: var(--text); padding: 2px 0; cursor: pointer; font: inherit; text-align: left; }
+.atlas-match input[type=range] { width: 100%; accent-color: var(--accent); }
+.row.wrap { flex-wrap: wrap; }

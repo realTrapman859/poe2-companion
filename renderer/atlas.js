@@ -51,6 +51,7 @@ class AtlasView {
       const k = n.kind === 'pinnacle' ? 2 : n.kind === 'hub' ? 6 : 3;
       near.slice(0, k).forEach(([m, d]) => { if (d < 520 || n.kind === 'pinnacle') edges.add([n.id, m.id].sort().join('|')); });
     }
+    for (const n of nodes) { n.dx = n.x; n.dy = n.y; }
     this.nodes = nodes; this.byId = new Map(nodes.map((n) => [n.id, n]));
     this.edges = [...edges].map((e) => e.split('|').map((id) => this.byId.get(id)));
     // starfield + fog painted once
@@ -58,6 +59,23 @@ class AtlasView {
   }
 
   // ---------- public ----------
+  // Positions the player moved to match their own game: { id: [x, y] }.
+  setPositions(pos) {
+    this.mine = new Set(Object.keys(pos || {}));
+    for (const n of this.nodes) { const p = pos && pos[n.id]; n.x = p ? p[0] : n.dx; n.y = p ? p[1] : n.dy; }
+    this.dirty = true;
+  }
+  // Only show the start, places the player moved, and places they finished.
+  setOnlyMine(on) { this.onlyMine = !!on; this.dirty = true; }
+  _shown(n) { return !this.onlyMine || n.kind === 'hub' || this.done.has(n.id) || (this.mine && this.mine.has(n.id)); }
+  setEditing(on) { this.editing = !!on; this.dirty = true; }
+  // Screenshot of the player's in-game Atlas drawn behind the map: { src, alpha, size, x, y } (x/y = offset, size = width in map units).
+  setBackdrop(b) {
+    this.bgOpts = b || null;
+    if (!b || !b.src) { this.bg = null; this.dirty = true; return; }
+    if (this.bg && this.bg.src === b.src) { this.dirty = true; return; }
+    const img = new Image(); img.onload = () => { this.dirty = true; }; img.src = b.src; this.bg = img;
+  }
   setDone(ids) { this.done = new Set(ids || []); this.dirty = true; }
   setColors(c) { this.colors = c; this.dirty = true; }
   setFilter(f) { this.filter = f; this.dirty = true; }
@@ -95,20 +113,33 @@ class AtlasView {
   // ---------- input ----------
   _bind() {
     const c = this.canvas; let drag = null;
-    c.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy, moved: false }; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointerdown', (e) => {
+      const r = c.getBoundingClientRect();
+      const node = this.editing ? this._hit(e.clientX - r.left, e.clientY - r.top) : null;
+      const bgMove = this.editing && !node && e.shiftKey && this.bgOpts && this.bg;
+      drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy, moved: false, node, nx: node && node.x, ny: node && node.y, bgMove, bx: bgMove ? this.bgOpts.x || 0 : 0, by: bgMove ? this.bgOpts.y || 0 : 0 };
+      c.setPointerCapture(e.pointerId);
+    });
     c.addEventListener('pointermove', (e) => {
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-        if (drag.moved) { this.ox = drag.ox + dx; this.oy = drag.oy + dy; this.dirty = true; c.style.cursor = 'grabbing'; }
+        if (drag.moved) {
+          if (drag.node) { drag.node.x = drag.nx + dx / this.s; drag.node.y = drag.ny + dy / this.s; }
+          else if (drag.bgMove) { this.bgOpts.x = drag.bx + dx / this.s; this.bgOpts.y = drag.by + dy / this.s; }
+          else { this.ox = drag.ox + dx; this.oy = drag.oy + dy; }
+          this.dirty = true; c.style.cursor = 'grabbing';
+        }
       }
       const r = c.getBoundingClientRect(); const n = this._hit(e.clientX - r.left, e.clientY - r.top);
       if (n !== this.hover) { this.hover = n; this.dirty = true; }
       this.opts.onHover && this.opts.onHover(n, e.clientX, e.clientY);
-      if (!drag || !drag.moved) c.style.cursor = n ? 'pointer' : 'grab';
+      if (!drag || !drag.moved) c.style.cursor = n ? (this.editing ? 'move' : 'pointer') : 'grab';
     });
     c.addEventListener('pointerup', (e) => {
       if (drag && !drag.moved) { const r = c.getBoundingClientRect(); const n = this._hit(e.clientX - r.left, e.clientY - r.top); if (n && n.kind !== 'hub') { this.sel = n; this.dirty = true; this.opts.onSelect && this.opts.onSelect(n); } }
+      if (drag && drag.moved && drag.node && this.opts.onMoveNode) this.opts.onMoveNode(drag.node);
+      if (drag && drag.moved && drag.bgMove && this.opts.onMoveBackdrop) this.opts.onMoveBackdrop(this.bgOpts);
       drag = null; c.style.cursor = 'grab';
     });
     c.addEventListener('pointerleave', () => { this.hover = null; this.dirty = true; this.opts.onHover && this.opts.onHover(null); });
@@ -124,7 +155,7 @@ class AtlasView {
   _hit(px, py) {
     const wx = (px - this.ox) / this.s, wy = (py - this.oy) / this.s;
     let best = null, bd = Infinity;
-    for (const n of this.nodes) { const d = Math.hypot(n.x - wx, n.y - wy); if (d < Math.max(this._r(n) + 6, 12 / this.s) && d < bd) { bd = d; best = n; } }
+    for (const n of this.nodes) { if (!this._shown(n) && !this.editing) continue; const d = Math.hypot(n.x - wx, n.y - wy); if (d < Math.max(this._r(n) + 6, 12 / this.s) && d < bd) { bd = d; best = n; } }
     return best;
   }
 
@@ -142,6 +173,12 @@ class AtlasView {
     // stars
     for (const st of this.stars) { ctx.globalAlpha = st.a; ctx.fillStyle = '#cfd8ff'; ctx.fillRect(st.x, st.y, st.r, st.r); }
     ctx.globalAlpha = 1;
+    if (this.bg && this.bg.complete && this.bg.naturalWidth) {
+      const o = this.bgOpts, w = o.size || 3600, h = w * this.bg.naturalHeight / this.bg.naturalWidth;
+      ctx.globalAlpha = o.alpha == null ? 0.55 : o.alpha;
+      ctx.drawImage(this.bg, (o.x || 0) - w / 2, (o.y || 0) - h / 2, w, h);
+      ctx.globalAlpha = 1;
+    }
     // explored light around finished places (fog of war)
     ctx.globalCompositeOperation = 'lighter';
     for (const n of this.nodes) {
@@ -154,6 +191,7 @@ class AtlasView {
     // paths
     const filtering = this.filter !== 'all' || this.search;
     for (const [a, b] of this.edges) {
+      if (!this._shown(a) || !this._shown(b)) continue;
       const lit = (this.done.has(a.id) || a.kind === 'hub') && (this.done.has(b.id) || b.kind === 'hub');
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
       ctx.lineWidth = lit ? 5 : 3; ctx.strokeStyle = lit ? 'rgba(240,203,130,0.75)' : 'rgba(140,150,175,0.22)';
@@ -162,7 +200,9 @@ class AtlasView {
     // nodes
     for (const n of this.nodes) {
       const r = this._r(n), done = this.done.has(n.id) || n.kind === 'hub', dim = filtering && !this._match(n) && n.kind !== 'hub';
-      ctx.globalAlpha = dim ? 0.18 : 1;
+      const hidden = !this._shown(n);
+      if (hidden && !this.editing) continue;
+      ctx.globalAlpha = hidden ? 0.22 : dim ? 0.18 : 1;
       if (done) { ctx.beginPath(); ctx.arc(n.x, n.y, r + 14, 0, Math.PI * 2); ctx.fillStyle = 'rgba(240,203,130,0.18)'; ctx.fill(); }
       ctx.beginPath();
       if (n.kind === 'unique' || n.kind === 'hub') { ctx.moveTo(n.x, n.y - r); ctx.lineTo(n.x + r, n.y); ctx.lineTo(n.x, n.y + r); ctx.lineTo(n.x - r, n.y); ctx.closePath(); }
@@ -174,6 +214,7 @@ class AtlasView {
       ctx.lineWidth = n.kind === 'map' ? 4 : 6; ctx.strokeStyle = done ? '#f8e3b0' : base; ctx.stroke();
       if (n.kind === 'pinnacle') { ctx.beginPath(); ctx.arc(n.x, n.y, r + 12, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = done ? '#f8e3b0' : 'rgba(255,90,74,0.6)'; ctx.stroke(); }
       if (done && n.kind !== 'hub') { ctx.beginPath(); ctx.moveTo(n.x - r * 0.4, n.y); ctx.lineTo(n.x - r * 0.1, n.y + r * 0.35); ctx.lineTo(n.x + r * 0.45, n.y - r * 0.35); ctx.lineWidth = 5; ctx.strokeStyle = '#1b1206'; ctx.stroke(); }
+      if (this.editing && n.kind !== 'hub' && this.hover === n) { ctx.beginPath(); ctx.arc(n.x, n.y, r + 34, 0, Math.PI * 2); ctx.setLineDash([8, 8]); ctx.lineWidth = 3; ctx.strokeStyle = '#7fd3ff'; ctx.stroke(); ctx.setLineDash([]); }
       if (this.sel === n || this.hover === n) { ctx.beginPath(); ctx.arc(n.x, n.y, r + 22, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke(); }
       if (this.search && this._match(n)) { ctx.beginPath(); ctx.arc(n.x, n.y, r + 30, 0, Math.PI * 2); ctx.lineWidth = 5; ctx.strokeStyle = '#FF5DA2'; ctx.stroke(); }
     }
@@ -181,6 +222,7 @@ class AtlasView {
     // labels
     ctx.textAlign = 'center';
     for (const n of this.nodes) {
+      if (!this._shown(n) && !this.editing) continue;
       const big = n.kind !== 'map';
       if (!big && this.s < 0.5) continue;
       if (filtering && !this._match(n) && n.kind !== 'hub') continue;

@@ -368,7 +368,8 @@ function viewSettings() {
       </section>
       <section class="panel"><div class="label">Updates</div>
         <label class="toggle"><input type="checkbox" data-chg="tray" ${s.tray ? 'checked' : ''}><span><b>Background mode</b><br><span class="muted">Keeps a small tray icon running and checks for new builds every few hours, even when the window is closed. Starts with Windows.</span></span></label>
-        <div class="row"><button class="btn" data-act="refresh">${icon('refresh')} Check for updates now</button><span class="muted">You have v${esc(S.info.version)}${S.update ? ' · v' + esc(S.update.version) + ' is available' : ''}</span></div>
+        <div class="row"><button class="btn" data-act="refresh">${icon('refresh')} Check for updates now</button><span class="muted">You have v${esc(S.info.version)}${S.update ? ' · v' + esc(S.update.version) + ' is available' : S.updState && S.updState.status === 'none' ? ' · newest version' : ''}</span></div>
+        ${S.updState && S.updState.status === 'error' ? `<div class="msg-err">Couldn't check for updates: ${esc(S.updState.message)}</div>` : ''}
       </section>
       <section class="panel"><div class="label">About</div>
         <p style="margin:0"><b>POE2 Companion</b> v${esc(S.info.version)} · © 2026 realTrapman859. All rights reserved.</p>
@@ -837,7 +838,40 @@ function viewGear() {
 }
 
 // ---------- atlas ----------
-const AT = { data: null, view: null, loading: false, filter: 'all', q: '', count: 0 };
+const AT = { data: null, view: null, loading: false, filter: 'all', q: '', count: 0, editing: false, bgFor: null, bgSrc: null, match: false };
+const atlasOf = () => cur().atlas || {};
+function saveAtlas(p) { saveChar({ atlas: { ...atlasOf(), ...p } }); }
+function atlasMatchPanel() {
+  const a = atlasOf(), bg = a.bg || {}, moved = Object.keys(a.pos || {}).length;
+  return `<section class="atlas-match">
+    <button class="row match-h" data-act="atlas-match" aria-expanded="${AT.match}"><b class="grow">Match my game</b><span class="muted">${AT.match ? '▴' : '▾'}</span></button>
+    ${AT.match ? `
+      <ol class="howto">
+        <li>In the game, open your Atlas and take a screenshot (<b>Win + Shift + S</b> or Print Screen), then save it.</li>
+        <li>Press <b>Add my Atlas screenshot</b>. It shows behind this map.</li>
+        <li>Press <b>Move places</b> and drag each place onto where it is in your screenshot.</li>
+      </ol>
+      <div class="row wrap">
+        <button class="btn small ${AT.editing ? 'primary' : ''}" data-act="atlas-edit">${AT.editing ? '✓ Done moving' : '✥ Move places'}</button>
+        <button class="btn small" data-act="atlas-bg">${icon('import')} ${AT.bgSrc ? 'Change screenshot' : 'Add my Atlas screenshot'}</button>
+      </div>
+      ${AT.editing ? `<p class="muted" style="margin:0;font-size:12px">Drag a place to move it. ${AT.bgSrc ? 'Hold <b>Shift</b> and drag empty space to move the screenshot. ' : ''}Drag empty space to look around.</p>` : ''}
+      ${AT.bgSrc ? `
+        <label class="field"><span>Screenshot see-through</span><input type="range" min="0.1" max="1" step="0.05" value="${bg.alpha == null ? 0.55 : bg.alpha}" data-atlas-bg="alpha"></label>
+        <label class="field"><span>Screenshot size</span><input type="range" min="800" max="12000" step="50" value="${bg.size || 3600}" data-atlas-bg="size"></label>
+        <button class="btn small ghost" data-act="atlas-bg-clear">Remove screenshot</button>` : ''}
+      <label class="row" style="font-size:13px;gap:8px"><input type="checkbox" data-chg="atlas-mine" ${a.onlyMine ? 'checked' : ''}> Only show places I moved or finished</label>
+      ${moved ? `<div class="row"><span class="muted grow" style="font-size:12px">${moved} place${moved === 1 ? '' : 's'} moved</span><button class="btn small ghost" data-act="atlas-reset">Reset positions</button></div>` : ''}
+    ` : ''}
+  </section>`;
+}
+async function loadAtlasBg() {
+  const c = cur(); if (AT.bgFor === c.id || !bridge.atlasBg) return;
+  AT.bgFor = c.id;
+  try { AT.bgSrc = await bridge.atlasBg.get(c.id); } catch (_) { AT.bgSrc = null; }
+  if (AT.view) AT.view.setBackdrop(AT.bgSrc ? { ...(atlasOf().bg || {}), src: AT.bgSrc } : null);
+  refreshAtlasSide();
+}
 function atlasDone() { return (cur().atlas || {}).done || []; }
 function viewAtlas() {
   const v = AT.view, cnt = v ? v.counts() : null, sel = v && v.sel, c = cur(), done = new Set(atlasDone());
@@ -861,7 +895,8 @@ function viewAtlas() {
             ${(sel.tags || []).length ? `<div class="pills">${sel.tags.slice(0, 6).map((t) => `<span class="pill">${esc(t.replace(/_/g, ' '))}</span>`).join('')}</div>` : ''}
             <button class="btn ${done.has(sel.id) ? '' : 'primary'}" data-act="atlas-toggle" data-id="${esc(sel.id)}">${done.has(sel.id) ? '✓ Completed — undo' : 'Mark completed'}</button>
           </section>` : '<p class="muted" style="margin:0;font-size:13px">Click any place on the map to see what it is and mark it completed. Done places light up and clear the fog around them.</p>'}
-        <p class="muted" style="font-size:11px;margin:0">Your in-game Atlas is randomly made for each player, so this map shows every endgame place from the game's 1.0 data to track — not the same positions as your game.</p>
+        ${atlasMatchPanel()}
+        <p class="muted" style="font-size:11px;margin:0">The game makes a random Atlas for every player and no site shares it, so the app can't read your layout. Use <b>Match my game</b> to line the places up with yours.</p>
       </aside>
       <div class="tree-tip" id="atlas-tip" hidden></div>
     </div>`;
@@ -874,6 +909,8 @@ async function mountAtlas() {
     AT.loading = false;
     AT.view = new AtlasView(AT.data, {
       onSelect: () => refreshAtlasSide(),
+      onMoveNode: (n) => { saveAtlas({ pos: { ...(atlasOf().pos || {}), [n.id]: [Math.round(n.x), Math.round(n.y)] } }); AT.view.setPositions(atlasOf().pos); refreshAtlasSide(); },
+      onMoveBackdrop: (b) => saveAtlas({ bg: { ...(atlasOf().bg || {}), x: Math.round(b.x), y: Math.round(b.y) } }),
       onHover: (n, x, y) => atlasTip(n, x, y)
     });
     AT.view.fit();
@@ -882,6 +919,8 @@ async function mountAtlas() {
   }
   host.innerHTML = ''; host.appendChild(AT.view.canvas);
   AT.view.setDone(atlasDone()); AT.view.setFilter(AT.filter); AT.view.resize();
+  AT.view.setPositions(atlasOf().pos); AT.view.setOnlyMine(atlasOf().onlyMine); AT.view.setEditing(AT.editing);
+  if (AT.bgFor !== cur().id) { AT.view.setBackdrop(null); loadAtlasBg(); } else AT.view.setBackdrop(AT.bgSrc ? { ...(atlasOf().bg || {}), src: AT.bgSrc } : null);
   if (AT.q) AT.count = AT.view.setSearch(AT.q);
   refreshAtlasSide();
 }
@@ -992,10 +1031,13 @@ async function refresh() {
   try {
     const list = await bridge.fetchBuilds();
     setBuilds(list);
-    await bridge.checkUpdate();
+    const upd = await bridge.checkUpdate();
     const ic = cur(); if (ic.imported && ic.imported.source && ic.imported.source.url) await syncChar(ic, true);
     S.lastRefresh = Date.now();
-    toast(list.source === 'offline' ? 'Offline — showing the built-in build list.' : 'Builds are up to date.');
+    S.updState = upd || null;
+    const b = list.source === 'offline' ? "Couldn't reach the online build list, showing the built-in one." : 'Builds are up to date.';
+    const u = !upd ? '' : upd.status === 'available' ? ` Update v${upd.version} is ready, see the bar at the top.` : upd.status === 'error' ? ` Couldn't check for app updates: ${upd.message}` : ` You have the newest app (v${S.info.version}).`;
+    toast(b + u, list.source === 'offline' || (upd && upd.status === 'error'));
   } catch (e) { toast('Refresh failed: ' + e.message, true); }
   S.refreshing = false; render();
 }
@@ -1087,6 +1129,21 @@ const ACTIONS = {
   'paste-code': async () => { const t = await bridge.readClipboard(); const ta = document.querySelector('[data-form="import"] textarea'); if (ta) ta.value = (t || '').trim(); if (!t) toast('The clipboard is empty.', true); },
   'sync-char': (el) => syncChar(S.data.characters.find((c) => c.id === el.dataset.id)),
   'gear-sel': (el) => { S.gearSel = el.dataset.s; render(); },
+  'atlas-match': () => { AT.match = !AT.match; refreshAtlasSide(); },
+  'atlas-edit': () => { AT.editing = !AT.editing; AT.view && AT.view.setEditing(AT.editing); refreshAtlasSide(); },
+  'atlas-bg': async () => {
+    try {
+      const src = await bridge.atlasBg.pick(cur().id); if (!src) return;
+      AT.bgSrc = src; AT.bgFor = cur().id; AT.view.setBackdrop({ ...(atlasOf().bg || {}), src }); AT.editing = true; AT.view.setEditing(true); refreshAtlasSide();
+      toast('Screenshot added. Now drag places onto where they are in your game.');
+    } catch (e) { toast(e.message, true); }
+  },
+  'atlas-bg-clear': async () => { await bridge.atlasBg.clear(cur().id); AT.bgSrc = null; saveAtlas({ bg: null }); AT.view.setBackdrop(null); refreshAtlasSide(); },
+  'atlas-reset': () => {
+    modal(`<h2 class="h1" style="font-size:22px">Reset positions?</h2><p class="muted">Every place goes back to its starting spot. Your completed places stay completed.</p>
+      <div class="row"><div class="grow"></div><button class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary" data-act="atlas-reset-yes">Reset</button></div>`);
+  },
+  'atlas-reset-yes': () => { saveAtlas({ pos: {} }); AT.view.setPositions({}); closeModal(); refreshAtlasSide(); },
   'atlas-filter': (el) => { AT.filter = el.dataset.f; if (AT.view) AT.view.setFilter(AT.filter); refreshAtlasSide(); },
   'atlas-toggle': (el) => {
     const id = el.dataset.id, d = new Set(atlasDone());
@@ -1154,6 +1211,12 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeModal(); if (S.charMenu) { S.charMenu = false; renderTitle(); } }
 });
 document.addEventListener('input', (e) => {
+  const bk = e.target.dataset && e.target.dataset.atlasBg;
+  if (bk && AT.view && AT.view.bgOpts) {
+    AT.view.bgOpts[bk] = +e.target.value; AT.view.dirty = true;
+    clearTimeout(AT.bgSave); AT.bgSave = setTimeout(() => saveAtlas({ bg: { ...(atlasOf().bg || {}), [bk]: +e.target.value } }), 300);
+    return;
+  }
   if (e.target.id === 'q') {
     S.q = e.target.value; const pos = e.target.selectionStart; render();
     const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos);
@@ -1173,6 +1236,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const t = e.target, k = t.dataset.chg, c = S.data && cur();
   if (!k) return;
+  if (k === 'atlas-mine') { saveAtlas({ onlyMine: t.checked }); AT.view && AT.view.setOnlyMine(t.checked); refreshAtlasSide(); return; }
   if (k === 'act') { saveChar({ acts: { ...(c.acts || {}), [t.dataset.i]: t.checked } }); render(); }
   if (k === 'step') { saveChar({ tree: c.tree.map((s, i) => (i === +t.dataset.i ? { ...s, done: t.checked } : s)) }); render(); }
   if (k === 'gear') { saveChar({ gear: c.gear.map((g, i) => (i === +t.dataset.i ? { ...g, done: t.checked } : g)) }); render(); }
@@ -1289,7 +1353,7 @@ function makeMockApi() {
     info: async () => ({ version: '1.0.0', dev: true, hasToken: true, packaged: false }),
     getStore: async () => JSON.parse(JSON.stringify(store)),
     setStore: async (p) => { store = { ...store, ...p }; return store; },
-    fetchBuilds: async () => { const r = await fetch('data/builds.json'); return { ...(await r.json()), source: 'online' }; },
+    fetchBuilds: async () => { const r = await fetch('../data/builds.json'); return { ...(await r.json()), source: 'online' }; },
     getTree: async () => (await fetch('../data/tree-data.json')).json(),
     getAtlas: async () => (await fetch('../data/atlas-data.json')).json(),
     parsePob: async () => { throw new Error('Only works in the app.'); },
@@ -1302,7 +1366,8 @@ function makeMockApi() {
       gptStatus: async () => ({ signedIn: false }), gptSignIn: async () => ({ signedIn: true, email: 'you@example.com', planUsage: true }), gptSignOut: async () => ({ signedIn: false })
     },
     copyText: async (t) => { window.__copied = t; return true; },
-    checkUpdate: async () => true, installUpdate: async () => true, openExternal: async () => {},
+    checkUpdate: async () => ({ status: 'available', version: '1.1.0' }),
+    atlasBg: { get: async () => null, pick: async () => null, clear: async () => true }, installUpdate: async () => true, openExternal: async () => {},
     onUpdateAvailable: (fn) => { setTimeout(() => fn({ version: '1.1.0', required: false, notes: '- New class filters\n- Faster refresh' }), 300); return () => {}; },
     onUpdateNone: noop(), onUpdateProgress: noop(), onUpdateReady: noop(), onUpdateError: noop(), onBuildsUpdated: noop(),
     dev: {

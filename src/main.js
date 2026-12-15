@@ -1,7 +1,7 @@
 // POE2 Companion — main process.
 // Ban safety: this app never reads game memory, never reads or writes game files (not even Client.txt),
 // never sends key presses and never injects anything. It is a separate window, like a web browser.
-const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, Notification, safeStorage, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, Notification, safeStorage, clipboard, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { Store } = require('./store');
@@ -150,11 +150,26 @@ function setupUpdater() {
   autoUpdater.on('update-not-available', () => { lastUpdate = null; send('update:none', null); });
   autoUpdater.on('download-progress', (p) => send('update:progress', Math.round(p.percent || 0)));
   autoUpdater.on('update-downloaded', () => { send('update:ready', null); setTimeout(() => { quitting = true; autoUpdater.quitAndInstall(true, true); }, 1200); });
-  autoUpdater.on('error', (err) => send('update:error', String(err && err.message || err)));
+  autoUpdater.on('error', (err) => send('update:error', updateErrorText(err && err.message || err)));
 }
-function checkForAppUpdate() {
-  if (!autoUpdater || !app.isPackaged) { send('update:none', null); return; }
-  autoUpdater.checkForUpdates().catch((e) => send('update:error', String(e.message || e)));
+// Plain-words reason when the update server can't be reached.
+function updateErrorText(m) {
+  m = String(m || '');
+  if (/404|Not Found|Unable to find latest version|No published versions|latest\.yml/i.test(m)) return 'No published update was found. The update page may be private or has no pushed version yet.';
+  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|net::/i.test(m)) return 'No internet connection to GitHub.';
+  return m.split('\n')[0].slice(0, 200);
+}
+async function checkForAppUpdate() {
+  if (!autoUpdater || !app.isPackaged) { send('update:none', null); return { status: 'none', version: app.getVersion() }; }
+  try {
+    const r = await autoUpdater.checkForUpdates();
+    const v = r && r.updateInfo && r.updateInfo.version;
+    if (lastUpdate) return { status: 'available', version: lastUpdate.version };
+    return { status: 'none', version: app.getVersion(), latest: v || null };
+  } catch (e) {
+    log('update check failed: ' + (e && e.message || e));
+    return { status: 'error', message: updateErrorText(e && e.message || e) };
+  }
 }
 
 // ---------- IPC ----------
@@ -206,6 +221,27 @@ ipcMain.handle('ai:stop', (_e, id) => { getAI().stop(id); getGPT().stop(id); ret
 ipcMain.handle('pob:parse', (_e, code) => pob.parse(code));
 ipcMain.handle('clipboard:read', () => clipboard.readText());
 let atlasCache = null;
+// Atlas screenshot backdrop, one per character, kept in the app's own folder.
+const bgFile = (id) => path.join(app.getPath('userData'), 'atlas', `bg-${String(id).replace(/[^a-z0-9_-]/gi, '')}`);
+const IMG_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.bmp': 'image/bmp' };
+function readBg(id) {
+  const f = bgFile(id);
+  if (!fs.existsSync(f)) return null;
+  const type = fs.existsSync(f + '.type') ? fs.readFileSync(f + '.type', 'utf8') : 'image/png';
+  return `data:${type};base64,${fs.readFileSync(f).toString('base64')}`;
+}
+ipcMain.handle('atlas:bgGet', (_e, id) => readBg(id));
+ipcMain.handle('atlas:bgPick', async (_e, id) => {
+  const r = await dialog.showOpenDialog(win, { title: 'Pick a screenshot of your Atlas', properties: ['openFile'], filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp'] }] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const src = r.filePaths[0], type = IMG_TYPES[path.extname(src).toLowerCase()];
+  if (!type) throw new Error('Pick a PNG, JPG, WEBP or BMP picture.');
+  if (fs.statSync(src).size > 25 * 1024 * 1024) throw new Error('That picture is bigger than 25 MB.');
+  fs.mkdirSync(path.dirname(bgFile(id)), { recursive: true });
+  fs.copyFileSync(src, bgFile(id)); fs.writeFileSync(bgFile(id) + '.type', type);
+  return readBg(id);
+});
+ipcMain.handle('atlas:bgClear', (_e, id) => { for (const f of [bgFile(id), bgFile(id) + '.type']) if (fs.existsSync(f)) fs.unlinkSync(f); return true; });
 ipcMain.handle('atlas:get', () => {
   if (!atlasCache) atlasCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'atlas-data.json'), 'utf8'));
   return atlasCache;
@@ -215,7 +251,7 @@ ipcMain.handle('tree:get', () => {
   if (!treeCache) treeCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tree-data.json'), 'utf8'));
   return treeCache;
 });
-ipcMain.handle('update:check', () => { checkForAppUpdate(); return true; });
+ipcMain.handle('update:check', () => checkForAppUpdate());
 ipcMain.handle('update:install', async () => {
   if (!autoUpdater || !app.isPackaged) throw new Error('Updates work in the installed app.');
   await autoUpdater.downloadUpdate();
