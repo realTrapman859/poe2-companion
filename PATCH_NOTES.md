@@ -1,4 +1,8 @@
-# POE2 Companion — v1.4.0
+# POE2 Companion — v1.4.1
+
+- Fixed oversized button icons on the empty Gear page.
+
+# v1.4.0
 
 - **New: Import your character from poe.ninja.** Open your character in the poe.ninja tab and press **Import this character**. The app takes your level, class, ascendancy, passive tree, gear, skills and stats.
   - Or paste a **Path of Building code** (Characters → Import character, or Gear → Import character). Works with codes from poe.ninja, Mobalytics and Path of Building.

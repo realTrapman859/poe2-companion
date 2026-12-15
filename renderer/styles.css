@@ -359,3 +359,4 @@ textarea.input { padding: 10px 12px; resize: vertical; min-height: 90px; }
 .atlas-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line2); }
 .atlas-card.unique { border-color: #e0a64a; } .atlas-card.tower { border-color: #8fb7ff; } .atlas-card.citadel { border-color: #c07cff; } .atlas-card.pinnacle { border-color: #ff5a4a; }
 .pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.empty .btn svg { width: 16px; height: 16px; margin: 0; color: inherit; }
