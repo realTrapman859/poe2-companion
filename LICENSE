@@ -16,6 +16,9 @@ Grinding Gear Games. "Path of Exile" and related names and art belong to Grindin
 Third-party parts keep their own licenses and are not covered by this notice:
   - Passive tree data and icons: Path of Building Community (PoE2), MIT license,
     built from Grinding Gear Games' passive tree export (see data/LICENSE-PathOfBuilding.md).
+  - Item pictures, base stats and unique lore: Path of Exile 2 game files via the RePoE
+    export (github.com/repoe-fork/poe2). The art and text belong to Grinding Gear Games.
+  - Fonts: Cinzel and Alegreya Sans, SIL Open Font License (renderer/fonts).
   - Electron and the npm packages listed in package.json, under their own licenses.
 
 THE APP IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

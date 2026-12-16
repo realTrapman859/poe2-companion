@@ -1,4 +1,16 @@
-# POE2 Companion — v1.5.1
+# POE2 Companion — v1.6.0
+
+- **Gear looks like the game.** Every item now shows its real picture from the game files, in the slots and in the tooltip.
+  - Tooltips are laid out like the game: item type, quality, physical damage, critical hit chance, attacks per second, armour/evasion/energy shield, flask recovery and charges, requirements, runes, implicits, mods, corrupted, and the unique's lore text.
+  - Hover an item to see its tooltip next to it; click it to pin it below.
+  - Main skills show their gem pictures.
+  - Press **Update from poe.ninja** once so your items pick up their level requirements.
+- **Skill tree:** your ascendancy now sits in the middle of the tree, like in the game.
+- **Atlas looks like the world map.** A land of forests, mountains, deserts, swamps, grassland, water and ruined cities, with golden dashed roads and game-style map markers. Each map sits in its own biome (forest maps in the forest, desert maps in the desert...). Match my game still lets you line places up with your own Atlas.
+- **50 builds for 1.0** across all 26 ascendancies, with tiers, main skill picture, what the build does, items it needs, and links to full guides. New **Most played** tab shows what people play most on the poe.ninja ladder. The list updates online, so Refresh brings the newest builds.
+- **New fonts:** Cinzel for titles, Alegreya Sans for text and Alegreya Sans SC for tooltips (closer to the game's look). They are built into the app, so they work offline.
+
+# v1.5.1
 
 - First version sent through the new update system. From now on, updates show up in the app by themselves.
 - Includes everything from v1.4.0 and v1.5.0: poe.ninja import, Gear page, Atlas with Match my game, and clearer update checks.

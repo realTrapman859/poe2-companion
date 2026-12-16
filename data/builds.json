@@ -1,156 +1,880 @@
 {
-  "schema": 1,
-  "updated": "2026-12-12",
-  "note": "Starter list based on the Mobalytics 0.5 League Starter tier list (S and A tier), from before PoE2 1.0. Open Mobalytics for the newest 1.0 builds.",
-  "sources": [
-    {
-      "name": "Mobalytics tier list",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    }
-  ],
-  "builds": [
-    {
-      "id": "m05-deadeye",
-      "name": "Deadeye",
-      "cls": "Ranger",
-      "asc": "Deadeye",
-      "tier": "S",
-      "tags": [
-        "League starter",
-        "S-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-infernalist",
-      "name": "Infernalist",
-      "cls": "Witch",
-      "asc": "Infernalist",
-      "tier": "S",
-      "tags": [
-        "League starter",
-        "S-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-tactician",
-      "name": "Tactician",
-      "cls": "Mercenary",
-      "asc": "Tactician",
-      "tier": "S",
-      "tags": [
-        "League starter",
-        "S-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-gemling",
-      "name": "Gemling Legionnaire",
-      "cls": "Mercenary",
-      "asc": "Gemling Legionnaire",
-      "tier": "S",
-      "tags": [
-        "League starter",
-        "S-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-martial-artist",
-      "name": "Martial Artist",
-      "cls": "Monk",
-      "asc": "Martial Artist",
-      "tier": "S",
-      "tags": [
-        "League starter",
-        "S-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-spirit-walker",
-      "name": "Spirit Walker",
-      "cls": "Huntress",
-      "asc": "Spirit Walker",
-      "tier": "S",
-      "tags": [
-        "League starter",
-        "S-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-amazon",
-      "name": "Amazon",
-      "cls": "Huntress",
-      "asc": "Amazon",
-      "tier": "A",
-      "tags": [
-        "League starter",
-        "A-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-blood-mage",
-      "name": "Blood Mage",
-      "cls": "Witch",
-      "asc": "Blood Mage",
-      "tier": "A",
-      "tags": [
-        "League starter",
-        "A-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-varashta",
-      "name": "Disciple of Varashta",
-      "cls": "Sorceress",
-      "asc": "Disciple of Varashta",
-      "tier": "A",
-      "tags": [
-        "League starter",
-        "A-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-lich",
-      "name": "Lich",
-      "cls": "Witch",
-      "asc": "Lich",
-      "tier": "A",
-      "tags": [
-        "League starter",
-        "A-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    },
-    {
-      "id": "m05-oracle",
-      "name": "Oracle",
-      "cls": "Druid",
-      "asc": "Oracle",
-      "tier": "A",
-      "tags": [
-        "League starter",
-        "A-Tier"
-      ],
-      "added": "2026-12-12",
-      "url": "https://mobalytics.gg/poe-2/tier-list"
-    }
-  ]
+ "schema": 2,
+ "updated": "2026-12-15",
+ "league": "Conquerors of Wraeclast (PoE2 1.0)",
+ "note": "1.0 builds from launch-week tier lists (Maxroll, Mobalytics, ARPG Meta) and poe.ninja ladder data, with links to full guides. Updated regularly.",
+ "popularity": {
+  "date": "2026-12-14",
+  "source": "poe.ninja ladder (via ARPG Meta)",
+  "share": {
+   "Master at Arms": 17.68,
+   "Infiltrator": 12.89,
+   "Acolyte of Chayula": 10.4,
+   "Infernalist": 7.24,
+   "Assassin": 7.03,
+   "Deadeye": 6.99,
+   "Knight": 4.8,
+   "Lich": 3.17,
+   "Gemling Legionnaire": 3.03,
+   "Tactician": 2.86
+  }
+ },
+ "sources": [
+  {
+   "name": "poebuilds.app",
+   "url": "https://poebuilds.app/"
+  },
+  {
+   "name": "ARPG Meta tier list",
+   "url": "https://arpgmeta.com/poe-2-builds-tier-list/"
+  },
+  {
+   "name": "poe.ninja builds",
+   "url": "https://poe.ninja/poe2/builds"
+  }
+ ],
+ "builds": [
+  {
+   "id": "v10-cyclone-master-at-arms",
+   "name": "Cyclone Master at Arms",
+   "cls": "Duelist",
+   "asc": "Master at Arms",
+   "tier": "S",
+   "skill": "Cyclone",
+   "desc": "Fast spinning melee clear with Charged Slash and Perforate bleed options; the most played build on the ladder.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "S-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+cyclone+master+at+arms+build+guide"
+  },
+  {
+   "id": "v10-eviscerate-master-at-arms",
+   "name": "Eviscerate Master at Arms",
+   "cls": "Duelist",
+   "asc": "Master at Arms",
+   "tier": "S",
+   "skill": "Eviscerate",
+   "desc": "Builds Frenzy Charges and spends them dashing between enemies.",
+   "tags": [
+    "Mapping",
+    "Trade",
+    "S-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/eviscerate-master-at-arms/"
+  },
+  {
+   "id": "v10-shrapnel-dart-traps",
+   "name": "Shrapnel + Dart Traps",
+   "cls": "Shadow",
+   "asc": "Infiltrator",
+   "tier": "S",
+   "skill": "Shrapnel Trap",
+   "desc": "Shrapnel Traps spray Impales that Dart Traps set off. Strong trap and poison scaling.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "S-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/shrapnel-dart-trap-infiltrator/"
+  },
+  {
+   "id": "v10-freezing-trap",
+   "name": "Freezing Trap",
+   "cls": "Shadow",
+   "asc": "Infiltrator",
+   "tier": "S",
+   "skill": "Freezing Trap",
+   "desc": "Freezes packs and pulls out Impales, with Concussive Trap for bursts.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "S-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/freezing-trap-infiltrator/"
+  },
+  {
+   "id": "v10-impale-traps",
+   "name": "Impale Traps",
+   "cls": "Shadow",
+   "asc": "Infiltrator",
+   "tier": "A",
+   "skill": "Dart Trap",
+   "desc": "Starts on levelling traps, then moves into impale traps.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/trap-shadow/",
+   "needs": "Weaver's Trap"
+  },
+  {
+   "id": "v10-decay-stacking-daggers",
+   "name": "Decay Stacking Daggers",
+   "cls": "Monk",
+   "asc": "Acolyte of Chayula",
+   "tier": "S",
+   "skill": "Herald of Chayula",
+   "desc": "Dagger hits stack Decay that Herald of Chayula explodes for big boss damage.",
+   "tags": [
+    "Mapping",
+    "Bossing",
+    "Trade",
+    "S-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/decay-herald-acolyte/",
+   "needs": "Winter's Bite"
+  },
+  {
+   "id": "v10-poisonburst-arrow-chayula",
+   "name": "Poisonburst Arrow Chayula",
+   "cls": "Monk",
+   "asc": "Acolyte of Chayula",
+   "tier": "A",
+   "skill": "Poisonburst Arrow",
+   "desc": "Poison chains and Decay explosions clear packs, with good single target.",
+   "tags": [
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/poisonburst-arrow-acolyte/"
+  },
+  {
+   "id": "v10-minion-army-chayula",
+   "name": "Minion Army Chayula",
+   "cls": "Monk",
+   "asc": "Acolyte of Chayula",
+   "tier": "A",
+   "skill": "Raging Spirits",
+   "desc": "Spectres and Raging Spirits, made stronger by Selfless Remnants.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/minion-army-acolyte/",
+   "needs": "Selfless Remnants"
+  },
+  {
+   "id": "v10-lightning-minion-chayula",
+   "name": "Lightning Minion Chayula",
+   "cls": "Monk",
+   "asc": "Acolyte of Chayula",
+   "tier": "B",
+   "skill": "Spark",
+   "desc": "Chaos Zealot Spectres cast Spark, then Vaal Guard Spectres take over.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/lightning-minion-acolyte/",
+   "needs": "Selfless Remnants"
+  },
+  {
+   "id": "v10-minion-army-spirit-walker",
+   "name": "Minion Army Spirit Walker",
+   "cls": "Huntress",
+   "asc": "Spirit Walker",
+   "tier": "S",
+   "skill": "Minion Army",
+   "desc": "Tames a Silverfist in Act 3 for most of the damage; minions soak boss hits.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "S-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/minion-army-spirit-walker/",
+   "needs": "Tyranny's Grip"
+  },
+  {
+   "id": "v10-shield-wall-warbringer",
+   "name": "Shield Wall Warbringer",
+   "cls": "Warrior",
+   "asc": "Warbringer",
+   "tier": "S",
+   "skill": "Shield Wall",
+   "desc": "Raises Shield Wall fissures and sets them off with warcries and slams. Very safe.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "S-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/shield-wall-warbringer/",
+   "needs": "Ahn's Citadel, Kaom's Madness"
+  },
+  {
+   "id": "v10-boneshatter-warbringer",
+   "name": "Boneshatter Warbringer",
+   "cls": "Warrior",
+   "asc": "Warbringer",
+   "tier": "A",
+   "skill": "Boneshatter",
+   "desc": "Leap Slam primes packs, Boneshatter sets them off, Hammer of the Gods for bosses.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/boneshatter-warbringer/"
+  },
+  {
+   "id": "v10-permafrost-bolts-witchhunter",
+   "name": "Permafrost Bolts Witchhunter",
+   "cls": "Mercenary",
+   "asc": "Witchhunter",
+   "tier": "S",
+   "skill": "Permafrost Bolts",
+   "desc": "Freezes packs and shatters them. Great control and burst.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "S-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/permafrost-bolt-witchhunter/"
+  },
+  {
+   "id": "v10-stormblast-bolts-tactician",
+   "name": "Stormblast Bolts Tactician",
+   "cls": "Mercenary",
+   "asc": "Tactician",
+   "tier": "A",
+   "skill": "Stormblast Bolts",
+   "desc": "Freezes and shatters packs, then stacks Stormblast Bolts under bosses.",
+   "tags": [
+    "League starter",
+    "Bossing",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/stormblast-bolts-tactician/",
+   "needs": "Painter's Servant"
+  },
+  {
+   "id": "v10-grenade-mercenary-levelling",
+   "name": "Grenade Mercenary levelling",
+   "cls": "Mercenary",
+   "asc": "Tactician",
+   "tier": "A",
+   "skill": "Explosive Grenade",
+   "desc": "Campaign guide built on grenades with Scrap Collector, carries into maps.",
+   "tags": [
+    "League starter",
+    "Levelling",
+    "SSF friendly",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/grenade-mercenary-levelling-ziggyd/"
+  },
+  {
+   "id": "v10-lightning-arrow-deadeye",
+   "name": "Lightning Arrow Deadeye",
+   "cls": "Ranger",
+   "asc": "Deadeye",
+   "tier": "A",
+   "skill": "Lightning Arrow",
+   "desc": "Clears from range; Lightning Rods under bosses for single target.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/lightning-arrow-deadeye-1-0/"
+  },
+  {
+   "id": "v10-ice-shot-deadeye",
+   "name": "Ice Shot Deadeye",
+   "cls": "Ranger",
+   "asc": "Deadeye",
+   "tier": "A",
+   "skill": "Ice Shot",
+   "desc": "Freezes packs with cold shards and snipes frozen bosses. Fastest campaign.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/ice-shot-deadeye/"
+  },
+  {
+   "id": "v10-lightning-arrow-deadeye-levelling",
+   "name": "Lightning Arrow Deadeye levelling",
+   "cls": "Ranger",
+   "asc": "Deadeye",
+   "tier": "A",
+   "skill": "Lightning Arrow",
+   "desc": "Campaign guide with Lightning Arrow and Lightning Rods.",
+   "tags": [
+    "League starter",
+    "Levelling",
+    "SSF friendly",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/lightning-arrow-deadeye-levelling-havoc/"
+  },
+  {
+   "id": "v10-glacial-lance-deadeye",
+   "name": "Glacial Lance Deadeye",
+   "cls": "Ranger",
+   "asc": "Deadeye",
+   "tier": "B",
+   "skill": "Glacial Lance",
+   "desc": "Projectiles leave icy chunks that explode, with mirage attackers.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/glacial-lance-deadeye/"
+  },
+  {
+   "id": "v10-minion-army-infernalist",
+   "name": "Minion Army Infernalist",
+   "cls": "Witch",
+   "asc": "Infernalist",
+   "tier": "A",
+   "skill": "Raging Spirits",
+   "desc": "Spectres, skeletons and Raging Spirits buffed by curses. Tanky mapping.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/minion-army-infernalist/"
+  },
+  {
+   "id": "v10-essence-drain-contagion-lich",
+   "name": "Essence Drain Contagion Lich",
+   "cls": "Witch",
+   "asc": "Lich",
+   "tier": "A",
+   "skill": "Essence Drain",
+   "desc": "Two-button chaos clear with no must-have uniques. Great for new and Hardcore players.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+essence+drain+contagion+lich+build+guide"
+  },
+  {
+   "id": "v10-minion-army-lich",
+   "name": "Minion Army Lich",
+   "cls": "Witch",
+   "asc": "Lich",
+   "tier": "A",
+   "skill": "Raging Spirits",
+   "desc": "Spell-cascade summons, then Spectres take over the damage.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/minion-army-lich/"
+  },
+  {
+   "id": "v10-lightning-minion-lich",
+   "name": "Lightning Minion Lich",
+   "cls": "Witch",
+   "asc": "Lich",
+   "tier": "B",
+   "skill": "Spark",
+   "desc": "Raging Spirits and Chaos Zealot Spectres, boosted by Necromantic Conduit.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/lightning-minion-lich/"
+  },
+  {
+   "id": "v10-squire-banners-knight",
+   "name": "Squire + Banners Knight",
+   "cls": "Duelist",
+   "asc": "Knight",
+   "tier": "A",
+   "skill": "War Banner",
+   "desc": "Squire companion with banners and Blood Stance. Top 5 in SSF.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+knight+squire+banners+build+guide"
+  },
+  {
+   "id": "v10-lightning-spear-amazon",
+   "name": "Lightning Spear Amazon",
+   "cls": "Huntress",
+   "asc": "Amazon",
+   "tier": "A",
+   "skill": "Lightning Spear",
+   "desc": "Spears burst and arc through packs, with Storm Lance on bosses.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/lightning-spear-amazon/"
+  },
+  {
+   "id": "v10-ice-shot-amazon",
+   "name": "Ice Shot Amazon",
+   "cls": "Huntress",
+   "asc": "Amazon",
+   "tier": "A",
+   "skill": "Ice Shot",
+   "desc": "Freezes packs, splits shards with Tornado Shot and snipes bosses.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/ice-shot-amazon/"
+  },
+  {
+   "id": "v10-thorns-ritualist",
+   "name": "Thorns Ritualist",
+   "cls": "Huntress",
+   "asc": "Ritualist",
+   "tier": "A",
+   "skill": "Thorns",
+   "desc": "Thorns damage on melee hits, boosted by Prized Pain rings.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/thorns-ritualist/",
+   "needs": "Prized Pain"
+  },
+  {
+   "id": "v10-whirling-assault-martial-artist",
+   "name": "Whirling Assault Martial Artist",
+   "cls": "Monk",
+   "asc": "Martial Artist",
+   "tier": "A",
+   "skill": "Whirling Assault",
+   "desc": "Hollow Form melee that spins through packs. Strong all-round.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+whirling+assault+martial+artist+build+guide"
+  },
+  {
+   "id": "v10-falling-thunder-martial-artist",
+   "name": "Falling Thunder Martial Artist",
+   "cls": "Monk",
+   "asc": "Martial Artist",
+   "tier": "A",
+   "skill": "Falling Thunder",
+   "desc": "Spends Power Charges on heavy Falling Thunder hits.",
+   "tags": [
+    "League starter",
+    "Bossing",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/falling-thunder-martial-artist/",
+   "needs": "Ailith's Chimes"
+  },
+  {
+   "id": "v10-hollow-focus-storm-wave",
+   "name": "Hollow Focus Storm Wave",
+   "cls": "Monk",
+   "asc": "Martial Artist",
+   "tier": "B",
+   "skill": "Storm Wave",
+   "desc": "Shattering Palm dashes into packs; Storm Wave for single target.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/hollow-focus-storm-wave-martial-artist/"
+  },
+  {
+   "id": "v10-boneshatter-titan",
+   "name": "Boneshatter Titan",
+   "cls": "Warrior",
+   "asc": "Titan",
+   "tier": "A",
+   "skill": "Boneshatter",
+   "desc": "Leap Slam stuns packs, Boneshatter sets them off. Safe for melee and Hardcore.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/boneshatter-titan/"
+  },
+  {
+   "id": "v10-shield-wall-titan",
+   "name": "Shield Wall Titan",
+   "cls": "Warrior",
+   "asc": "Titan",
+   "tier": "B",
+   "skill": "Shield Wall",
+   "desc": "Branching Shield Wall fissures set off by warcries and slams.",
+   "tags": [
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/shield-wall-titan/",
+   "needs": "Ahn's Citadel, Kaom's Madness"
+  },
+  {
+   "id": "v10-earthquake-twink-levelling",
+   "name": "Earthquake twink levelling",
+   "cls": "Warrior",
+   "asc": "Titan",
+   "tier": "B",
+   "skill": "Earthquake",
+   "desc": "Levelling setup for a second character using Earthquake from level 1.",
+   "tags": [
+    "Levelling",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/earthquake-warrior-twink-levelling-palsteron/",
+   "needs": "Hrimnor's Hymn"
+  },
+  {
+   "id": "v10-poisonburst-arrow-pathfinder",
+   "name": "Poisonburst Arrow Pathfinder",
+   "cls": "Ranger",
+   "asc": "Pathfinder",
+   "tier": "A",
+   "skill": "Poisonburst Arrow",
+   "desc": "Poisons packs and spreads it with Herald of Plague.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/poisonburst-arrow-pathfinder/"
+  },
+  {
+   "id": "v10-djinn-minions-disciple",
+   "name": "Djinn Minions Disciple",
+   "cls": "Sorceress",
+   "asc": "Disciple of Varashta",
+   "tier": "A",
+   "skill": "Command Djinn",
+   "desc": "Djinns clear and fight bosses, with Chaos Zealot Spectres. Low gear needs.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "A-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/djinn-minions-disciple-of-varashta/"
+  },
+  {
+   "id": "v10-plants-disciple-of-varashta",
+   "name": "Plants Disciple of Varashta",
+   "cls": "Sorceress",
+   "asc": "Disciple of Varashta",
+   "tier": "B",
+   "skill": "Entangle",
+   "desc": "Plants explode when watered, with Djinns adding spells.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "SSF friendly",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/plants-disciple-of-varashta/"
+  },
+  {
+   "id": "v10-ice-nova-chronomancer",
+   "name": "Ice Nova Chronomancer",
+   "cls": "Sorceress",
+   "asc": "Chronomancer",
+   "tier": "B",
+   "skill": "Ice Nova",
+   "desc": "Freezing nova clear with time-control ascendancy.",
+   "tags": [
+    "Mapping",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+ice+nova+chronomancer+build+guide"
+  },
+  {
+   "id": "v10-frostbolt-comet-oracle",
+   "name": "Frostbolt Comet Oracle",
+   "cls": "Druid",
+   "asc": "Oracle",
+   "tier": "B",
+   "skill": "Frostbolt",
+   "desc": "Frostbolt forks through packs and Comet triggers on critical hits.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/frostbolt-coc-comet-oracle/",
+   "needs": "Snakepit"
+  },
+  {
+   "id": "v10-lunar-assault-werewolf",
+   "name": "Lunar Assault Werewolf",
+   "cls": "Druid",
+   "asc": "Oracle",
+   "tier": "B",
+   "skill": "Lunar Assault",
+   "desc": "Werewolf pounces, freezes with Lunar Assault and shreds frozen targets.",
+   "tags": [
+    "League starter",
+    "All-rounder",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/lunar-assault-werewolf-oracle/"
+  },
+  {
+   "id": "v10-walking-calamity-shaman",
+   "name": "Walking Calamity Shaman",
+   "cls": "Druid",
+   "asc": "Shaman",
+   "tier": "B",
+   "skill": "Walking Calamity",
+   "desc": "Spends Glory on a long meteor shower that follows a bear.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/walking-calamity-shaman/"
+  },
+  {
+   "id": "v10-minion-army-shaman",
+   "name": "Minion Army Shaman",
+   "cls": "Druid",
+   "asc": "Shaman",
+   "tier": "B",
+   "skill": "Minion Army",
+   "desc": "Vaal Guard Spectres do most damage behind wolves and skeletons.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/minion-army-shaman/"
+  },
+  {
+   "id": "v10-shapeshift-druid-levelling",
+   "name": "Shapeshift Druid levelling",
+   "cls": "Druid",
+   "asc": "Shaman",
+   "tier": "B",
+   "skill": "Werewolf Form",
+   "desc": "Druid campaign guide with totems, Werewolf form and Bear-form Rage.",
+   "tags": [
+    "League starter",
+    "Levelling",
+    "SSF friendly",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/shapeshift-druid-levelling-ziggyd/"
+  },
+  {
+   "id": "v10-lightning-minion-shaman",
+   "name": "Lightning Minion Shaman",
+   "cls": "Druid",
+   "asc": "Shaman",
+   "tier": "B",
+   "skill": "Spark",
+   "desc": "Chaos Zealot Spectres cast Spark in early maps, with wolves and skeletons.",
+   "tags": [
+    "League starter",
+    "Mapping",
+    "Trade",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/lightning-minion-shaman/"
+  },
+  {
+   "id": "v10-dagger-shadow-levelling",
+   "name": "Dagger Shadow levelling",
+   "cls": "Shadow",
+   "asc": "Assassin",
+   "tier": "B",
+   "skill": "Viper Strike",
+   "desc": "Shroud enters Stealth; ambushes from it carry the campaign into maps.",
+   "tags": [
+    "League starter",
+    "Levelling",
+    "SSF friendly",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://poebuilds.app/builds/dagger-shadow-levelling-ziggyd/"
+  },
+  {
+   "id": "v10-eclipse-daggers-assassin",
+   "name": "Eclipse Daggers Assassin",
+   "cls": "Shadow",
+   "asc": "Assassin",
+   "tier": "B",
+   "skill": "Eclipse Daggers",
+   "desc": "Dagger burst build with a more complex rotation.",
+   "tags": [
+    "Mapping",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+eclipse+daggers+assassin+build+guide"
+  },
+  {
+   "id": "v10-gemling-legionnaire-grenades",
+   "name": "Gemling Legionnaire Grenades",
+   "cls": "Mercenary",
+   "asc": "Gemling Legionnaire",
+   "tier": "B",
+   "skill": "Explosive Grenade",
+   "desc": "Grenade build for Gemling; sources disagree, check a recent guide.",
+   "tags": [
+    "Mapping",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+gemling+legionnaire+grenade+build+guide"
+  },
+  {
+   "id": "v10-spark-stormweaver",
+   "name": "Spark Stormweaver",
+   "cls": "Sorceress",
+   "asc": "Stormweaver",
+   "tier": "B",
+   "skill": "Spark",
+   "desc": "Spark and Orb of Storms lightning caster; harder to play.",
+   "tags": [
+    "Mapping",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+spark+stormweaver+build+guide"
+  },
+  {
+   "id": "v10-blood-mage",
+   "name": "Blood Mage",
+   "cls": "Witch",
+   "asc": "Blood Mage",
+   "tier": "B",
+   "skill": "Blood Boil",
+   "desc": "Life-spending caster; rated low for league start in 1.0.",
+   "tags": [
+    "Mapping",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+blood+mage+build+guide"
+  },
+  {
+   "id": "v10-invoker",
+   "name": "Invoker",
+   "cls": "Monk",
+   "asc": "Invoker",
+   "tier": "B",
+   "skill": "Ice Strike",
+   "desc": "Charge-based Monk; rated low for league start in 1.0.",
+   "tags": [
+    "Mapping",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+invoker+build+guide"
+  },
+  {
+   "id": "v10-smith-of-kitava",
+   "name": "Smith of Kitava",
+   "cls": "Warrior",
+   "asc": "Smith of Kitava",
+   "tier": "B",
+   "skill": "Forge Hammer",
+   "desc": "Fire melee Warrior with forged weapon bonuses.",
+   "tags": [
+    "Mapping",
+    "B-Tier"
+   ],
+   "added": "2026-12-15",
+   "url": "https://www.youtube.com/results?search_query=poe2+1.0+smith+of+kitava+build+guide"
+  }
+ ]
 }

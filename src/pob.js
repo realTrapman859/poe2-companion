@@ -33,6 +33,7 @@ function parseItem(raw) {
   const quality = (lines.find((l) => /^Quality:/i.test(l)) || '').replace(/\D+/g, '');
   const ilvl = (lines.find((l) => /^Item Level:/i.test(l)) || '').replace(/\D+/g, '');
   const corrupted = lines.some((l) => /^Corrupted$/i.test(l));
+  const lvlReq = (lines.find((l) => /^LevelReq:/i.test(l)) || '').replace(/\D+/g, '');
   const implicitIdx = lines.findIndex((l) => /^Implicits:\s*\d+/i.test(l));
   const nImp = implicitIdx >= 0 ? +lines[implicitIdx].replace(/\D+/g, '') : 0;
   const after = implicitIdx >= 0 ? lines.slice(implicitIdx + 1) : lines.slice(i).filter((l) => !META.test(l));
@@ -40,7 +41,7 @@ function parseItem(raw) {
   const modLines = after.filter((l) => !/^Corrupted$/i.test(l) && !/^Mirrored$/i.test(l)).map(clean).filter((m) => m.text);
   const enchants = modLines.filter((m) => m.rune || m.enchant);
   const rest = modLines.filter((m) => !(m.rune || m.enchant));
-  return { rarity, name, base, quality: quality ? +quality : 0, itemLevel: ilvl ? +ilvl : 0, corrupted, enchants, implicits: rest.slice(0, Math.max(0, nImp - enchants.length)), mods: rest.slice(Math.max(0, nImp - enchants.length)) };
+  return { rarity, name, base, quality: quality ? +quality : 0, itemLevel: ilvl ? +ilvl : 0, levelReq: lvlReq ? +lvlReq : 0, corrupted, enchants, implicits: rest.slice(0, Math.max(0, nImp - enchants.length)), mods: rest.slice(Math.max(0, nImp - enchants.length)) };
 }
 
 function parse(code) {

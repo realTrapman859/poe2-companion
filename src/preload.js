@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld('api', {
   readClipboard: () => ipcRenderer.invoke('clipboard:read'),
   parsePob: (code) => ipcRenderer.invoke('pob:parse', code),
   getAtlas: () => ipcRenderer.invoke('atlas:get'),
+  getItems: () => ipcRenderer.invoke('items:get'),
   atlasBg: { get: (id) => ipcRenderer.invoke('atlas:bgGet', id), pick: (id) => ipcRenderer.invoke('atlas:bgPick', id), clear: (id) => ipcRenderer.invoke('atlas:bgClear', id) },
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),

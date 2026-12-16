@@ -56,6 +56,17 @@ for k, n in nodes.items():
                 s = 1 if c['orbit'] > 0 else -1
                 e += [round(mx - s * dy / dd * h), round(my + s * dx / dd * h), rr]
         edges.append(e)
+# The game shows the chosen ascendancy in the empty circle in the middle of the tree: move each one there.
+shift = {}
+for name in set(v[6] for v in out_nodes.values() if v[6]):
+    pts = [v for v in out_nodes.values() if v[6] == name]
+    cx = (min(v[0] for v in pts) + max(v[0] for v in pts)) / 2; cy = (min(v[1] for v in pts) + max(v[1] for v in pts)) / 2
+    shift[name] = (round(cx), round(cy))
+for v in out_nodes.values():
+    if v[6]: v[0] -= shift[v[6]][0]; v[1] -= shift[v[6]][1]
+for e in edges:
+    na = out_nodes[str(e[0])]
+    if na[6] and len(e) > 2: e[2] -= shift[na[6]][0]; e[3] -= shift[na[6]][1]
 classes = []
 for c in d['classes']:
     start = next(k for k, n in nodes.items() if n.get('classesStart') and c['name'] in n['classesStart'])

@@ -216,12 +216,13 @@ function viewBuilds() {
   const c = cur();
   const all = allBuilds();
   const q = S.q.trim().toLowerCase();
-  let list = all.filter((b) => (S.cls === 'All' || b.cls === S.cls || ascClass(b.asc) === S.cls) && (!S.asc || b.asc === S.asc) && (!q || [b.name, b.asc, b.cls, ...(b.tags || [])].join(' ').toLowerCase().includes(q)));
-  const cats = [['all', 'All builds'], ['top', 'Top tier'], ['newest', 'Newest'], ['starter', 'League starters'], ['mine', 'Saved by me']];
-  const inCat = (b, k) => k === 'all' || (k === 'top' && b.tier === 'S') || (k === 'newest') || (k === 'starter' && (b.tags || []).includes('League starter')) || (k === 'mine' && b.mine);
+  let list = all.filter((b) => (S.cls === 'All' || b.cls === S.cls || ascClass(b.asc) === S.cls) && (!S.asc || b.asc === S.asc) && (!q || [b.name, b.asc, b.cls, b.skill || '', b.desc || '', ...(b.tags || [])].join(' ').toLowerCase().includes(q)));
+  const cats = [['all', 'All builds'], ['top', 'Top tier'], ['popular', 'Most played'], ['newest', 'Newest'], ['starter', 'League starters'], ['mine', 'Saved by me']];
+  const inCat = (b, k) => k === 'all' || (k === 'top' && b.tier === 'S') || (k === 'newest') || (k === 'popular' && !!popShare(b.asc)) || (k === 'starter' && (b.tags || []).includes('League starter')) || (k === 'mine' && b.mine);
   const counts = Object.fromEntries(cats.map(([k]) => [k, list.filter((b) => inCat(b, k)).length]));
   list = list.filter((b) => inCat(b, S.cat));
-  if (S.cat === 'newest') list.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
+  if (S.cat === 'popular') list.sort((a, b) => popShare(b.asc) - popShare(a.asc) || a.name.localeCompare(b.name));
+  else if (S.cat === 'newest') list.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
   else { const rank = { S: 0, A: 1, B: 2, C: 3 }; list.sort((a, b) => (rank[a.tier] ?? 9) - (rank[b.tier] ?? 9) || a.name.localeCompare(b.name)); }
   const using = findBuild(c.buildId);
   return `
@@ -249,15 +250,20 @@ function viewBuilds() {
       : `<div class="empty">${icon('bookmark')}<div><b>No builds here yet.</b></div><div>${S.cat === 'mine' ? 'Open Mobalytics or poe.ninja and press "Save this build", or use Add build.' : 'Try another class or category.'}</div></div>`}
     <p class="note">${esc(S.builds.note || '')} ${S.builds.source === 'offline' ? '· Offline: showing the built-in list.' : ''}</p>`;
 }
+function popShare(asc) { const p = S.builds && S.builds.popularity; return p && p.share && p.share[asc] ? (+p.share[asc]).toFixed(1) : ''; }
 function card(b, i, c) {
+  if (!ITEMS.data) loadItems();
   const isNew = S.newIds.has(b.id), using = c.buildId === b.id;
   return `<article class="card" style="animation-delay:${Math.min(i, 12) * 30}ms">
     <div class="card-top">${b.tier ? `<span class="badge tier ${b.tier}">${b.tier}-TIER</span>` : ''}
       ${isNew ? '<span class="badge new">NEW</span>' : b.mine ? '<span class="badge mine">SAVED</span>' : ''}
-      ${icon(b.cls || ascClass(b.asc) || 'Other', 'i sig')}</div>
+      ${b.skill && gemPic(b.skill, 'card-gem') ? gemPic(b.skill, 'card-gem') : icon(b.cls || ascClass(b.asc) || 'Other', 'i sig')}
+      ${popShare(b.asc) ? `<span class="badge pop" title="Share of characters on the poe.ninja ladder">${popShare(b.asc)}% play ${esc(b.asc)}</span>` : ''}</div>
     <div class="card-b">
       <h3>${esc(b.name)}</h3>
-      <div class="muted">${esc(b.cls || ascClass(b.asc) || 'Class: see guide')}${b.asc && b.asc !== b.name ? ' · ' + esc(b.asc) : ''}</div>
+      <div class="muted">${esc(b.cls || ascClass(b.asc) || 'Class: see guide')}${b.asc && b.asc !== b.name ? ' · ' + esc(b.asc) : ''}${b.skill ? ' · <b class="skill-name">' + esc(b.skill) + '</b>' : ''}</div>
+      ${b.desc ? `<p class="card-desc">${esc(b.desc)}</p>` : ''}
+      ${b.needs ? `<div class="card-needs">Needs: ${esc(b.needs)}</div>` : ''}
       <div class="pills">${(b.tags || []).map((t) => `<span class="pill">${esc(t)}</span>`).join('')}</div>
       <div class="card-actions">
         <button class="btn small" data-act="open-build" data-id="${esc(b.id)}">${icon('ext')} Open guide</button>
@@ -373,7 +379,7 @@ function viewSettings() {
       </section>
       <section class="panel"><div class="label">About</div>
         <p style="margin:0"><b>POE2 Companion</b> v${esc(S.info.version)} · © 2026 realTrapman859. All rights reserved.</p>
-        <p style="margin:0" class="muted">Free, fan-made app. Not affiliated with or endorsed by Grinding Gear Games. "Path of Exile" and related names and art belong to Grinding Gear Games. Passive tree data and icons from Path of Building (PoE2), MIT license. The app's code, screens and designs may not be copied or reused without permission.</p>
+        <p style="margin:0" class="muted">Free, fan-made app. Not affiliated with or endorsed by Grinding Gear Games. "Path of Exile" and related names and art belong to Grinding Gear Games. Passive tree data and icons from Path of Building (PoE2), MIT license. Item pictures, base stats and lore come from the game's own files via the RePoE export. Fonts: Cinzel and Alegreya Sans (SIL Open Font License). The app's code, screens and designs may not be copied or reused without permission.</p>
       </section>
       <section class="panel"><div class="label">Ban safety</div>
         <p style="margin:0" class="muted">POE2 Companion is its own window. It never reads game memory, never reads or changes game files (including the log), never sends key presses and never injects anything.</p>
@@ -793,25 +799,103 @@ const STAT_ROWS = [
   ['Recovery', [['LifeRegenRecovery', 'Life regen', '/s'], ['EnergyShieldRegenRecovery', 'Energy shield regen', '/s']]]
 ];
 const fmtNum = (v) => (Math.abs(v) >= 10000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v * 10) / 10).toString();
-function itemCard(it) {
-  const r = (it.rarity || 'NORMAL').toLowerCase();
+// ---------- item data (pictures, base stats, unique lore) from the game's 1.0 files ----------
+const ITEMS = { data: null, loading: false };
+const gemPic = (name, cls = '') => { const g = ITEMS.data && ITEMS.data.gems; const f = g && (g[name] || g[String(name).replace(/ (I|II|III|IV|V)$/, '')]); return f ? `<img class="gpic ${cls}" src="items/${esc(f)}" alt="" loading="lazy">` : ''; };
+async function loadItems() {
+  if (ITEMS.data || ITEMS.loading) return; ITEMS.loading = true;
+  try { ITEMS.data = await bridge.getItems(); } catch (_) { ITEMS.data = { bases: {}, uniques: {}, gems: {} }; }
+  ITEMS.loading = false; if (S.view === 'gear' || S.view === 'builds') render();
+}
+// The base type of an item: rare/unique lines give it, magic and normal names hold it inside.
+function baseOf(it) {
+  const B = (ITEMS.data || {}).bases || {};
+  if (B[it.base]) return [it.base, B[it.base]];
+  let best = '';
+  for (const n of Object.keys(B)) if (n.length > best.length && (it.base || it.name).includes(n)) best = n;
+  return best ? [best, B[best]] : [it.base, null];
+}
+const sumMods = (mods, re) => mods.reduce((t, m) => { const x = m.text.match(re); return x ? t + parseFloat(x[1]) : t; }, 0);
+// Works out the numbers the game shows at the top of a tooltip.
+function itemProps(it) {
+  const [baseName, b] = baseOf(it);
+  const mods = [...it.enchants, ...it.implicits, ...it.mods];
+  const q = it.quality || 0, P = (b && b.p) || {}, out = [];
+  const add = (label, val, changed, cls) => out.push({ label, val, changed, cls });
+  if (P.pmin) {
+    const inc = sumMods(mods, /^(\d+)% increased Physical Damage$/i);
+    let addMin = 0, addMax = 0; const ele = [];
+    for (const m of mods) {
+      const x = m.text.match(/^Adds (\d+) to (\d+) (Physical|Fire|Cold|Lightning|Chaos) Damage$/i);
+      if (!x) continue;
+      if (/physical/i.test(x[3])) { addMin += +x[1]; addMax += +x[2]; } else ele.push([x[3], +x[1], +x[2]]);
+    }
+    const mul = (1 + inc / 100) * (1 + q / 100);
+    add('Physical Damage', `${Math.round((P.pmin + addMin) * mul)}-${Math.round((P.pmax + addMax) * mul)}`, inc || q || addMin);
+    for (const [t, a, c] of ele) add(`${t} Damage`, `${a}-${c}`, true, t.toLowerCase());
+    const crit = P.crit + sumMods(mods, /^\+([\d.]+)% to Critical Hit Chance$/i);
+    add('Critical Hit Chance', crit.toFixed(2) + '%', crit !== P.crit);
+    const ias = sumMods(mods, /^(\d+)% increased Attack Speed$/i);
+    add('Attacks per Second', (P.aps * (1 + ias / 100)).toFixed(2), !!ias);
+  }
+  const def = (key, label, words) => {
+    if (!P[key]) return;
+    const flat = sumMods(mods, new RegExp(`^\\+(\\d+) to ${label}$`, 'i'));
+    const inc = mods.reduce((t, m) => { const x = m.text.match(/^(\d+)% increased (.+)$/i); return x && words.some((w) => x[2].toLowerCase() === w) ? t + +x[1] : t; }, 0);
+    add(label === 'Evasion Rating' ? 'Evasion Rating' : label, Math.round((P[key] + flat) * (1 + inc / 100) * (1 + q / 100)), !!(flat || inc || q));
+  };
+  def('ar', 'Armour', ['armour', 'armour and evasion', 'armour and energy shield', 'armour, evasion and energy shield']);
+  def('ev', 'Evasion Rating', ['evasion rating', 'armour and evasion', 'evasion and energy shield', 'armour, evasion and energy shield']);
+  def('es', 'Energy Shield', ['energy shield', 'armour and energy shield', 'evasion and energy shield', 'armour, evasion and energy shield']);
+  if (P.block) add('Block chance', P.block + '%', false);
+  const flask = [];
+  if (P.life || P.mana) {
+    const inc = sumMods(mods, /^(\d+)% increased Amount Recovered$/i);
+    const amt = Math.round((P.life || P.mana) * (1 + inc / 100) * (1 + q / 100));
+    const dur = P.dur / 10 * (1 - sumMods(mods, /^(\d+)% reduced Recovery Duration$/i) / 100) * (1 + sumMods(mods, /^(\d+)% increased Recovery Duration$/i) / 100);
+    flask.push(`Recovers <b class="aug">${amt}</b> ${P.life ? 'Life' : 'Mana'} over <b>${+dur.toFixed(2)}</b> Seconds`);
+  } else if (P.dur && /Charm/.test(b.c)) flask.push(`Lasts <b>${+(P.dur / 10).toFixed(2)}</b> Seconds`);
+  if (P.chg) flask.push(`Consumes <b>${P.use}</b> of <b>${P.chg + sumMods(mods, /^\+(\d+) to Maximum Charges$/i)}</b> Charges on use`);
+  const req = [];
+  const lvl = it.levelReq || (b && b.r && b.r.l);
+  if (lvl) req.push(`Level <b>${lvl}</b>`);
+  if (b && b.r && it.rarity !== 'UNIQUE') { if (b.r.s) req.push(`<b>${b.r.s}</b> Str`); if (b.r.d) req.push(`<b>${b.r.d}</b> Dex`); if (b.r.n) req.push(`<b>${b.r.n}</b> Int`); }
+  const U = it.rarity === 'UNIQUE' ? ((ITEMS.data || {}).uniques || {})[it.name] : null;
+  return { baseName, cls: b ? b.c : '', props: out, flask, req, icon: (U && U.i) || (b && b.i) || '', lore: U && U.f, w: (U || b || {}).w || 1, h: (U || b || {}).h || 1 };
+}
+const itemPic = (info, cls = '') => info.icon ? `<img class="ipic ${cls}" src="items/${esc(info.icon)}" alt="" loading="lazy" draggable="false">` : '';
+function itemCard(it, compact) {
+  const r = (it.rarity || 'NORMAL').toLowerCase(), info = itemProps(it);
   const line = (m, cls) => `<div class="${cls}">${esc(m.text)}</div>`;
-  return `<div class="itip ${r}"><div class="itip-h"><b>${esc(it.name)}</b>${it.base && it.base !== it.name ? `<span>${esc(it.base)}</span>` : ''}</div>
-    <div class="itip-b">
-      <div class="muted" style="font-size:12px">${esc(it.slot)}${it.quality ? ' · Quality +' + it.quality + '%' : ''}${it.itemLevel ? ' · Item level ' + it.itemLevel : ''}</div>
-      ${it.enchants.length ? `<div class="sep"></div>${it.enchants.map((m) => line(m, 'm-ench')).join('')}` : ''}
-      ${it.implicits.length ? `<div class="sep"></div>${it.implicits.map((m) => line(m, 'm-imp')).join('')}` : ''}
-      ${it.mods.length ? `<div class="sep"></div>${it.mods.map((m) => line(m, m.crafted ? 'm-craft' : m.desecrated ? 'm-des' : m.fractured ? 'm-frac' : 'm-exp')).join('')}` : ''}
-      ${it.corrupted ? '<div class="m-cor">Corrupted</div>' : ''}
-    </div></div>`;
+  const sep = '<div class="sep"></div>';
+  const top = [
+    info.cls ? `<div class="m-cls">${esc(info.cls)}</div>` : '',
+    it.quality ? `<div class="m-prop">Quality: <b class="aug">+${it.quality}%</b></div>` : '',
+    ...info.props.map((p) => `<div class="m-prop">${esc(p.label)}: <b class="${p.cls ? 'dmg-' + p.cls : p.changed ? 'aug' : ''}">${esc(String(p.val))}</b></div>`),
+    ...info.flask.map((f) => `<div class="m-prop">${f}</div>`)
+  ].filter(Boolean).join('');
+  const sections = [
+    top,
+    info.req.length ? `<div class="m-req">Requires: ${info.req.join(', ')}</div>` : '',
+    it.enchants.length ? it.enchants.map((m) => line(m, 'm-ench')).join('') : '',
+    it.implicits.length ? it.implicits.map((m) => line(m, 'm-imp')).join('') : '',
+    it.mods.length || it.corrupted ? it.mods.map((m) => line(m, m.crafted ? 'm-craft' : m.desecrated ? 'm-des' : m.fractured ? 'm-frac' : 'm-exp')).join('') + (it.corrupted ? '<div class="m-cor">Corrupted</div>' : '') : '',
+    info.lore ? `<div class="m-lore">${esc(info.lore).replace(/\n/g, '<br>')}</div>` : ''
+  ].filter(Boolean);
+  return `<div class="itip ${r} ${compact ? 'compact' : ''}">
+    <div class="itip-h"><span class="orn l"></span><div><b>${esc(it.name)}</b>${(r === 'rare' || r === 'unique') && it.base && it.base !== it.name ? `<span>${esc(it.base)}</span>` : ''}</div><span class="orn r"></span></div>
+    <div class="itip-b">${!compact && info.icon ? `<div class="itip-pic">${itemPic(info)}</div>` : ''}${sections.join(sep)}
+      ${compact ? '' : `<div class="m-meta">${esc(it.slot)}${it.itemLevel ? ' · Item level ' + it.itemLevel : ''}</div>`}</div></div>`;
 }
 function viewGear() {
   const c = cur(), eq = c.equip || [], sk = c.skills || [], st = c.stats || {};
+  if (!ITEMS.data) loadItems();
   const sel = eq.find((it) => it.slot === S.gearSel) || eq.find((it) => it.slot === 'Weapon 1') || eq[0];
   const bySlot = Object.fromEntries(eq.map((it) => [it.slot, it]));
   const slotBox = (slot) => { const it = bySlot[slot]; const area = SLOT_AREAS[slot];
-    return `<button class="slot ${it ? (it.rarity || 'normal').toLowerCase() : 'empty'} ${sel && it && sel.slot === slot ? 'on' : ''}" style="grid-area:${area}" data-act="gear-sel" data-s="${esc(slot)}" ${it ? '' : 'disabled'} aria-label="${esc(slot)}${it ? ': ' + esc(it.name) : ' (empty)'}">
-      <span class="slot-n">${esc(slot.replace('Body Armour', 'Body'))}</span>${it ? `<span class="slot-i">${esc(it.name)}</span>` : ''}</button>`; };
+    const pic = it && ITEMS.data ? itemPic(itemProps(it), 'in-slot') : '';
+    return `<button class="slot ${pic ? 'has-pic' : ''} ${it ? (it.rarity || 'normal').toLowerCase() : 'empty'} ${sel && it && sel.slot === slot ? 'on' : ''}" style="grid-area:${area}" data-act="gear-sel" data-s="${esc(slot)}" ${it ? '' : 'disabled'} aria-label="${esc(slot)}${it ? ': ' + esc(it.name) : ' (empty)'}">
+      <span class="slot-n">${esc(slot.replace('Body Armour', 'Body'))}</span>${pic}${it ? `<span class="slot-i">${esc(it.name)}</span>` : ''}</button>`; };
   const statsHtml = STAT_ROWS.map(([title, rows]) => { const got = rows.filter(([k]) => st[k] != null); return got.length ? `<div class="label">${title}</div>${got.map(([k, n, u]) => `<div class="statrow"><span>${n}</span><b>${fmtNum(st[k])}${u || ''}</b></div>`).join('')}` : ''; }).join('');
   const mains = sk.filter((g) => g.enabled).map((g) => ({ main: g.gems.find((x) => !x.support) || g.gems[0], sup: g.gems.filter((x) => x.support) }));
   return `
@@ -824,12 +908,13 @@ function viewGear() {
     ${eq.length ? `<div class="gear-page">
       <section class="panel gear-left">
         <div class="paperdoll">${Object.keys(SLOT_AREAS).map(slotBox).join('')}</div>
+        <div class="gear-tip" id="gear-tip" hidden></div>
         ${sel ? itemCard(sel) : ''}
       </section>
       <div class="stack gear-right">
         <section class="panel">${statsHtml || '<p class="muted" style="margin:0">No stats in this code.</p>'}</section>
         <section class="panel"><div class="label">Main skills</div>
-          ${mains.map((m) => `<div class="skill"><b>${esc(m.main.name)}</b><span class="muted"> Lv ${m.main.level}${m.main.quality ? ' · Q' + m.main.quality : ''}</span>${m.sup.length ? `<div class="sups">${m.sup.map((x) => `<span class="pill">${esc(x.name)}</span>`).join('')}</div>` : ''}</div>`).join('') || '<p class="muted" style="margin:0">No skills in this code.</p>'}
+          ${mains.map((m) => `<div class="skill">${gemPic(m.main.name)}<b>${esc(m.main.name)}</b><span class="muted"> Lv ${m.main.level}${m.main.quality ? ' · Q' + m.main.quality : ''}</span>${m.sup.length ? `<div class="sups">${m.sup.map((x) => `<span class="pill sup">${gemPic(x.name, 'small')}${esc(x.name)}</span>`).join('')}</div>` : ''}</div>`).join('') || '<p class="muted" style="margin:0">No skills in this code.</p>'}
         </section>
       </div>
     </div>`
@@ -1210,6 +1295,18 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'ai-q') { e.preventDefault(); e.target.form.requestSubmit(); return; }
   if (e.key === 'Escape') { closeModal(); if (S.charMenu) { S.charMenu = false; renderTitle(); } }
 });
+// Hovering an item shows its tooltip next to it, like in the game.
+document.addEventListener('mouseover', (e) => {
+  const tip = document.getElementById('gear-tip'); if (!tip) return;
+  const b = e.target.closest && e.target.closest('.slot[data-s]');
+  const it = b && (cur().equip || []).find((x) => x.slot === b.dataset.s);
+  if (!it) { tip.hidden = true; return; }
+  tip.innerHTML = itemCard(it, true); tip.hidden = false;
+  const box = b.getBoundingClientRect(), host = tip.offsetParent.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = box.right - host.left + 10; if (box.right + tw + 20 > window.innerWidth) left = box.left - host.left - tw - 10;
+  let top = box.top - host.top; if (box.top + th > window.innerHeight - 10) top = Math.max(0, window.innerHeight - 10 - th - host.top);
+  tip.style.left = Math.max(0, left) + 'px'; tip.style.top = top + 'px';
+});
 document.addEventListener('input', (e) => {
   const bk = e.target.dataset && e.target.dataset.atlasBg;
   if (bk && AT.view && AT.view.bgOpts) {
@@ -1296,13 +1393,8 @@ function firstLine(s) { return String(s || '').split('\n').map((x) => x.replace(
 function timeAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
 setInterval(() => { if (S.data && S.lastRefresh) renderTitle(); }, 60000);
 
-// Fonts load after the app is on screen, so a slow or blocked connection never leaves it blank.
-function loadFonts() {
-  const l = document.createElement('link');
-  l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap';
-  document.head.appendChild(l);
-}
+// Fonts are bundled with the app (renderer/fonts), so they work offline.
+function loadFonts() {}
 
 // ---------- start ----------
 (async function start() {
@@ -1341,7 +1433,7 @@ function makeMockApi() {
   let store = {
     settings: { theme: 'ember', accent: '', tray: false, lastVisit: 0, activeChar: 'main' },
     characters: [
-      { id: 'main', name: 'Main', cls: 'Ranger', asc: 'Deadeye', passives: {"taken":[19104,29582,35987,48401,15507,1140,13828],"planned":[34233,32545,61196,56045,24647,5702,13411,34136,29479,24825,16460,28992,43923]}, buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], equip: [{"slot": "Weapon 1", "rarity": "RARE", "name": "Storm Thirst", "base": "Advanced Dualstring Bow", "quality": 20, "itemLevel": 74, "corrupted": false, "enchants": [{"text": "+12% increased Physical Damage", "rune": true, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "implicits": [{"text": "Bow Attacks fire an additional Arrow", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "Adds 12 to 214 Lightning Damage", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+18% to Attack Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+3 to Level of all Projectile Skills", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+92 to Accuracy Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Weapon 2", "rarity": "MAGIC", "name": "Fletcher's Quiver of Haste", "base": "Fire Quiver", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "Adds 3 to 5 Fire damage to Attacks", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+14% increased Attack Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Helmet", "rarity": "RARE", "name": "Gale Visor", "base": "Advanced Leather Hood", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+68 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+31% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+120 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Body Armour", "rarity": "UNIQUE", "name": "The Rainbowstride", "base": "Advanced Leather Vest", "quality": 0, "itemLevel": 60, "corrupted": true, "enchants": [], "implicits": [], "mods": [{"text": "+40% to all Elemental Resistances", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "25% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+215 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Gloves", "rarity": "RARE", "name": "Viper Grip", "base": "Suede Bracers", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+42 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Adds 2 to 31 Lightning Damage to Attacks", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+24% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Boots", "rarity": "RARE", "name": "Dusk Stride", "base": "Lizardscale Boots", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "30% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+55 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+28% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Belt", "rarity": "RARE", "name": "Hate Cord", "base": "Heavy Belt", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+28 to Strength", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+71 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+36% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Amulet", "rarity": "RARE", "name": "Rune Locket", "base": "Jade Amulet", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+21 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+1 to Level of all Projectile Skills", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+44 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 1", "rarity": "RARE", "name": "Glyph Coil", "base": "Sapphire Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+38% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+12 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 2", "rarity": "MAGIC", "name": "Ring of the Cobra", "base": "Ruby Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+16% to Chaos Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Flask 1", "rarity": "NORMAL", "name": "Medium Life Flask", "base": "Medium Life Flask", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}, {"slot": "Flask 2", "rarity": "NORMAL", "name": "Medium Mana Flask", "base": "Medium Mana Flask", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}, {"slot": "Charm 1", "rarity": "MAGIC", "name": "Thawing Charm", "base": "Thawing Charm", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}], skills: [{"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Arrow", "level": 17, "quality": 10, "support": false}, {"name": "Fork", "level": 1, "quality": 0, "support": true}, {"name": "Lightning Infusion", "level": 1, "quality": 0, "support": true}, {"name": "Martial Tempo", "level": 1, "quality": 0, "support": true}]}, {"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Rod", "level": 15, "quality": 0, "support": false}, {"name": "Magnified Area", "level": 1, "quality": 0, "support": true}]}], stats: {"Str": 68, "Dex": 212, "Int": 41, "Spirit": 100, "Life": 1240, "EnergyShield": 0, "Mana": 310, "Armour": 0, "Evasion": 3820, "TotalEHP": 4900, "FireResist": 75, "ColdResist": 62, "LightningResist": 75, "ChaosResist": -4}, imported: { at: new Date(Date.now() - 3 * 3600e3).toISOString(), source: { site: 'poe.ninja', league: 'Conquerors of Wraeclast', name: 'Main', url: 'https://poe.ninja/poe2/profile/demo-0000/conquerorsofwraeclast/character/Main' } }, atlas: { points: 12, done: ['MapAcademy', 'MapArchives', 'MapAridPlains', 'MapArroyo', 'MapAshlands', 'MapAugury'] }, notes: '' },
+      { id: 'main', name: 'Main', cls: 'Ranger', asc: 'Deadeye', passives: {"taken":[19104,29582,35987,48401,15507,1140,13828],"planned":[34233,32545,61196,56045,24647,5702,13411,34136,29479,24825,16460,28992,43923]}, buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], equip: [{"slot": "Weapon 1", "rarity": "UNIQUE", "name": "Hiltless", "base": "Arced Blade", "quality": 20, "itemLevel": 34, "levelReq": 50, "corrupted": false, "enchants": [{"text": "Bonded: 10% increased maximum Life", "rune": true, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "implicits": [{"text": "Leeches 16% of Physical Damage as Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "109% increased Physical Damage", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "11% increased Attack Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "You are Blood-Soaked", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Attacks that consume Blood-Soaked deal 3 to 6 Added Physical Damage per 10 Blood Loss on you", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Take Physical Damage equal to 8% of your maximum Life when you use an Attack", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Physical damage taken this way causes Blood Loss", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Helmet", "rarity": "RARE", "name": "Gale Visor", "base": "Advanced Leather Hood", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+68 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+31% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+120 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Body Armour", "rarity": "UNIQUE", "name": "The Rainbowstride", "base": "Advanced Leather Vest", "quality": 0, "itemLevel": 60, "corrupted": true, "enchants": [], "implicits": [], "mods": [{"text": "+40% to all Elemental Resistances", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "25% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+215 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Gloves", "rarity": "RARE", "name": "Viper Grip", "base": "Suede Bracers", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+42 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Adds 2 to 31 Lightning Damage to Attacks", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+24% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Boots", "rarity": "RARE", "name": "Dusk Stride", "base": "Lizardscale Boots", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "30% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+55 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+28% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Belt", "rarity": "RARE", "name": "Hate Cord", "base": "Heavy Belt", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+28 to Strength", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+71 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+36% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Amulet", "rarity": "RARE", "name": "Rune Locket", "base": "Jade Amulet", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+21 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+1 to Level of all Projectile Skills", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+44 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 1", "rarity": "RARE", "name": "Glyph Coil", "base": "Sapphire Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+38% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+12 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 2", "rarity": "MAGIC", "name": "Ring of the Cobra", "base": "Ruby Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+16% to Chaos Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Flask 1", "rarity": "MAGIC", "name": "Potent Ultimate Life Flask of the Sylvan", "base": "Potent Ultimate Life Flask of the Sylvan", "quality": 20, "itemLevel": 71, "levelReq": 0, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "Gains 0.25 Charges per Second", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "75% increased Amount Recovered", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Flask 2", "rarity": "NORMAL", "name": "Medium Mana Flask", "base": "Medium Mana Flask", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}, {"slot": "Charm 1", "rarity": "MAGIC", "name": "Thawing Charm", "base": "Thawing Charm", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}], skills: [{"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Arrow", "level": 17, "quality": 10, "support": false}, {"name": "Fork", "level": 1, "quality": 0, "support": true}, {"name": "Lightning Infusion", "level": 1, "quality": 0, "support": true}, {"name": "Martial Tempo", "level": 1, "quality": 0, "support": true}]}, {"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Rod", "level": 15, "quality": 0, "support": false}, {"name": "Magnified Area", "level": 1, "quality": 0, "support": true}]}], stats: {"Str": 68, "Dex": 212, "Int": 41, "Spirit": 100, "Life": 1240, "EnergyShield": 0, "Mana": 310, "Armour": 0, "Evasion": 3820, "TotalEHP": 4900, "FireResist": 75, "ColdResist": 62, "LightningResist": 75, "ChaosResist": -4}, imported: { at: new Date(Date.now() - 3 * 3600e3).toISOString(), source: { site: 'poe.ninja', league: 'Conquerors of Wraeclast', name: 'Main', url: 'https://poe.ninja/poe2/profile/demo-0000/conquerorsofwraeclast/character/Main' } }, atlas: { points: 12, done: ['MapAcademy', 'MapArchives', 'MapAridPlains', 'MapArroyo', 'MapAshlands', 'MapAugury'] }, notes: '' },
       { id: 'alt', name: 'Alt', cls: 'Sorceress', buildId: null, level: 18, acts: { 0: true }, tree: [], gear: [], notes: '' },
       { id: 'boss', name: 'Boss alt', cls: 'Witch', buildId: 'm05-infernalist', level: 7, acts: {}, tree: [], gear: [], notes: '' }
     ],
@@ -1356,6 +1448,7 @@ function makeMockApi() {
     fetchBuilds: async () => { const r = await fetch('../data/builds.json'); return { ...(await r.json()), source: 'online' }; },
     getTree: async () => (await fetch('../data/tree-data.json')).json(),
     getAtlas: async () => (await fetch('../data/atlas-data.json')).json(),
+    getItems: async () => (await fetch('../data/items-data.json')).json(),
     parsePob: async () => { throw new Error('Only works in the app.'); },
     readClipboard: async () => '',
     ai: {

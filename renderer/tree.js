@@ -233,6 +233,14 @@ class TreeView {
     const g = ctx.createRadialGradient(st.x, st.y, 0, st.x, st.y, 2600);
     g.addColorStop(0, C.glow || 'rgba(217,174,94,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(st.x - 2600, st.y - 2600, 5200, 5200);
+    // the ascendancy sits in the middle of the tree, like in the game
+    if (this.asc) {
+      ctx.beginPath(); ctx.arc(0, 0, 1400, 0, Math.PI * 2);
+      const ag = ctx.createRadialGradient(0, 0, 200, 0, 0, 1400);
+      ag.addColorStop(0, 'rgba(0,0,0,.55)'); ag.addColorStop(1, 'rgba(0,0,0,.25)');
+      ctx.fillStyle = ag; ctx.fill();
+      ctx.lineWidth = 14; ctx.strokeStyle = C.accent || '#d9ae5e'; ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+    }
     // connections: dim first, then planned, then taken on top
     for (const pass of [0, 1, 2]) {
       ctx.beginPath();

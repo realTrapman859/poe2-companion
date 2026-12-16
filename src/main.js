@@ -220,6 +220,11 @@ ipcMain.handle('ai:chat', async (e, req) => {
 ipcMain.handle('ai:stop', (_e, id) => { getAI().stop(id); getGPT().stop(id); return true; });
 ipcMain.handle('pob:parse', (_e, code) => pob.parse(code));
 ipcMain.handle('clipboard:read', () => clipboard.readText());
+let itemsCache = null;
+ipcMain.handle('items:get', () => {
+  if (!itemsCache) itemsCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'items-data.json'), 'utf8'));
+  return itemsCache;
+});
 let atlasCache = null;
 // Atlas screenshot backdrop, one per character, kept in the app's own folder.
 const bgFile = (id) => path.join(app.getPath('userData'), 'atlas', `bg-${String(id).replace(/[^a-z0-9_-]/gi, '')}`);
