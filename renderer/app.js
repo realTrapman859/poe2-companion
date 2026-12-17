@@ -60,6 +60,8 @@ const P = {
   helm: '<path d="M4 14a8 8 0 0 1 16 0v4h-5l-1-3h-4l-1 3H4z"/><path d="M12 6v5"/>',
   larry: '<circle cx="12" cy="9" r="5"/><path d="M7.5 8.5h9M9 12.5c1.6 1.4 4.4 1.4 6 0"/><path d="M4 21c1.2-3.8 4.3-5.5 8-5.5s6.8 1.7 8 5.5"/><path d="M12 15.5v3"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  funnel: '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',
   tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
   atlas: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
@@ -96,6 +98,7 @@ const SITES = {
   ninja: { name: 'poe.ninja', home: 'https://poe.ninja/poe2/builds', links: [['Builds', 'https://poe.ninja/poe2/builds'], ['Home', 'https://poe.ninja/poe2']] },
   compass: { name: 'Exile Compass', home: 'https://exilecompass.com/', links: [['Home', 'https://exilecompass.com/'], ['Atlas', 'https://atlas.exilecompass.com/'], ['Crafting guides', 'https://exilecompass.com/guides']], pob: true },
   mt: { name: 'PoE2 MultiTool', home: 'https://poe2mt.com/app', links: [['Tools', 'https://poe2mt.com/app'], ['Build planner', 'https://poe2mt.com/app/planner'], ['Passive tree', 'https://poe2mt.com/app/tree/passive'], ['Guides', 'https://poe2mt.com/app/guides'], ['Economy', 'https://poe2mt.com/economy']], pob: true },
+  filter: { name: 'FilterBlade', home: 'https://www.filterblade.xyz/?game=Poe2', links: [['Filter', 'https://www.filterblade.xyz/?game=Poe2'], ['Home', 'https://www.filterblade.xyz/']], note: 'Make your loot filter here, then press Download or Sync. Downloads go to your Path of Exile 2 filter folder.', tool: true },
   db: { name: 'poe2db', home: 'https://poe2db.tw/us/', links: [['Home', 'https://poe2db.tw/us/'], ['Uniques', 'https://poe2db.tw/us/Unique_item'], ['Gems', 'https://poe2db.tw/us/Gem'], ['Passives', 'https://poe2db.tw/us/Passive_Skill_Tree']] }
 };
 
@@ -199,7 +202,7 @@ function renderSidebar() {
   const groups = [
     [null, [['builds', 'grid', 'Builds'], ['tree', 'tree', 'Skill Tree'], ['gear', 'helm', 'Gear'], ['atlas', 'atlas', 'Atlas'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters']]],
     ['Helpers', [['larry', 'larry', 'Larry the Life Coach'], ['ai', 'spark', 'AI Helper']]],
-    ['Websites', [['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['compass', 'compass', 'Exile Compass'], ['mt', 'tools', 'PoE2 MultiTool']]],
+    ['Websites', [['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['compass', 'compass', 'Exile Compass'], ['mt', 'tools', 'PoE2 MultiTool'], ['filter', 'funnel', 'FilterBlade']]],
     [null, [['settings', 'gear', 'Settings']]]
   ];
   const items = groups.flatMap(([, it]) => it);
@@ -768,110 +771,100 @@ async function aiSend(q) {
 }
 
 // ---------- Larry the Life Coach ----------
-// A friendly coach for Path of Exile 2 (and anything else). Uses the AI set up in AI Helper,
-// looks things up on poe2wiki.net and the game's own data in the app, and reads the newest official news.
-const L = { chat: null, busy: null, news: [], newsAt: 0, loadingNews: false, err: '' };
+// No AI model: Larry's brain (larry-brain.js) reads your imported character, items you paste from the game,
+// Path of Building codes, the game data in this app, his knowledge pack (auto-updated from GitHub),
+// the Path of Exile 2 wiki and the official news.
+const L = { chat: null, busy: false, news: [], newsAt: 0, pack: null, packAt: 0, loadingNews: false, err: '', mem: {}, autoTried: false };
 function larryChat() { if (!L.chat) L.chat = (S.data.larryChat || []).slice(-60); return L.chat; }
 function larrySave() { save({ larryChat: larryChat().filter((m) => !m.pending).slice(-60).map(({ role, content, sources }) => ({ role, content, sources })) }); }
+function larryCached() {
+  if (!L.newsAt && S.data.larryNews) { L.news = S.data.larryNews.items || []; L.newsAt = S.data.larryNews.at || 0; }
+  if (!L.pack && S.data.larryPack) { L.pack = S.data.larryPack.pack || null; L.packAt = S.data.larryPack.at || 0; }
+}
 const LARRY_FACE = `<svg viewBox="0 0 64 64" class="larry-face" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2a1f14" stroke="currentColor" stroke-width="2"/>
   <circle cx="32" cy="28" r="15" fill="#e8c39a"/><path d="M17 24c2-10 28-10 30 0c-5-4-25-4-30 0z" fill="#5b3a1e"/>
   <circle cx="26" cy="27" r="2" fill="#2a1f14"/><circle cx="38" cy="27" r="2" fill="#2a1f14"/><path d="M25 34c4 4 10 4 14 0" stroke="#2a1f14" stroke-width="2" fill="none" stroke-linecap="round"/>
   <path d="M20 37c3 8 21 8 24 0c-2 4-22 4-24 0z" fill="#7a4a24"/><path d="M14 56c3-8 10-11 18-11s15 3 18 11" fill="currentColor" opacity=".85"/>
   <path d="M32 45v7" stroke="#2a1f14" stroke-width="2"/><circle cx="32" cy="53" r="2.5" fill="#d9ae5e"/></svg>`;
+const LARRY_CHIPS = ['Check my gear', 'What should I upgrade?', 'What am I doing wrong?', 'Why do I keep dying?', 'How do I get more damage?', 'What about my boots?', 'Explain Spirit', 'Good starter build', 'Latest news', 'Give me a pep talk'];
+function larryUserText(t) {
+  const lines = String(t).split('\n');
+  if (lines.length > 6 && /^(Item Class|Rarity):/m.test(t)) return `📋 Pasted item: ${lines.find((l) => !/^(Item Class|Rarity):/.test(l) && l.trim()) || ''}`;
+  if (t.length > 300 && !/\s/.test(t.trim())) return '📋 Pasted Path of Building code';
+  return t;
+}
 function viewLarry() {
-  const ready = aiReady(), a = aiSet(), chat = larryChat();
-  const chips = ['What should I do next with my character?', 'Explain how Spirit works', 'Which build is good for a new player?', "I'm stuck on a boss, help me", 'Give me a pep talk'];
+  larryCached();
+  const chat = larryChat(), c = cur(), hasChar = (c.equip || []).length || (c.stats && c.stats.Life);
+  const knew = Math.max(L.newsAt || 0, L.packAt || 0);
   return `
     <div class="ai-page larry">
       <section class="ai-chat">
         <div class="ai-head">
           <div class="avatar big">${LARRY_FACE}</div>
-          <div class="grow"><b>Larry the Life Coach</b><div class="muted" style="font-size:12px">${ready ? `Talking through ${esc(AI_INFO[a.provider].name)} · ${esc(a.model)}` : 'Needs an AI connection first'}${L.newsAt ? ' · news from ' + esc(timeAgo(L.newsAt)) : ''}</div></div>
-          <button class="btn small ${L.loadingNews ? 'spin' : ''}" data-act="larry-refresh" title="Get the newest Path of Exile 2 news and the newest build list">${icon('refresh')} ${L.loadingNews ? 'Refreshing…' : 'Refresh knowledge'}</button>
+          <div class="grow"><b>Larry the Life Coach</b><div class="muted" style="font-size:12px">${hasChar ? `Reading ${esc(c.name)} · level ${c.level} ${esc(c.asc || c.cls)}` : 'No character imported yet'}${knew ? ' · knowledge from ' + esc(timeAgo(knew)) : ''}</div></div>
+          <button class="btn small ${L.loadingNews ? 'spin' : ''}" data-act="larry-refresh" title="Load the newest news, build list and Larry's knowledge pack">${icon('refresh')} ${L.loadingNews ? 'Refreshing…' : 'Refresh knowledge'}</button>
           ${chat.length ? '<button class="btn small ghost" data-act="larry-clear">New chat</button>' : ''}
         </div>
         <div class="ai-msgs" id="larry-msgs">
-          ${chat.length ? chat.map((m, i) => `<div class="msg ${m.role}">${m.role === 'assistant' ? `<div class="avatar">${LARRY_FACE}</div>` : ''}<div class="bubble" id="lmsg-${i}">${m.role === 'assistant' ? (m.content ? md(m.content) : `<span class="typing"><i></i><i></i><i></i></span>${m.status ? `<span class="muted" style="font-size:12px;margin-left:8px">${esc(m.status)}</span>` : ''}`) : esc(m.content)}
-              ${m.sources && m.sources.length ? `<div class="srcs">${m.sources.map((x) => `<a href="#" data-act="open-url" data-u="${esc(x.url)}" title="${esc(x.url)}">${esc(x.title)}</a>`).join('')}</div>` : ''}
-              ${m.error ? `<div class="msg-err">${esc(m.error)}</div>` : ''}</div></div>`).join('')
+          ${chat.length ? chat.map((m, i) => `<div class="msg ${m.role}">${m.role === 'assistant' ? `<div class="avatar">${LARRY_FACE}</div>` : ''}<div class="bubble" id="lmsg-${i}">${m.role === 'assistant' ? (m.content ? md(m.content) : '<span class="typing"><i></i><i></i><i></i></span>') : esc(larryUserText(m.content))}
+              ${m.sources && m.sources.length ? `<div class="srcs">${m.sources.map((x) => `<a href="#" data-act="open-url" data-u="${esc(x.url)}" title="${esc(x.url)}">${esc(x.title)}</a>`).join('')}</div>` : ''}</div></div>`).join('')
+            + (L.busy ? '' : `<div class="chips larry-next">${LARRY_CHIPS.slice(0, 5).map((q) => `<button class="chip" data-act="larry-ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`)
             : `<div class="ai-empty"><div class="avatar huge">${LARRY_FACE}</div><h2 class="h1" style="font-size:22px">Hey, I'm Larry!</h2>
-                <p class="muted">Your life coach for Path of Exile 2 and everything else. Ask me about builds, bosses, items, crafting, the atlas, or just chat.</p>
-                <p class="muted" style="font-size:13px">I look things up on the Path of Exile 2 wiki and in the game's own data in this app, and <b>Refresh knowledge</b> loads the newest official news and patch notes.</p>
-                ${ready ? `<div class="chips" style="justify-content:center">${chips.map((c) => `<button class="chip" data-act="larry-ask" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
-                  : `<button class="btn primary" data-act="go" data-v="ai">${icon('spark')} Set up an AI in AI Helper</button>`}</div>`}
+                <p class="muted">Your life coach for Path of Exile 2. I check your gear and stats, tell you what to upgrade and what to stop doing, answer game questions, and I'm always up for a chat.</p>
+                <p class="muted" style="font-size:13px">${hasChar ? `I can see <b>${esc(c.name)}</b>. Ask me to check your gear.` : 'Import your character in the <b>poe.ninja</b> tab so I can read your gear and stats.'} To test an item, hover it in game, press <b>Ctrl+C</b> and paste it here.</p>
+                <div class="chips" style="justify-content:center">${LARRY_CHIPS.map((q) => `<button class="chip" data-act="larry-ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`}
         </div>
         ${L.err ? `<div class="msg-err" style="margin:0 16px">${esc(L.err)}</div>` : ''}
         <form class="ai-input" data-form="larry">
-          <textarea class="input" name="q" id="larry-q" rows="2" placeholder="${ready ? 'Talk to Larry about anything…' : 'Set up an AI in AI Helper first'}" ${ready ? '' : 'disabled'}></textarea>
-          ${L.busy ? `<button type="button" class="btn" data-act="larry-stop">${icon('stop')} Stop</button>` : `<button class="btn primary" ${ready ? '' : 'disabled'}>${icon('send')} Send</button>`}
+          <textarea class="input" name="q" id="larry-q" rows="2" placeholder="Ask Larry anything, or paste an item (Ctrl+C in game)…"></textarea>
+          <button class="btn primary" ${L.busy ? 'disabled' : ''}>${icon('send')} Send</button>
         </form>
       </section>
     </div>`;
 }
 function afterLarry() {
   const box = document.getElementById('larry-msgs'); if (box) box.scrollTop = box.scrollHeight;
-  if (!L.newsAt && !L.loadingNews && S.data.larryNews) { L.news = S.data.larryNews.items || []; L.newsAt = S.data.larryNews.at || 0; }
-  aiLoadModels(false);
+  larryCached();
+  // knowledge older than 12 hours refreshes itself once when you open Larry
+  if (!L.autoTried && !L.loadingNews && Date.now() - Math.min(L.newsAt || 0, L.packAt || 0) > 12 * 3600e3) { L.autoTried = true; larryRefresh(true); }
 }
-async function larryRefresh() {
-  L.loadingNews = true; L.err = ''; render();
-  const r = await bridge.kb.news();
+async function larryRefresh(quiet) {
+  L.loadingNews = true; L.err = ''; if (S.view === 'larry') render();
+  const [news, pack] = await Promise.all([bridge.kb.news().catch((e) => ({ ok: false, error: e.message })), bridge.kb.pack().catch((e) => ({ ok: false, error: e.message, topics: [] }))]);
   try { setBuilds(await bridge.fetchBuilds()); } catch (_) {}
   L.loadingNews = false;
-  if (r.ok) { L.news = r.items; L.newsAt = Date.now(); save({ larryNews: { at: L.newsAt, items: L.news } }); toast(`Larry read ${r.items.length} of the newest Path of Exile 2 news posts and the newest build list.`); }
-  else L.err = "Couldn't load the newest news: " + r.error;
-  render();
-}
-function larryChunk(text) {
-  const chat = larryChat(), m = chat[chat.length - 1]; m.content += text; m.status = '';
-  const el = document.getElementById('lmsg-' + (chat.length - 1));
-  if (el) { el.innerHTML = md(m.content); const box = document.getElementById('larry-msgs'); if (box) box.scrollTop = box.scrollHeight; }
-}
-// Things this app already knows that match the question: items and their lore, passives, atlas places, builds.
-async function larryLocal(q) {
-  const low = q.toLowerCase(), out = [];
-  const has = (name) => name.length > 3 && low.includes(name.toLowerCase());
-  if (!ITEMS.data) await loadItems();
-  for (const [n, u] of Object.entries(ITEMS.data.uniques || {})) if (has(n)) out.push(`Unique item "${n}"${u.f ? ' — lore: ' + u.f.replace(/\n/g, ' ') : ''}`);
-  for (const [n, b] of Object.entries(ITEMS.data.bases || {})) if (has(n) && out.length < 12) out.push(`Base item "${n}": ${b.c}${b.r && b.r.l ? ', requires level ' + b.r.l : ''}`);
-  if (!T.data) { try { T.data = await bridge.getTree(); } catch (_) {} }
-  if (T.data) for (const n of Object.values(T.data.nodes)) if ((n[2] === 1 || n[2] === 2 || n[6]) && has(n[3]) && out.length < 20) out.push(`Passive "${n[3]}"${n[6] ? ' (' + n[6] + ' ascendancy)' : ''}: ${String(n[4]).replace(/\n/g, '; ')}`);
-  if (!AT.data) { try { AT.data = await bridge.getAtlas(); } catch (_) {} }
-  if (AT.data) for (const a of AT.data.areas) if (has(a.name) && out.length < 24) out.push(`Atlas place "${a.name}" (${a.kind})${a.bosses && a.bosses.length ? ', boss: ' + a.bosses.join(', ') : ''}${a.desc ? ' — ' + a.desc : ''}`);
-  const bl = allBuilds().filter((b) => has(b.asc || '') || (b.skill && has(b.skill))).slice(0, 6);
-  for (const b of bl) out.push(`Build "${b.name}" (${b.asc}, ${b.cat || ''}${b.tier ? ', ' + b.tier + '-tier' : ''}): ${b.url}`);
-  return out;
+  const now = Date.now();
+  if (news.ok) { L.news = news.items; L.newsAt = now; save({ larryNews: { at: now, items: L.news } }); }
+  if (pack && (pack.topics || []).length) { L.pack = pack; L.packAt = now; save({ larryPack: { at: now, pack } }); }
+  if (!quiet) {
+    if (news.ok || pack.ok) toast(`Larry is up to date: ${news.ok ? news.items.length + ' news posts, ' : ''}${(L.pack && L.pack.topics || []).length} topics${L.pack && L.pack.updated ? ' (pack from ' + L.pack.updated + ')' : ''} and the newest build list.`);
+    else L.err = "Couldn't reach the internet. Larry is using what he already knows.";
+  }
+  if (S.view === 'larry') render();
 }
 async function larrySend(q) {
-  q = String(q || '').trim(); if (!q || L.busy || !aiReady()) return;
-  const chat = larryChat(), a = aiSet();
-  chat.push({ role: 'user', content: q });
-  const reply = { role: 'assistant', content: '', status: 'Looking it up…', pending: true, sources: [] }; chat.push(reply);
-  const id = uid(); L.busy = id; L.err = ''; render();
-  if (!L.newsAt && S.data.larryNews) { L.news = S.data.larryNews.items || []; L.newsAt = S.data.larryNews.at || 0; }
-  // look things up first
-  let wiki = { results: [] }, local = [];
-  try { [wiki, local] = await Promise.all([bridge.kb.search(q), larryLocal(q)]); } catch (_) {}
-  reply.sources = (wiki.results || []).map((r) => ({ title: r.title + ' (wiki)', url: r.url }));
-  reply.status = 'Thinking…'; render();
-  const c = cur(), info = await charInfoText().catch(() => '');
-  const system = [
-    "You are Larry the Life Coach, a warm, upbeat, funny life coach who also happens to be a Path of Exile 2 expert. You live inside POE2 Companion, a free fan-made app for Path of Exile 2 (version 1.0 'Conquerors of Wraeclast', 10 classes, 26 ascendancies).",
-    'You can talk about anything: the game, life, motivation, hobbies, or just chat. Be kind and encouraging, but honest. Keep replies easy to read; use short paragraphs or lists.',
-    'For Path of Exile 2 facts, use the reference material below first. It comes from the game files in this app, the community wiki and official news. If the material does not cover it, say what you are unsure about instead of guessing, and suggest where to check (poe2wiki.net, poe2db.tw, poe.ninja). When you use a wiki page, mention it by name.',
-    'If someone seems really down or talks about hurting themselves, be caring, take it seriously and encourage them to reach out to someone they trust or a local crisis line.',
-    `Today is ${new Date().toISOString().slice(0, 10)}.`,
-    info ? 'The player\'s character in the app:\n' + info : '',
-    L.news.length ? 'Newest official Path of Exile 2 news (loaded ' + new Date(L.newsAt).toISOString().slice(0, 10) + '):\n' + L.news.slice(0, 6).map((n) => `- ${n.date} ${n.title}: ${n.text.slice(0, 500)} (${n.url})`).join('\n') : '',
-    local.length ? 'From the game data in this app:\n' + local.map((x) => '- ' + x).join('\n') : '',
-    (wiki.results || []).length ? 'From the Path of Exile 2 wiki:\n' + wiki.results.map((r) => `### ${r.title} (${r.url})\n${r.text}`).join('\n\n') : ''
-  ].filter(Boolean).join('\n\n');
-  const history = chat.filter((m) => m !== reply && !m.error).slice(-24).map((m) => ({ role: m.role, content: m.content }));
-  const res = await bridge.ai.chat({ id, provider: a.provider, model: a.model, baseUrl: a.baseUrl, system, messages: history });
-  reply.pending = false; reply.status = '';
-  if (!res.ok) reply.error = res.error;
-  if (!reply.content && res.ok) reply.content = res.stopped ? '(stopped)' : '(no answer)';
-  L.busy = null; larrySave(); render();
+  q = String(q || '').trim(); if (!q || L.busy) return;
+  const chat = larryChat();
+  chat.push({ role: 'user', content: q.slice(0, 20000) });
+  const reply = { role: 'assistant', content: '', pending: true, sources: [] }; chat.push(reply);
+  L.busy = true; L.err = ''; render();
+  larryCached();
+  if (!L.pack) { try { const p = await bridge.kb.pack(); if ((p.topics || []).length) L.pack = p; } catch (_) {} }
+  if (!ITEMS.data) { try { await loadItems(); } catch (_) {} }
+  if (!T.data) { try { T.data = await bridge.getTree(); } catch (_) {} }
+  if (!AT.data) { try { AT.data = await bridge.getAtlas(); } catch (_) {} }
+  const ctx = {
+    char: cur(), items: ITEMS.data, tree: T.data, atlas: AT.data, builds: allBuilds(), buildsUpdated: (S.builds && S.builds.updated) || '',
+    news: L.news, newsAt: L.newsAt ? new Date(L.newsAt).toLocaleDateString() : '', pack: L.pack, acts: ACTS, mem: L.mem,
+    wiki: (x) => bridge.kb.search(x, { pages: 2, chars: 9000 }), parsePob: (code) => bridge.parsePob(code)
+  };
+  const t0 = Date.now();
+  let res;
+  try { res = await window.LarryBrain.answer(q, ctx); } catch (e) { res = { text: "Oops, I tripped over my own beard there. Try asking another way. (" + e.message + ')', sources: [] }; }
+  const wait = 450 - (Date.now() - t0); if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  reply.content = res.text; reply.sources = res.sources || []; reply.pending = false;
+  L.busy = false; larrySave(); render();
 }
 
 // ---------- import from poe.ninja / Path of Building code ----------
@@ -1232,8 +1225,9 @@ function buildSites() {
         ${s.links.map(([n, u]) => `<button class="btn small ghost" data-act="web-go" data-s="${k}" data-u="${u}">${n}</button>`).join('')}
         <div class="url" id="url-${k}">${s.home}</div>
         ${s.pob ? `<button class="btn small primary" data-act="copy-pob" title="Copy your character's Path of Building code, then paste it into this site's PoB import">${icon('bookmark')} Copy my PoB code</button>` : ''}
-        <span id="imp-${k}" ${s.pob ? 'hidden' : ''}><button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button></span>
-        <button class="btn small" data-act="web-save" data-s="${k}">${icon('bookmark')} Save this build</button>
+        ${s.note ? `<span class="muted webnote" title="${esc(s.note)}">${icon('info')} How it works</span>` : ''}
+        <span id="imp-${k}" ${s.pob || s.tool ? 'hidden' : ''}><button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button></span>
+        ${s.tool ? '' : `<button class="btn small" data-act="web-save" data-s="${k}">${icon('bookmark')} Save this build</button>`}
         <button class="btn small ghost icon" data-act="web-ext" data-s="${k}" aria-label="Open in your browser">${icon('ext')}</button>
       </div>
       <div class="webwrap" id="wrap-${k}">${inApp ? `<div class="ph"><div>${icon('globe')}<p>Loading ${s.name}…</p></div></div>`
@@ -1430,7 +1424,6 @@ const ACTIONS = {
   },
   'larry-clear': () => { L.chat = []; larrySave(); render(); },
   'larry-ask': (el) => larrySend(el.dataset.q),
-  'larry-stop': () => { if (L.busy) bridge.ai.stop(L.busy); },
   'open-url': (el) => { const u = el.dataset.u; if (/^https:\/\//.test(u)) { if (/poe2db\.tw/.test(u)) openSite('db', u); else bridge.openExternal(u); } },
   'style': (el) => { S.style = el.dataset.s; S.buildLimit = 48; render(); },
   'more-builds': () => { S.buildLimit = (S.buildLimit || 48) + 48; render(); },
@@ -1682,11 +1675,10 @@ function loadFonts() {}
   bridge.onUpdateReady(() => { S.updProgress = 100; renderBanner(); });
   bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
-  if (bridge.onSmokeView) bridge.onSmokeView((v) => { S.view = v; render(); });
+  if (bridge.onSmokeView) bridge.onSmokeView((v) => { if (v.startsWith('ask:')) { S.view = 'larry'; render(); larrySend(v.slice(4)); return; } S.view = v; render(); });
   if (bridge.overlay) bridge.overlay.onState((on) => { S.overlay = on; document.body.classList.toggle('overlay-mode', on); });
   try { A.saved = await bridge.ai.saved(); A.gpt = await bridge.ai.gptStatus(); } catch (_) {}
   bridge.ai.onChunk(({ id, text }) => {
-    if (id === L.busy) { larryChunk(text); return; }
     if (id !== A.busy) return;
     const m = A.chat[A.chat.length - 1]; m.content += text;
     const el = document.getElementById('msg-' + (A.chat.length - 1));
@@ -1727,7 +1719,7 @@ function makeMockApi() {
     getTree: async () => (await fetch('../data/tree-data.json')).json(),
     getAtlas: async () => (await fetch('../data/atlas-data.json')).json(),
     getItems: async () => (await fetch('../data/items-data.json')).json(),
-    kb: { search: async () => ({ results: [{ title: 'Spirit', url: 'https://www.poe2wiki.net/wiki/Spirit', text: 'Spirit is a resource...' }] }), news: async () => ({ ok: true, items: [{ title: 'Path of Exile 2: 1.0.1 Patch Notes', url: 'https://store.steampowered.com/news/app/2694490', date: '2026-12-16', text: 'Fixes and balance changes.' }] }) },
+    kb: { pack: async () => ({ ok: true, ...(await (await fetch('../data/larry-knowledge.json')).json()) }), search: async () => ({ results: [{ title: 'Spirit', url: 'https://www.poe2wiki.net/wiki/Spirit', text: 'Spirit is a resource...' }] }), news: async () => ({ ok: true, items: [{ title: 'Path of Exile 2: 1.0.1 Patch Notes', url: 'https://store.steampowered.com/news/app/2694490', date: '2026-12-16', text: 'Fixes and balance changes.' }] }) },
     patchNotes: async () => '',
     parsePob: async () => { throw new Error('Only works in the app.'); },
     readClipboard: async () => '',

@@ -86,6 +86,15 @@ function createWindow() {
 // Webviews (Mobalytics, poe.ninja tabs): no Node, no popups into the app.
 app.on('web-contents-created', (_e, contents) => {
   if (contents.getType() === 'webview') {
+    contents.session.removeAllListeners('will-download');
+    contents.session.on('will-download', (_ev, item) => {
+      const name = item.getFilename();
+      if (/\.filter$/i.test(name)) {
+        const dir = path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2');
+        try { fs.mkdirSync(dir, { recursive: true }); } catch (_) {}
+        item.setSaveDialogOptions({ title: 'Save loot filter', defaultPath: path.join(dir, name), filters: [{ name: 'Loot filter', extensions: ['filter'] }] });
+      }
+    });
     // Pop-ups: sign-in pages (Discord, Google, Steam...) and links on the same site open right in the tab so
     // logging in and following links works; anything else opens in the normal web browser.
     contents.setWindowOpenHandler(({ url }) => {
@@ -263,7 +272,12 @@ ipcMain.handle('ai:chat', async (e, req) => {
   }
 });
 ipcMain.handle('ai:stop', (_e, id) => { getAI().stop(id); getGPT().stop(id); return true; });
-ipcMain.handle('kb:search', async (_e, q) => { try { return await kb.search(q); } catch (e) { return { results: [], errors: [e.message] }; } });
+ipcMain.handle('kb:search', async (_e, q, o) => { try { return await kb.search(q, o || {}); } catch (e) { return { results: [], errors: [e.message] }; } });
+ipcMain.handle('kb:pack', async () => {
+  const local = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'larry-knowledge.json'), 'utf8')); } catch (_) { return { topics: [] }; } };
+  try { const p = await kb.pack(); const l = local(); return { ok: true, source: 'online', ...(String(p.updated) >= String(l.updated) ? p : l) }; }
+  catch (e) { return { ok: false, source: 'offline', error: e.message, ...local() }; }
+});
 ipcMain.handle('kb:news', async () => { try { return { ok: true, items: await kb.news(8) }; } catch (e) { log('news failed ' + e.message); return { ok: false, error: e.message, items: [] }; } });
 ipcMain.handle('pob:parse', (_e, code) => pob.parse(code));
 ipcMain.handle('clipboard:read', () => clipboard.readText());
@@ -323,7 +337,9 @@ async function smokeShot() {
   await wait(3000); await shot('');
   send('smoke:view', 'tree'); await wait(5000); await shot('tree');
   send('smoke:view', 'ai'); await wait(3000); await shot('ai');
-  send('smoke:view', 'larry'); await wait(2000); await shot('larry');
+  send('smoke:view', 'larry'); await wait(2000);
+  send('smoke:view', 'ask:what is spirit'); await wait(4000);
+  send('smoke:view', 'ask:give me a pep talk'); await wait(2000); await shot('larry');
   send('smoke:view', 'settings'); await wait(2000); await shot('settings');
   send('smoke:view', 'atlas'); await wait(3000); await shot('atlas');
   send('smoke:view', 'gear'); await wait(2000); await shot('gear');

@@ -28,7 +28,7 @@ contextBridge.exposeInMainWorld('api', {
   parsePob: (code) => ipcRenderer.invoke('pob:parse', code),
   getAtlas: () => ipcRenderer.invoke('atlas:get'),
   getItems: () => ipcRenderer.invoke('items:get'),
-  kb: { search: (q) => ipcRenderer.invoke('kb:search', q), news: () => ipcRenderer.invoke('kb:news') },
+  kb: { search: (q, o) => ipcRenderer.invoke('kb:search', q, o), news: () => ipcRenderer.invoke('kb:news'), pack: () => ipcRenderer.invoke('kb:pack') },
   patchNotes: () => ipcRenderer.invoke('app:notes'),
   setZoom: (f) => ipcRenderer.invoke('ui:zoom', f),
   overlay: { apply: () => ipcRenderer.invoke('overlay:apply'), hide: () => ipcRenderer.invoke('overlay:hide'), onState: (cb) => ipcRenderer.on('overlay:state', (_e, on) => cb(on)) },

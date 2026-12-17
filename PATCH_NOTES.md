@@ -1,4 +1,16 @@
-# POE2 Companion — v1.8.0
+# POE2 Companion — v1.9.0
+
+- **Larry the Life Coach no longer needs an AI.** He works straight away, no sign-in or key.
+  - **Checks your gear and stats:** say "check my gear" and he reads your imported character and lists what to fix first, what to upgrade and what's looking good. That covers resistances, life and energy shield, Spirit, attributes, empty slots, old or white/blue items, boots without movement speed, quality, open mods, better bases, flasks, empty jewel sockets, support gems and more.
+  - **Answers different questions:** "What am I doing wrong?", "Why do I keep dying?", "How do I get more damage?", "What about my boots?", "Is my weapon good?", "What should I do next?" Say "why" or "tell me more" after an answer.
+  - **Judges items:** hover an item in game, press **Ctrl+C**, paste it in the chat. Larry compares it with what you're wearing and says upgrade, keep yours, or side-grade (weapons compare by DPS).
+  - **Reads pasted Path of Building codes and typed stats** like "life 2400 fire 60 cold 75 lightning 50".
+  - **Game questions:** 49 topics (Spirit, resistances, every crafting orb, quality, runes, gems, ascendancy trials, Atlas and Waystones, bosses, levelling and more), plus uniques, bases, passives, Atlas places and bosses from the game data, and the Path of Exile 2 wiki for anything else.
+  - **Auto-updates:** his knowledge pack, the news and the build list refresh by themselves every 12 hours when you open him, or press **Refresh knowledge**. The knowledge pack lives on GitHub, so it can get new answers without an app update.
+  - Still up for a chat: pep talks, jokes, bad days, breaks and sleep reminders.
+- **New tab: FilterBlade** for making your loot filter. Downloaded filters go straight to your Path of Exile 2 filter folder.
+
+# v1.8.0
 
 - **New: Larry the Life Coach.** A chat buddy for Path of Exile 2 and anything else: builds, bosses, items, crafting, the Atlas, motivation, or just talking.
   - Larry looks things up on the Path of Exile 2 wiki and in the game data inside the app (items and their lore, passives, Atlas places, builds), and shows which wiki pages he used.

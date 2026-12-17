@@ -1,0 +1,611 @@
+{
+ "schema": 1,
+ "updated": "2026-12-16",
+ "note": "Larry the Life Coach knowledge pack for POE2 Companion. Updated on GitHub; the app downloads it on Refresh knowledge.",
+ "topics": [
+  {
+   "id": "spirit",
+   "title": "Spirit",
+   "keys": [
+    "spirit",
+    "what is spirit",
+    "reserve",
+    "reservation",
+    "persistent skill"
+   ],
+   "text": "Spirit is a resource that persistent skills reserve: buffs, auras, heralds, meta gems and permanent minions. As long as you have enough unreserved Spirit, those skills stay on all the time.\nYou get Spirit from campaign quest rewards, sceptres, and gear mods like “+# to Spirit” (body armours and amulets are common places).",
+   "more": "If your reserved Spirit goes over your total, a persistent skill turns off. Check the Spirit number on the Gear page or ask me “check my spirit”.",
+   "url": "https://www.poe2wiki.net/wiki/Spirit"
+  },
+  {
+   "id": "resist",
+   "title": "Resistances",
+   "keys": [
+    "resistance",
+    "resistances",
+    "resist",
+    "res cap",
+    "max res",
+    "capped",
+    "fire res",
+    "cold res",
+    "lightning res",
+    "elemental res"
+   ],
+   "text": "Resistances cut the elemental damage you take. The normal cap is **75%** for Fire, Cold and Lightning. The game lowers your resistances as you progress through the campaign, so you keep needing more on gear. Capping them is the most important defensive step in Path of Exile 2.",
+   "more": "Going from 50% to 75% halves the elemental damage you take (you take 25% instead of 50%). Rings, amulets, belts, boots and gloves are the easiest places to get resistance.",
+   "url": "https://www.poe2wiki.net/wiki/Resistance"
+  },
+  {
+   "id": "chaosres",
+   "title": "Chaos resistance",
+   "keys": [
+    "chaos res",
+    "chaos resistance",
+    "chaos damage"
+   ],
+   "text": "Chaos resistance reduces chaos damage. It's usually much lower than your elemental resistances, often negative. Getting it to 0% or higher makes a big difference in later maps, but cap your elemental resistances first."
+  },
+  {
+   "id": "life",
+   "title": "Life",
+   "keys": [
+    "life",
+    "hp",
+    "health",
+    "maximum life",
+    "more life"
+   ],
+   "text": "Life is your hit-point pool. When it hits zero you die. Get it from flat “+# to maximum Life” on gear (helmet, body armour, gloves, boots, belt, rings and amulet can all have it) and from life passives on the tree. A bigger pool means surviving bigger hits."
+  },
+  {
+   "id": "es",
+   "title": "Energy shield",
+   "keys": [
+    "energy shield",
+    " es ",
+    "es build",
+    "energy-shield"
+   ],
+   "text": "Energy shield is an extra pool on top of your life. Damage hits it first, and it recharges by itself after you stop taking damage for a short while. Intelligence armour pieces (and foci) give energy shield. Builds that stack it use it as their main defence.",
+   "more": "The **Chaos Inoculation** keystone sets your life to 1 but makes you immune to chaos damage. It's for heavy energy shield builds only.",
+   "url": "https://www.poe2wiki.net/wiki/Energy_shield"
+  },
+  {
+   "id": "armour",
+   "title": "Armour",
+   "keys": [
+    "armour",
+    "armor",
+    "physical damage reduction",
+    "phys reduction"
+   ],
+   "text": "Armour reduces physical damage from hits. It works much better against many small hits than one huge hit. Strength armour pieces give armour. It pairs well with life and capped resistances.",
+   "url": "https://www.poe2wiki.net/wiki/Armour"
+  },
+  {
+   "id": "evasion",
+   "title": "Evasion",
+   "keys": [
+    "evasion",
+    "evade",
+    "evasion rating"
+   ],
+   "text": "Evasion gives you a chance to avoid attack hits completely. Dexterity armour pieces give evasion. It's great against lots of attacks, but you still need life and resistances for the hits that land.",
+   "url": "https://www.poe2wiki.net/wiki/Evasion"
+  },
+  {
+   "id": "block",
+   "title": "Block and shields",
+   "keys": [
+    "block",
+    "shield",
+    "raise shield",
+    "buckler"
+   ],
+   "text": "Shields and bucklers give block chance. A blocked hit is stopped or heavily reduced. Shields also unlock skills like Raise Shield, which lets you hold up your shield to block in front of you."
+  },
+  {
+   "id": "ms",
+   "title": "Movement speed",
+   "keys": [
+    "movement speed",
+    "move speed",
+    "speed boots",
+    "run faster"
+   ],
+   "text": "Movement speed makes you faster everywhere, for clearing and for dodging boss attacks. Boots are the main place to get it, so boots with movement speed are one of the best upgrades in the game."
+  },
+  {
+   "id": "flask",
+   "title": "Flasks",
+   "keys": [
+    "flask",
+    "flasks",
+    "potion",
+    "life flask",
+    "mana flask",
+    "heal"
+   ],
+   "text": "Life and Mana Flasks are your quick heals. They refill as you kill monsters and when you reach checkpoints. Pick up bigger flask bases as you level, since each tier heals a lot more. Glassblower's Baubles add quality to flasks.",
+   "url": "https://www.poe2wiki.net/wiki/Flask"
+  },
+  {
+   "id": "charm",
+   "title": "Charms",
+   "keys": [
+    "charm",
+    "charms",
+    "charm slot"
+   ],
+   "text": "Charms go in charm slots, which come from your belt. They trigger automatically when something happens (for example when you get frozen or stunned) and protect you from it. Pick charms that match what keeps killing you."
+  },
+  {
+   "id": "crafting",
+   "title": "Crafting basics",
+   "keys": [
+    "craft",
+    "crafting",
+    "currency",
+    "orbs",
+    "which orb",
+    "how to craft",
+    "make gear"
+   ],
+   "text": "The basic orbs:\n- **Orb of Transmutation**: plain (white) item becomes magic (blue) with 1 mod.\n- **Orb of Augmentation**: adds a mod to a magic item.\n- **Regal Orb**: magic becomes rare (yellow), keeps its mods and adds 1.\n- **Orb of Alchemy**: plain item becomes rare with 4 mods.\n- **Exalted Orb**: adds a random mod to a rare (up to 6: 3 prefixes and 3 suffixes).\n- **Chaos Orb**: removes 1 random mod from a rare and adds a new one.\n- **Orb of Annulment**: removes 1 random mod.\n- **Divine Orb**: rerolls the numbers on the mods.\n- **Vaal Orb**: corrupts the item with an unpredictable result. A corrupted item can't be changed again.",
+   "more": "Item level decides which mod tiers can roll, so craft on high item level bases. Essences and Omens give more control once you have currency to spare.",
+   "url": "https://www.poe2wiki.net/wiki/Currency"
+  },
+  {
+   "id": "exalt",
+   "title": "Exalted Orb",
+   "keys": [
+    "exalted orb",
+    "exalt",
+    "exalts"
+   ],
+   "text": "An Exalted Orb adds one random mod to a rare item that has room. Rares can have up to 6 mods (3 prefixes and 3 suffixes). Exalted Orbs are also a common trading currency."
+  },
+  {
+   "id": "chaosorb",
+   "title": "Chaos Orb",
+   "keys": [
+    "chaos orb",
+    "chaos orbs"
+   ],
+   "text": "In Path of Exile 2 a Chaos Orb removes one random mod from a rare item and adds a new random mod. It's a gamble, so use it on items where most mods are already good."
+  },
+  {
+   "id": "regal",
+   "title": "Regal Orb",
+   "keys": [
+    "regal orb",
+    "regal"
+   ],
+   "text": "A Regal Orb turns a magic (blue) item into a rare (yellow) one. It keeps the existing mods and adds one more. It's a cheap way to upgrade a nice magic item."
+  },
+  {
+   "id": "alch",
+   "title": "Orb of Alchemy",
+   "keys": [
+    "orb of alchemy",
+    "alchemy",
+    "alch"
+   ],
+   "text": "An Orb of Alchemy turns a plain (white) item into a rare with 4 random mods. It's great for good bases you pick up while levelling."
+  },
+  {
+   "id": "transmute",
+   "title": "Transmutation and Augmentation",
+   "keys": [
+    "transmutation",
+    "transmute",
+    "augmentation",
+    "augment"
+   ],
+   "text": "An Orb of Transmutation turns a plain item magic with 1 mod. An Orb of Augmentation adds a second mod to a magic item. They're the cheapest crafting orbs and great while levelling."
+  },
+  {
+   "id": "annul",
+   "title": "Orb of Annulment",
+   "keys": [
+    "annulment",
+    "annul"
+   ],
+   "text": "An Orb of Annulment removes one random mod from an item. It's risky, because it can remove a good mod, so it's used on expensive crafts when you only have one bad mod."
+  },
+  {
+   "id": "divine",
+   "title": "Divine Orb",
+   "keys": [
+    "divine orb",
+    "divine",
+    "divines"
+   ],
+   "text": "A Divine Orb rerolls the number values of an item's mods without changing which mods it has. It's one of the most valuable currencies and is used a lot for trading."
+  },
+  {
+   "id": "vaal",
+   "title": "Vaal Orb and corruption",
+   "keys": [
+    "vaal orb",
+    "vaal",
+    "corrupt",
+    "corruption",
+    "corrupted"
+   ],
+   "text": "A Vaal Orb corrupts an item. The result can be great, nothing, or bad, and a corrupted item can't be modified with normal currency again. Only use it on items you're okay with ruining."
+  },
+  {
+   "id": "chance",
+   "title": "Orb of Chance",
+   "keys": [
+    "orb of chance",
+    "chance orb",
+    "chancing"
+   ],
+   "text": "An Orb of Chance used on a plain item has a small chance to turn it into a unique version of that base, but it can also destroy the item. People use it on bases whose uniques are valuable."
+  },
+  {
+   "id": "essence",
+   "title": "Essences",
+   "keys": [
+    "essence",
+    "essences"
+   ],
+   "text": "Essences upgrade a magic item to rare and guarantee one specific mod (the essence's type, like life or a resistance). They're a great way to make solid gear with a mod you know you want."
+  },
+  {
+   "id": "omen",
+   "title": "Omens",
+   "keys": [
+    "omen",
+    "omens"
+   ],
+   "text": "Omens change how the next matching currency works, for example making an orb only affect prefixes or suffixes. They're used for controlled crafting once you have currency to spare."
+  },
+  {
+   "id": "quality",
+   "title": "Quality",
+   "keys": [
+    "quality",
+    "armourer's scrap",
+    "whetstone",
+    "etcher",
+    "bauble",
+    "gemcutter"
+   ],
+   "text": "Quality boosts an item up to 20%:\n- **Blacksmith's Whetstone**: weapons, more damage.\n- **Armourer's Scrap**: armour pieces, more defence.\n- **Arcanist's Etcher**: wands, staves, sceptres and foci.\n- **Glassblower's Bauble**: flasks.\n- **Gemcutter's Prism**: gems.\nIt's free power, so always top up the items you keep."
+  },
+  {
+   "id": "runes",
+   "title": "Runes, sockets and Soul Cores",
+   "keys": [
+    "rune",
+    "runes",
+    "socket",
+    "sockets",
+    "soul core",
+    "artificer",
+    "augment socket"
+   ],
+   "text": "Weapons and armour can have augment sockets. Put Runes or Soul Cores in them for extra stats (for example resistance, life or damage). An **Artificer's Orb** adds a socket to an item that has room for one."
+  },
+  {
+   "id": "gems",
+   "title": "Skill and support gems",
+   "keys": [
+    "gem",
+    "gems",
+    "skill gem",
+    "support gem",
+    "uncut",
+    "uncut gem",
+    "gem level",
+    "level gems"
+   ],
+   "text": "Skills come from skill gems, which you get by cutting **Uncut Skill Gems**. Support gems go into a skill's support sockets and change or boost it. Uncut gems also level up gems you already have, so keep your main skill at the highest level your uncut gems allow. **Uncut Spirit Gems** give persistent skills like buffs and auras.",
+   "more": "Each support gem can only be used once across your skills, so spread them out. More support sockets come from Jeweller's Orbs.",
+   "url": "https://www.poe2wiki.net/wiki/Skill_gem"
+  },
+  {
+   "id": "jeweller",
+   "title": "Jeweller's Orbs",
+   "keys": [
+    "jeweller",
+    "jeweler",
+    "support socket",
+    "more sockets",
+    "add socket to gem"
+   ],
+   "text": "Jeweller's Orbs add support sockets to skill gems. There are Lesser, Greater and Perfect versions for each extra socket. Put them on your main skill first."
+  },
+  {
+   "id": "ascend",
+   "title": "Ascendancy and Trials",
+   "keys": [
+    "ascendancy",
+    "ascend",
+    "trial",
+    "trials",
+    "sekhema",
+    "sekhemas",
+    "trial of chaos",
+    "ascendancy points",
+    "labyrinth"
+   ],
+   "text": "You get ascendancy points by completing Trials, like the **Trial of the Sekhemas** and the **Trial of Chaos**. Your first completion picks your ascendancy class. Each completed trial level gives **2 points, up to 8**. Ascendancy passives are some of the strongest in the game, so do them as soon as you can.",
+   "url": "https://www.poe2wiki.net/wiki/Ascendancy_class"
+  },
+  {
+   "id": "atlas",
+   "title": "Atlas and Waystones (endgame)",
+   "keys": [
+    "atlas",
+    "waystone",
+    "waystones",
+    "endgame",
+    "maps",
+    "mapping",
+    "tier",
+    "tower",
+    "tablet",
+    "precursor",
+    "citadel"
+   ],
+   "text": "After the campaign you open the Atlas. Each map is entered with a **Waystone**, and finishing a map unlocks the maps next to it. Waystone tiers go up as you push further. **Towers** let you slot **Precursor Tablets** that buff nearby maps with extra mechanics, and Citadels lead to big bosses.",
+   "more": "Push tiers only when your resistances are capped and you aren't dying. In the endgame, deaths cost you experience. The Atlas page in this app tracks which maps you've done.",
+   "url": "https://www.poe2wiki.net/wiki/Atlas"
+  },
+  {
+   "id": "death",
+   "title": "Dying and experience",
+   "keys": [
+    "death penalty",
+    "lose xp",
+    "lose exp",
+    "die xp",
+    "experience loss",
+    "keep dying"
+   ],
+   "text": "During the campaign dying doesn't cost experience. In the endgame you lose some of your experience progress when you die, so every death slows levelling. If you die a lot, ask me “why do I keep dying?” and I'll check your character."
+  },
+  {
+   "id": "dodge",
+   "title": "Dodge roll",
+   "keys": [
+    "dodge",
+    "dodge roll",
+    "roll"
+   ],
+   "text": "Dodge roll lets you quickly roll away from attacks, and it's your best friend against bosses. Watch for the wind-up of big attacks (glows, ground markers, raised weapons) and roll just before they land."
+  },
+  {
+   "id": "boss",
+   "title": "Boss tips",
+   "keys": [
+    "boss",
+    "bosses",
+    "stuck on boss",
+    "can't beat",
+    "cant beat",
+    "hard boss",
+    "boss fight"
+   ],
+   "text": "Boss checklist:\n- Cap your resistances first. Many boss slams are elemental.\n- Learn the big attacks. The first few tries are for learning, not winning.\n- Use dodge roll on the big wind-ups and don't greedily attack through them.\n- Keep your Life Flask ready, and bring charms for whatever ailment the boss uses.\n- If it's way too hard, level up a little or upgrade your weapon or main skill gem.\nTell me the boss name and I'll look it up too."
+  },
+  {
+   "id": "leveling",
+   "title": "Levelling tips",
+   "keys": [
+    "level up",
+    "leveling",
+    "levelling",
+    "level faster",
+    "campaign",
+    "act tips",
+    "speed up"
+   ],
+   "text": "Levelling tips:\n- Keep your main skill gem at the highest level you can.\n- Upgrade your weapon often. It's the biggest damage boost while levelling.\n- Pick up rares and anything with movement speed, life or resistances.\n- Don't over-explore. Follow the quest markers.\n- Do your Trials for ascendancy points as soon as you can."
+  },
+  {
+   "id": "weaponswap",
+   "title": "Weapon swap and weapon sets",
+   "keys": [
+    "weapon swap",
+    "weapon set",
+    "swap weapons",
+    "second weapon"
+   ],
+   "text": "You have two weapon sets and can swap between them. Skills can be tied to a set, and you can even put some passive points into a specific weapon set so they only apply when you hold it."
+  },
+  {
+   "id": "respec",
+   "title": "Respec passives",
+   "keys": [
+    "respec",
+    "refund",
+    "reset passives",
+    "undo passive",
+    "regret"
+   ],
+   "text": "You can refund passive points for **gold**, so mistakes aren't permanent. Plan bigger changes in the Skill Tree page of this app first, then refund in game."
+  },
+  {
+   "id": "gold",
+   "title": "Gold",
+   "keys": [
+    "gold"
+   ],
+   "text": "Gold drops all the time. You spend it at vendors and on refunding passive points, so don't worry about saving every coin."
+  },
+  {
+   "id": "rarity",
+   "title": "Item rarities",
+   "keys": [
+    "rarity",
+    "white item",
+    "blue item",
+    "yellow item",
+    "magic item",
+    "rare item",
+    "unique item",
+    "normal item",
+    "colors",
+    "colours"
+   ],
+   "text": "Item colours: **white** is normal (no mods), **blue** is magic (up to 2 mods), **yellow** is rare (up to 6 mods), and **brown/orange** is unique (fixed special mods and lore). Rares are what most gear ends up as. Uniques can enable whole builds."
+  },
+  {
+   "id": "ilvl",
+   "title": "Item level",
+   "keys": [
+    "item level",
+    "ilvl",
+    "mod tier",
+    "tiers"
+   ],
+   "text": "Item level is how deep the item dropped. It decides which mod tiers can roll on it. Higher item level bases can get stronger mods, which matters a lot for crafting."
+  },
+  {
+   "id": "trade",
+   "title": "Trading",
+   "keys": [
+    "trade",
+    "trading",
+    "buy items",
+    "sell items",
+    "trade site",
+    "price check"
+   ],
+   "text": "Use the official trade site (pathofexile.com/trade2) to buy and sell. The Currency Exchange lets you swap currencies. The poe.ninja tab in this app shows what's popular and roughly what things cost.",
+   "url": "https://www.pathofexile.com/trade2"
+  },
+  {
+   "id": "filter",
+   "title": "Loot filters",
+   "keys": [
+    "loot filter",
+    "filter",
+    "neversink",
+    "filterblade"
+   ],
+   "text": "A loot filter hides junk and highlights valuable drops. Most players use NeverSink's filter (set it up on filterblade.xyz) and pick it in the game's options. It's one of the best quality-of-life upgrades."
+  },
+  {
+   "id": "attributes",
+   "title": "Attributes",
+   "keys": [
+    "attribute",
+    "attributes",
+    "strength",
+    "dexterity",
+    "intelligence",
+    "str",
+    "dex",
+    "int"
+   ],
+   "text": "Strength, Dexterity and Intelligence unlock gear and gems through their requirements. Strength also gives a bit of life, Dexterity some accuracy, and Intelligence some mana. The small Attribute nodes on the tree let you choose which one you get."
+  },
+  {
+   "id": "crit",
+   "title": "Critical hits",
+   "keys": [
+    "crit",
+    "critical",
+    "critical hit",
+    "crit chance",
+    "crit damage"
+   ],
+   "text": "Critical hits deal extra damage on top of a normal hit. Crit chance decides how often they happen, and the critical damage bonus decides how much more they hit for. Crit builds stack both."
+  },
+  {
+   "id": "ailments",
+   "title": "Ailments",
+   "keys": [
+    "ailment",
+    "ailments",
+    "ignite",
+    "freeze",
+    "shock",
+    "bleed",
+    "poison",
+    "chill",
+    "electrocute"
+   ],
+   "text": "Ailments are status effects: **ignite** burns (fire), **chill/freeze** slows or stops (cold), **shock** makes the target take more damage (lightning), **bleed** is physical damage over time, and **poison** is damage over time from physical or chaos hits. Charms and some resistances help you deal with them."
+  },
+  {
+   "id": "stun",
+   "title": "Stun",
+   "keys": [
+    "stun",
+    "heavy stun",
+    "stunned",
+    "stun buildup"
+   ],
+   "text": "Big hits build up stun on you and on enemies. A full bar causes a heavy stun, which leaves the target helpless for a moment. Stunning bosses is a big damage window, and life plus stun-avoidance stats help you avoid being stunned."
+  },
+  {
+   "id": "minions",
+   "title": "Minions",
+   "keys": [
+    "minion",
+    "minions",
+    "summon",
+    "summoner",
+    "skeleton",
+    "zombie"
+   ],
+   "text": "Permanent minions reserve Spirit, so more Spirit means more or stronger minions. Minion builds put damage and defence into the minions through supports and minion passives on the tree."
+  },
+  {
+   "id": "mechanics",
+   "title": "Endgame mechanics",
+   "keys": [
+    "breach",
+    "delirium",
+    "ritual",
+    "expedition",
+    "league mechanic",
+    "mechanics"
+   ],
+   "text": "The Atlas has extra mechanics like **Breach**, **Delirium**, **Ritual** and **Expedition**. Each has its own rewards and boss fights. Precursor Tablets in Towers add them to nearby maps, so specialise in the ones you enjoy."
+  },
+  {
+   "id": "dps",
+   "title": "What DPS means",
+   "keys": [
+    "dps",
+    "damage per second",
+    "what is dps"
+   ],
+   "text": "DPS means damage per second. Path of Building and poe.ninja show it for your main skill. It's a handy way to compare upgrades, but being alive matters more than a big number."
+  },
+  {
+   "id": "mana",
+   "title": "Mana",
+   "keys": [
+    "mana",
+    "out of mana",
+    "mana regen",
+    "mana cost"
+   ],
+   "text": "Skills cost mana. If you keep running dry, add mana or mana regeneration on gear or passives, use a Mana Flask, or use a cheaper skill or support setup."
+  },
+  {
+   "id": "app",
+   "title": "Using this app",
+   "keys": [
+    "import",
+    "poe.ninja",
+    "update character",
+    "how to import",
+    "link character",
+    "pob code",
+    "path of building"
+   ],
+   "text": "To give me your character, open the **poe.ninja** tab, go to your character, and press **Import** (or **Update** if it's already linked). You can also paste a Path of Building code here. Then ask me “check my gear”. To test an item, hover it in game, press **Ctrl+C**, and paste it in this chat."
+  }
+ ]
+}

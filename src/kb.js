@@ -3,7 +3,7 @@
 // official Path of Exile 2 news from Steam. Read-only web requests; nothing touches the game.
 'use strict';
 
-const UA = 'POE2Companion/1.8 (free fan-made desktop app; contact via GitHub realTrapman859)';
+const UA = 'POE2Companion/1.9 (free fan-made desktop app; contact via GitHub realTrapman859)';
 const WIKI = 'https://www.poe2wiki.net';
 const STEAM_APP = 2694490; // Path of Exile 2
 
@@ -56,4 +56,11 @@ async function news(count = 8) {
   }));
 }
 
-module.exports = { search, news, htmlToText };
+// Larry's knowledge pack: kept on GitHub so it can be updated without a new app version.
+async function pack() {
+  const j = await get('https://raw.githubusercontent.com/realTrapman859/poe2-companion-releases/main/larry.json');
+  if (!j || !Array.isArray(j.topics)) throw new Error('knowledge pack looked wrong');
+  return j;
+}
+
+module.exports = { search, news, pack, htmlToText };
