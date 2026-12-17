@@ -58,6 +58,7 @@ const P = {
   send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
   helm: '<path d="M4 14a8 8 0 0 1 16 0v4h-5l-1-3h-4l-1 3H4z"/><path d="M12 6v5"/>',
+  book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
   atlas: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   import: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
   Other: '<path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/>'
@@ -89,7 +90,8 @@ const THEMES = [
 const ACCENTS = ['', '#D9AE5E', '#4CC3FF', '#E04848', '#8EE04A', '#A97CFF', '#FF8A3D', '#F06CC0'];
 const SITES = {
   mob: { name: 'Mobalytics', home: 'https://mobalytics.gg/poe-2', links: [['Home', 'https://mobalytics.gg/poe-2'], ['Tier list', 'https://mobalytics.gg/poe-2/tier-list'], ['Classes', 'https://mobalytics.gg/poe-2/classes']] },
-  ninja: { name: 'poe.ninja', home: 'https://poe.ninja/poe2/builds', links: [['Builds', 'https://poe.ninja/poe2/builds'], ['Home', 'https://poe.ninja/poe2']] }
+  ninja: { name: 'poe.ninja', home: 'https://poe.ninja/poe2/builds', links: [['Builds', 'https://poe.ninja/poe2/builds'], ['Home', 'https://poe.ninja/poe2']] },
+  db: { name: 'poe2db', home: 'https://poe2db.tw/us/', links: [['Home', 'https://poe2db.tw/us/'], ['Uniques', 'https://poe2db.tw/us/Unique_item'], ['Gems', 'https://poe2db.tw/us/Gem'], ['Passives', 'https://poe2db.tw/us/Passive_Skill_Tree']] }
 };
 
 // ---------- api (real in the app, pretend in a plain browser preview) ----------
@@ -189,7 +191,7 @@ function renderRequired() {
 
 // ---------- sidebar ----------
 function renderSidebar() {
-  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['tree', 'tree', 'Skill Tree'], ['ai', 'spark', 'AI Helper'], ['progress', 'target', 'My Progress'], ['gear', 'helm', 'Gear'], ['atlas', 'atlas', 'Atlas'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
+  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['tree', 'tree', 'Skill Tree'], ['ai', 'spark', 'AI Helper'], ['progress', 'target', 'My Progress'], ['gear', 'helm', 'Gear'], ['atlas', 'atlas', 'Atlas'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
   const n = allBuilds().filter((b) => S.newIds.has(b.id)).length;
   $('#sidebar').innerHTML = items.map(([v, ic, label]) =>
     `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}${label}${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`).join('') +
@@ -200,7 +202,7 @@ function renderSidebar() {
 // ---------- views ----------
 function render() {
   applyTheme(); renderTitle(); renderBanner(); renderSidebar();
-  const web = S.view === 'mob' || S.view === 'ninja';
+  const web = S.view in SITES;
   $('#content').hidden = web;
   $('#content').classList.toggle('flush', S.view === 'tree' || S.view === 'ai' || S.view === 'atlas');
   if (web) ensureSite(S.view);
@@ -217,8 +219,11 @@ function viewBuilds() {
   const all = allBuilds();
   const q = S.q.trim().toLowerCase();
   let list = all.filter((b) => (S.cls === 'All' || b.cls === S.cls || ascClass(b.asc) === S.cls) && (!S.asc || b.asc === S.asc) && (!q || [b.name, b.asc, b.cls, b.skill || '', b.desc || '', ...(b.tags || [])].join(' ').toLowerCase().includes(q)));
-  const cats = [['all', 'All builds'], ['top', 'Top tier'], ['popular', 'Most played'], ['newest', 'Newest'], ['starter', 'League starters'], ['mine', 'Saved by me']];
-  const inCat = (b, k) => k === 'all' || (k === 'top' && b.tier === 'S') || (k === 'newest') || (k === 'popular' && !!popShare(b.asc)) || (k === 'starter' && (b.tags || []).includes('League starter')) || (k === 'mine' && b.mine);
+  const STYLES = S.builds.categories || ['Melee', 'Ranged', 'Caster', 'Minions', 'Traps', 'Totems', 'Levelling'];
+  const styleCount = Object.fromEntries(STYLES.map((st) => [st, list.filter((b) => b.cat === st).length]));
+  if (S.style) list = list.filter((b) => b.cat === S.style);
+  const cats = [['all', 'All builds'], ['top', 'Top tier'], ['popular', 'Most played'], ['guides', 'Community guides'], ['newest', 'Newest'], ['starter', 'League starters'], ['endgame', 'Endgame'], ['budget', 'Budget & SSF'], ['mine', 'Saved by me']];
+  const inCat = (b, k) => k === 'all' || (k === 'top' && b.tier === 'S') || (k === 'newest') || (k === 'popular' && !!popShare(b.asc)) || (k === 'guides' && b.source === 'Community guides') || (k === 'endgame' && (b.tags || []).some((t) => /endgame|bossing/i.test(t))) || (k === 'budget' && (b.tags || []).some((t) => /budget|ssf/i.test(t))) || (k === 'starter' && (b.tags || []).includes('League starter')) || (k === 'mine' && b.mine);
   const counts = Object.fromEntries(cats.map(([k]) => [k, list.filter((b) => inCat(b, k)).length]));
   list = list.filter((b) => inCat(b, S.cat));
   if (S.cat === 'popular') list.sort((a, b) => popShare(b.asc) - popShare(a.asc) || a.name.localeCompare(b.name));
@@ -243,10 +248,13 @@ function viewBuilds() {
     </div>
     ${ASC[S.cls] ? `<div class="chips sub" role="group" aria-label="Ascendancy"><span class="label">Ascendancy</span>
       ${['', ...ASC[S.cls]].map((a) => `<button class="chip small" data-act="asc" data-a="${esc(a)}" aria-pressed="${S.asc === a}">${a || 'All ' + esc(S.cls)}</button>`).join('')}</div>` : ''}
+    <div class="chips sub" role="group" aria-label="Play style"><span class="label">Play style</span>
+      ${['', ...STYLES].map((st) => `<button class="chip small" data-act="style" data-s="${esc(st)}" aria-pressed="${(S.style || '') === st}">${st || 'Any'}${st ? `<span class="c">${styleCount[st]}</span>` : ''}</button>`).join('')}</div>
     <div class="tabs" role="group" aria-label="Category">
       ${cats.map(([k, label]) => `<button class="tab" data-act="cat" data-k="${k}" aria-pressed="${S.cat === k}">${label}<span class="c">${counts[k]}</span></button>`).join('')}
     </div>
-    ${list.length ? `<div class="grid">${list.map((b, i) => card(b, i, c)).join('')}</div>`
+    ${list.length ? `<div class="grid">${list.slice(0, S.buildLimit || 48).map((b, i) => card(b, i, c)).join('')}</div>
+      ${list.length > (S.buildLimit || 48) ? `<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-act="more-builds">Show more (${list.length - (S.buildLimit || 48)} left)</button></div>` : ''}`
       : `<div class="empty">${icon('bookmark')}<div><b>No builds here yet.</b></div><div>${S.cat === 'mine' ? 'Open Mobalytics or poe.ninja and press "Save this build", or use Add build.' : 'Try another class or category.'}</div></div>`}
     <p class="note">${esc(S.builds.note || '')} ${S.builds.source === 'offline' ? '· Offline: showing the built-in list.' : ''}</p>`;
 }
@@ -255,7 +263,7 @@ function card(b, i, c) {
   if (!ITEMS.data) loadItems();
   const isNew = S.newIds.has(b.id), using = c.buildId === b.id;
   return `<article class="card" style="animation-delay:${Math.min(i, 12) * 30}ms">
-    <div class="card-top">${b.tier ? `<span class="badge tier ${b.tier}">${b.tier}-TIER</span>` : ''}
+    <div class="card-top">${b.tier ? `<span class="badge tier ${b.tier}">${b.tier}-TIER</span>` : b.source === 'Community guides' ? '<span class="badge tier B">GUIDE</span>' : ''}
       ${isNew ? '<span class="badge new">NEW</span>' : b.mine ? '<span class="badge mine">SAVED</span>' : ''}
       ${b.skill && gemPic(b.skill, 'card-gem') ? gemPic(b.skill, 'card-gem') : icon(b.cls || ascClass(b.asc) || 'Other', 'i sig')}
       ${popShare(b.asc) ? `<span class="badge pop" title="Share of characters on the poe.ninja ladder">${popShare(b.asc)}% play ${esc(b.asc)}</span>` : ''}</div>
@@ -264,6 +272,7 @@ function card(b, i, c) {
       <div class="muted">${esc(b.cls || ascClass(b.asc) || 'Class: see guide')}${b.asc && b.asc !== b.name ? ' · ' + esc(b.asc) : ''}${b.skill ? ' · <b class="skill-name">' + esc(b.skill) + '</b>' : ''}</div>
       ${b.desc ? `<p class="card-desc">${esc(b.desc)}</p>` : ''}
       ${b.needs ? `<div class="card-needs">Needs: ${esc(b.needs)}</div>` : ''}
+      ${b.cat ? `<div class="card-cat">${esc(b.cat)}${b.author ? ' · by ' + esc(b.author) : ''}</div>` : ''}
       <div class="pills">${(b.tags || []).map((t) => `<span class="pill">${esc(t)}</span>`).join('')}</div>
       <div class="card-actions">
         <button class="btn small" data-act="open-build" data-id="${esc(b.id)}">${icon('ext')} Open guide</button>
@@ -361,7 +370,7 @@ function viewChars() {
 function viewSettings() {
   const s = S.data.settings;
   return `
-    <section class="hero"><div class="sigil">${icon('gear')}</div><div class="grow"><h1 class="h1">Settings</h1><div class="sub">Themes, colors and background updates</div></div></section>
+    <section class="hero"><div class="sigil">${icon('gear')}</div><div class="grow"><h1 class="h1">Settings</h1><div class="sub">Themes, text size, overlay and updates</div></div></section>
     <div class="stack">
       <section class="panel"><div class="label">Theme</div>
         <div class="themes">${THEMES.map((t) => `<button class="theme" data-act="theme" data-t="${t.id}" aria-pressed="${s.theme === t.id}">
@@ -371,6 +380,21 @@ function viewSettings() {
       <section class="panel"><div class="label">Accent color</div>
         <div class="swatches">${ACCENTS.map((a) => `<button class="swatch" data-act="accent" data-a="${a}" aria-pressed="${(s.accent || '') === a}" aria-label="${a || 'Theme default'}" style="background:${a || 'linear-gradient(135deg, var(--panel2) 50%, var(--line2) 50%)'}"></button>`).join('')}
           <label class="row muted" style="margin-left:8px">Custom <input type="color" data-chg="accent" value="${s.accent || '#D9AE5E'}" style="width:40px;height:34px;border:0;background:none"></label></div>
+      </section>
+      <section class="panel"><div class="label">Text and app size</div>
+        <div class="row"><span class="muted">A</span><input type="range" class="grow" min="0.8" max="1.5" step="0.05" value="${s.zoom || 1}" data-zoom aria-label="Text and app size"><span style="font-size:20px">A</span><b style="min-width:52px;text-align:right" id="zoom-val">${Math.round((s.zoom || 1) * 100)}%</b>
+          <button class="btn small ghost" data-act="zoom-reset">Reset</button></div>
+        <p class="muted" style="margin:0;font-size:13px">Makes all text, buttons and the skill tree and Atlas names bigger or smaller.</p>
+      </section>
+      <section class="panel"><div class="label">Overlay</div>
+        <label class="toggle"><input type="checkbox" data-chg="overlay-on" ${(s.overlay || {}).enabled ? 'checked' : ''}><span><b>Overlay hotkey</b><br><span class="muted">Press your key to pop the app up on top of your screen, press it again to hide it. It only shows and hides this window: it never reads or touches the game, so it stays ban-safe. Play the game in <b>Windowed Fullscreen</b> so the overlay can show on top.</span></span></label>
+        <div class="row wrap">
+          <span class="muted">Hotkey</span>
+          <button class="btn ${S.recKey ? 'primary' : ''}" data-act="overlay-key" style="min-width:170px">${S.recKey ? 'Press keys…' : esc((s.overlay || {}).key || 'Alt+Q')}</button>
+          <span class="muted" style="font-size:12.5px">Use a modifier, like Alt+Q or Ctrl+Shift+O, so it doesn't clash with game keys.</span>
+        </div>
+        <div class="row"><span class="muted" style="min-width:110px">See-through</span><input type="range" class="grow" min="0.5" max="1" step="0.05" value="${(s.overlay || {}).opacity || 0.95}" data-overlay-opacity aria-label="Overlay see-through"><b style="min-width:52px;text-align:right" id="ov-val">${Math.round(((s.overlay || {}).opacity || 0.95) * 100)}%</b></div>
+        ${S.overlayMsg ? `<div class="${S.overlayMsg.ok ? 'muted' : 'msg-err'}">${esc(S.overlayMsg.text)}</div>` : ''}
       </section>
       <section class="panel"><div class="label">Updates</div>
         <label class="toggle"><input type="checkbox" data-chg="tray" ${s.tray ? 'checked' : ''}><span><b>Background mode</b><br><span class="muted">Keeps a small tray icon running and checks for new builds every few hours, even when the window is closed. Starts with Windows.</span></span></label>
@@ -484,10 +508,11 @@ async function mountTree() {
     T.loading = false;
     T.view = new TreeView(T.data, T.sprite, {
       onChange: (sets) => { saveChar({ passives: sets }); refreshTreeSide(); },
-      onHover: (n, x, y) => showTip(n, x, y)
+      onHover: (n, x, y) => showTip(n, x, y),
+      onChoose: (n, done) => chooseOption(n, done)
     });
     const c0 = cur();
-    T.view.setCharacter({ cls: c0.cls || 'Ranger', asc: c0.asc, taken: (c0.passives || {}).taken, planned: (c0.passives || {}).planned });
+    T.view.setCharacter({ cls: c0.cls || 'Ranger', asc: c0.asc, taken: (c0.passives || {}).taken, planned: (c0.passives || {}).planned, choices: (c0.passives || {}).choices });
     if (S.view === 'tree') render();
     return;
   }
@@ -495,7 +520,7 @@ async function mountTree() {
   host.innerHTML = ''; host.appendChild(T.view.canvas);
   T.view.setColors(themeColors());
   T.view.setMode(S.treeMode);
-  T.view.setCharacter({ cls: c.cls || 'Ranger', asc: c.asc, taken: (c.passives || {}).taken, planned: (c.passives || {}).planned });
+  T.view.setCharacter({ cls: c.cls || 'Ranger', asc: c.asc, taken: (c.passives || {}).taken, planned: (c.passives || {}).planned, choices: (c.passives || {}).choices });
   T.view.resize();
   if (S.treeQ) S.treeCount = T.view.setSearch(S.treeQ);
 }
@@ -506,12 +531,26 @@ function refreshTreeSide() {
   const tmp = document.createElement('div'); tmp.innerHTML = viewTree();
   side.replaceWith(tmp.querySelector('.tree-side'));
 }
+// "Select one option to allocate", like the game
+function chooseOption(n, done) {
+  const icons = T.data.icons;
+  modal(`<h2 class="h1" style="font-size:22px">${esc(n.name)}</h2>
+    <p class="muted" style="margin:0 0 10px;font-style:italic">Select one option to allocate</p>
+    <div class="stack" style="gap:8px">${n.opts.map((o, i) => `<button class="opt-row" data-act="tree-opt" data-i="${i}">
+      <span class="opt-n">${i + 1}</span><span class="grow"><b>${esc(o[0])}</b><span class="opt-s">${esc(o[1]).replace(/\n/g, '<br>')}</span></span></button>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><div class="grow"></div><button class="btn ghost" data-act="tree-opt" data-i="-1">Cancel</button></div>`);
+  T.optDone = (i) => { closeModal(); done(i < 0 ? null : n.opts[i][2] || i + 1); };
+}
 function showTip(n, x, y) {
   const tip = document.getElementById('tree-tip'); if (!tip) return;
   if (!n) { tip.hidden = true; return; }
   const kind = ['Passive', 'Notable', 'Keystone', 'Jewel socket', 'Class start', 'Ascendancy', 'Attribute'][n.t] || 'Passive';
   const st = T.view.taken.has(n.id) ? 'Taken' : T.view.planned.has(n.id) ? 'Planned' : '';
-  tip.innerHTML = `<div class="tt-h"><b>${esc(n.t === 4 ? (cur().cls || 'Start') : n.name)}</b><span>${kind}${n.asc ? ' · ' + esc(n.asc) : ''}${st ? ' · ' + st : ''}</span></div>${n.stats ? `<div class="tt-b">${esc(n.stats).replace(/\n/g, '<br>')}</div>` : ''}`;
+  const chosen = T.view.choices[n.id], opt = chosen && n.opts.find((o, i) => (o[2] || i + 1) === chosen);
+  tip.innerHTML = `<div class="tt-h"><b>${esc(n.t === 4 ? (cur().cls || 'Start') : n.t === 5 ? n.asc : n.name)}</b><span>${kind}${n.asc && n.t !== 5 ? ' · ' + esc(n.asc) : ''}${st ? ' · ' + st : ''}</span></div>
+    ${n.stats ? `<div class="tt-b">${esc(n.stats).replace(/\n/g, '<br>')}</div>` : ''}
+    ${n.opts.length ? `<div class="tt-o">${opt ? `<div class="tt-chosen">Chosen: <b>${esc(opt[0])}</b><br>${esc(opt[1]).replace(/\n/g, '<br>')}</div>` : `<i>Select one option to allocate:</i>${n.opts.map((o, i) => `<div><span class="opt-n sm">${i + 1}</span> <b>${esc(o[0])}</b>${o[1] ? ': ' + esc(o[1]).replace(/\n/g, ' ') : ''}</div>`).join('')}`}</div>` : ''}
+    ${n.lore ? `<div class="tt-lore">${esc(n.lore).replace(/\n/g, '<br>')}</div>` : ''}`;
   tip.hidden = false;
   const page = document.querySelector('.tree-page').getBoundingClientRect();
   let left = x - page.left + 18, top = y - page.top + 18;
@@ -739,11 +778,13 @@ async function importFromSite(k) {
   const wv = webOf(k);
   let url = ''; try { url = wv ? wv.getURL() : ''; } catch (_) {}
   const source = ninjaSource(url);
+  const linked = linkedChar(url);
   const code = await readCodeFromSite(k);
   if (!code) { importModal({ source, note: k === 'ninja' ? "I couldn't read the code on this page. Open a character page, press poe.ninja's copy button next to <b>Import code for Path of Building</b>, then press <b>Paste from clipboard</b>." : "Press the site's Path of Building export / copy button, then press <b>Paste from clipboard</b>." }); return; }
   try {
-    const r = await importCode(code, { source });
-    toast(`Imported ${cur().name}: level ${r.parsed.level} ${r.parsed.asc || r.parsed.cls}, ${r.parsed.taken.length} passives, ${r.parsed.gear.length} items.`);
+    const r = await importCode(code, { source, targetId: linked ? linked.id : null });
+    importButton(k);
+    toast(`${linked ? 'Updated' : 'Imported'} ${cur().name}: level ${r.parsed.level} ${r.parsed.asc || r.parsed.cls}, ${r.parsed.taken.length} passives, ${r.parsed.gear.length} items.`);
     S.view = 'gear'; render();
   } catch (e) { toast('Import failed: ' + e.message, true); }
 }
@@ -805,6 +846,9 @@ const gemPic = (name, cls = '') => { const g = ITEMS.data && ITEMS.data.gems; co
 async function loadItems() {
   if (ITEMS.data || ITEMS.loading) return; ITEMS.loading = true;
   try { ITEMS.data = await bridge.getItems(); } catch (_) { ITEMS.data = { bases: {}, uniques: {}, gems: {} }; }
+  // a stand-in picture per item type, for items the game files have no picture for yet
+  ITEMS.classPic = {};
+  for (const b of Object.values(ITEMS.data.bases)) if (b.i && !ITEMS.classPic[b.c]) ITEMS.classPic[b.c] = [b.i, b.w, b.h];
   ITEMS.loading = false; if (S.view === 'gear' || S.view === 'builds') render();
 }
 // The base type of an item: rare/unique lines give it, magic and normal names hold it inside.
@@ -861,7 +905,9 @@ function itemProps(it) {
   if (lvl) req.push(`Level <b>${lvl}</b>`);
   if (b && b.r && it.rarity !== 'UNIQUE') { if (b.r.s) req.push(`<b>${b.r.s}</b> Str`); if (b.r.d) req.push(`<b>${b.r.d}</b> Dex`); if (b.r.n) req.push(`<b>${b.r.n}</b> Int`); }
   const U = it.rarity === 'UNIQUE' ? ((ITEMS.data || {}).uniques || {})[it.name] : null;
-  return { baseName, cls: b ? b.c : '', props: out, flask, req, icon: (U && U.i) || (b && b.i) || '', lore: U && U.f, w: (U || b || {}).w || 1, h: (U || b || {}).h || 1 };
+  const slotCls = { Helmet: 'Helmet', 'Body Armour': 'Body Armour', Gloves: 'Gloves', Boots: 'Boots', Belt: 'Belt', Amulet: 'Amulet', 'Ring 1': 'Ring', 'Ring 2': 'Ring', 'Ring 3': 'Ring', 'Flask 1': 'Flask', 'Flask 2': 'Flask', 'Charm 1': 'Charm', 'Charm 2': 'Charm', 'Charm 3': 'Charm' }[it.slot];
+  const stand = (ITEMS.classPic || {})[(b && b.c) || slotCls] || [];
+  return { baseName, cls: b ? b.c : slotCls || '', props: out, flask, req, icon: (U && U.i) || (b && b.i) || stand[0] || '', lore: U && U.f, w: (U || b || {}).w || stand[1] || 1, h: (U || b || {}).h || stand[2] || 1 };
 }
 const itemPic = (info, cls = '') => info.icon ? `<img class="ipic ${cls}" src="items/${esc(info.icon)}" alt="" loading="lazy" draggable="false">` : '';
 function itemCard(it, compact) {
@@ -912,7 +958,8 @@ function viewGear() {
         ${sel ? itemCard(sel) : ''}
       </section>
       <div class="stack gear-right">
-        <section class="panel">${statsHtml || '<p class="muted" style="margin:0">No stats in this code.</p>'}</section>
+        <section class="panel">${statsHtml || '<p class="muted" style="margin:0">No stats in this code.</p>'}
+          ${statsHtml ? '<p class="muted" style="margin:10px 0 0;font-size:12px">Stats are worked out by Path of Building from your poe.ninja page, so a few can differ a little from the game (for example buffs that are only on in fights).</p>' : ''}</section>
         <section class="panel"><div class="label">Main skills</div>
           ${mains.map((m) => `<div class="skill">${gemPic(m.main.name)}<b>${esc(m.main.name)}</b><span class="muted"> Lv ${m.main.level}${m.main.quality ? ' · Q' + m.main.quality : ''}</span>${m.sup.length ? `<div class="sups">${m.sup.map((x) => `<span class="pill sup">${gemPic(x.name, 'small')}${esc(x.name)}</span>`).join('')}</div>` : ''}</div>`).join('') || '<p class="muted" style="margin:0">No skills in this code.</p>'}
         </section>
@@ -1038,7 +1085,7 @@ function buildSites() {
         <button class="btn icon ghost" data-act="web-reload" data-s="${k}" aria-label="Reload page">${icon('refresh')}</button>
         ${s.links.map(([n, u]) => `<button class="btn small ghost" data-act="web-go" data-s="${k}" data-u="${u}">${n}</button>`).join('')}
         <div class="url" id="url-${k}">${s.home}</div>
-        <button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button>
+        <span id="imp-${k}"><button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button></span>
         <button class="btn small" data-act="web-save" data-s="${k}">${icon('bookmark')} Save this build</button>
         <button class="btn small ghost icon" data-act="web-ext" data-s="${k}" aria-label="Open in your browser">${icon('ext')}</button>
       </div>
@@ -1056,10 +1103,23 @@ function ensureSite(k) {
   wv.id = 'wv-' + k; wv.setAttribute('partition', 'persist:web'); wv.setAttribute('src', pendingUrl[k] || SITES[k].home);
   wv.setAttribute('webpreferences', 'backgroundThrottling=yes, spellcheck=no');
   wrap.innerHTML = ''; wrap.appendChild(wv);
-  const upd = () => { const u = document.getElementById('url-' + k); try { if (u) u.textContent = wv.getURL(); } catch (_) {} };
+  const upd = () => { const u = document.getElementById('url-' + k); try { if (u) u.textContent = wv.getURL(); } catch (_) {} importButton(k); };
   wv.addEventListener('did-navigate', upd);
   wv.addEventListener('did-navigate-in-page', upd);
   wv.addEventListener('did-fail-load', (e) => { if (e.errorCode !== -3 && e.isMainFrame) toast(`${SITES[k].name} didn't load (${e.errorDescription}). Press reload.`, true); });
+}
+// On a page of a character you already brought in, the button says "Update <name>" and updates that one.
+function linkedChar(url) {
+  const src = ninjaSource(url); if (!src) return null;
+  return S.data.characters.find((c) => c.imported && c.imported.source && c.imported.source.url && c.imported.source.url.toLowerCase() === src.url.toLowerCase()) || null;
+}
+function importButton(k) {
+  const box = document.getElementById('imp-' + k); if (!box) return;
+  let url = ''; try { url = webOf(k) ? webOf(k).getURL() : ''; } catch (_) {}
+  const c = linkedChar(url);
+  box.innerHTML = c
+    ? `<button class="btn small primary" data-act="web-import" data-s="${k}" title="Update ${esc(c.name)} with what this page shows now">${icon('refresh')} Update ${esc(c.name)}</button>`
+    : `<button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button>`;
 }
 function safeLoad(wv, url) { try { const p = wv.loadURL(url); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
 function webOf(k) { return document.getElementById('wv-' + k); }
@@ -1157,14 +1217,14 @@ const ACTIONS = {
     save({ characters: rest }); if (S.data.settings.activeChar === c.id) saveSettings({ activeChar: rest[0].id }); render();
   },
   refresh,
-  cls: (el) => { S.cls = el.dataset.c; S.asc = ''; render(); },
-  asc: (el) => { S.asc = el.dataset.a; render(); },
-  cat: (el) => { S.cat = el.dataset.k; render(); },
+  cls: (el) => { S.cls = el.dataset.c; S.asc = ''; S.buildLimit = 48; render(); },
+  asc: (el) => { S.asc = el.dataset.a; S.buildLimit = 48; render(); },
+  cat: (el) => { S.cat = el.dataset.k; S.buildLimit = 48; render(); },
   band: (el) => { S.band = +el.dataset.i; render(); },
   'add-build': () => buildModal(),
   'open-build': (el) => {
     const b = findBuild(el.dataset.id); if (!b || !b.url) return toast('This build has no link.', true);
-    if (/mobalytics\.gg/.test(b.url)) openSite('mob', b.url); else if (/poe\.ninja/.test(b.url)) openSite('ninja', b.url); else bridge.openExternal(b.url);
+    if (/mobalytics\.gg/.test(b.url)) openSite('mob', b.url); else if (/poe\.ninja/.test(b.url)) openSite('ninja', b.url); else if (/poe2db\.tw/.test(b.url)) openSite('db', b.url); else bridge.openExternal(b.url);
   },
   'use-build': (el) => {
     const b = findBuild(el.dataset.id);
@@ -1213,7 +1273,12 @@ const ACTIONS = {
   'import-open': () => importModal({}),
   'paste-code': async () => { const t = await bridge.readClipboard(); const ta = document.querySelector('[data-form="import"] textarea'); if (ta) ta.value = (t || '').trim(); if (!t) toast('The clipboard is empty.', true); },
   'sync-char': (el) => syncChar(S.data.characters.find((c) => c.id === el.dataset.id)),
+  'zoom-reset': () => { saveSettings({ zoom: 1 }); bridge.setZoom && bridge.setZoom(1); render(); },
+  'overlay-key': () => { S.recKey = !S.recKey; render(); },
+  'style': (el) => { S.style = el.dataset.s; S.buildLimit = 48; render(); },
+  'more-builds': () => { S.buildLimit = (S.buildLimit || 48) + 48; render(); },
   'gear-sel': (el) => { S.gearSel = el.dataset.s; render(); },
+  'tree-opt': (el) => { T.optDone && T.optDone(+el.dataset.i); T.optDone = null; },
   'atlas-match': () => { AT.match = !AT.match; refreshAtlasSide(); },
   'atlas-edit': () => { AT.editing = !AT.editing; AT.view && AT.view.setEditing(AT.editing); refreshAtlasSide(); },
   'atlas-bg': async () => {
@@ -1307,7 +1372,40 @@ document.addEventListener('mouseover', (e) => {
   let top = box.top - host.top; if (box.top + th > window.innerHeight - 10) top = Math.max(0, window.innerHeight - 10 - th - host.top);
   tip.style.left = Math.max(0, left) + 'px'; tip.style.top = top + 'px';
 });
+async function applyOverlay() {
+  if (!bridge.overlay) return;
+  const o = S.data.settings.overlay || {};
+  await new Promise((res) => setTimeout(res, 200)); // let the setting save first
+  const r = await bridge.overlay.apply();
+  S.overlayMsg = !o.enabled ? null : r && r.ok ? { ok: true, text: `Press ${o.key} anywhere to show or hide the app. Closing the window keeps it in the tray while this is on.` } : { ok: false, text: `${o.key} could not be used, another app may already use it. Try a different key.` };
+  if (S.view === 'settings') render();
+}
+// Record a hotkey: the next key press with a modifier becomes the overlay key.
+document.addEventListener('keydown', (e) => {
+  if (!S.recKey && S.overlay && e.key === 'Escape' && !document.querySelector('.modal')) { bridge.overlay.hide(); return; }
+  if (!S.recKey) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.key === 'Escape') { S.recKey = false; render(); return; }
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+  const mods = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift'].filter(Boolean);
+  const keyName = e.code.startsWith('Key') ? e.code.slice(3) : e.code.startsWith('Digit') ? e.code.slice(5) : /^F\d+$/.test(e.key) ? e.key : { Backquote: '`', Space: 'Space', Tab: 'Tab', Home: 'Home', End: 'End', Insert: 'Insert', PageUp: 'PageUp', PageDown: 'PageDown' }[e.code];
+  if (!keyName || (!mods.length && !/^F\d+$/.test(keyName))) { toast('Use a modifier like Alt or Ctrl with a letter, or an F key.', true); return; }
+  const key = [...mods, keyName].join('+');
+  S.recKey = false;
+  saveSettings({ overlay: { opacity: 0.95, ...(S.data.settings.overlay || {}), key, enabled: true } });
+  applyOverlay();
+}, true);
 document.addEventListener('input', (e) => {
+  if (e.target.dataset && e.target.dataset.zoom != null) {
+    const f = +e.target.value; const v = document.getElementById('zoom-val'); if (v) v.textContent = Math.round(f * 100) + '%';
+    clearTimeout(S.zoomT); S.zoomT = setTimeout(() => { saveSettings({ zoom: f }); bridge.setZoom && bridge.setZoom(f); }, 250);
+    return;
+  }
+  if (e.target.dataset && e.target.dataset.overlayOpacity != null) {
+    const f = +e.target.value; const v = document.getElementById('ov-val'); if (v) v.textContent = Math.round(f * 100) + '%';
+    clearTimeout(S.ovT); S.ovT = setTimeout(() => { saveSettings({ overlay: { key: 'Alt+Q', ...(S.data.settings.overlay || {}), opacity: f } }); applyOverlay(); }, 250);
+    return;
+  }
   const bk = e.target.dataset && e.target.dataset.atlasBg;
   if (bk && AT.view && AT.view.bgOpts) {
     AT.view.bgOpts[bk] = +e.target.value; AT.view.dirty = true;
@@ -1338,6 +1436,7 @@ document.addEventListener('change', (e) => {
   if (k === 'step') { saveChar({ tree: c.tree.map((s, i) => (i === +t.dataset.i ? { ...s, done: t.checked } : s)) }); render(); }
   if (k === 'gear') { saveChar({ gear: c.gear.map((g, i) => (i === +t.dataset.i ? { ...g, done: t.checked } : g)) }); render(); }
   if (k === 'notes') saveChar({ notes: t.value });
+  if (k === 'overlay-on') { saveSettings({ overlay: { key: 'Alt+Q', opacity: 0.95, ...(S.data.settings.overlay || {}), enabled: t.checked } }); applyOverlay(); return; }
   if (k === 'tray') { saveSettings({ tray: t.checked }); toast(t.checked ? 'Background mode on.' : 'Background mode off.'); }
   if (k === 'accent') { saveSettings({ accent: t.value }); render(); }
   if (k === 'tree-asc') { saveChar({ asc: t.value }); render(); }
@@ -1408,6 +1507,7 @@ function loadFonts() {}
   bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
   if (bridge.onSmokeView) bridge.onSmokeView((v) => { S.view = v; render(); });
+  if (bridge.overlay) bridge.overlay.onState((on) => { S.overlay = on; document.body.classList.toggle('overlay-mode', on); });
   try { A.saved = await bridge.ai.saved(); A.gpt = await bridge.ai.gptStatus(); } catch (_) {}
   bridge.ai.onChunk(({ id, text }) => {
     if (id !== A.busy) return;

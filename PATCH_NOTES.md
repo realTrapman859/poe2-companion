@@ -1,4 +1,18 @@
-# POE2 Companion — v1.6.0
+# POE2 Companion — v1.7.0
+
+- **Skill tree looks like the game.** Game node frames and icons, bigger nodes, dark paths that light up gold where you have points, blue for your plan, and a glow along the path to any node you hover. It no longer follows the app theme.
+  - Your ascendancy sits in the middle on its real portrait art inside the game's ring, in the right layout (nothing floating to the side).
+  - Fixed jumbled names: choice nodes like Master at Arms' Warband now show the right nodes for your choice, and names never draw on top of each other.
+  - Nodes with options ("Select one option to allocate") ask which one you want, like in the game. Tooltips show the exact game text, the options, and the node's lore.
+- **Text size slider** in Settings makes all text and buttons bigger or smaller (80%-150%).
+- **Overlay hotkey** in Settings: pick a key (like Alt+Q) to pop the app on top of your screen and press it again to hide it. It never touches the game. Play in Windowed Fullscreen. Escape also hides it.
+- **poe.ninja tab:** on a character you already brought in, the button now says **Update <name>** and updates that character.
+- **Gear:** items the game files have no picture for now show a picture of their item type. A note explains that stats come from Path of Building.
+- **Builds: 356 builds** (was 50) across all 26 ascendancies: tier-list picks plus community guides from poebuilds.cc and metabot.gg, each linking to its guide. New **Play style** filter (Melee, Ranged, Caster, Minions, Traps, Totems, Levelling) and tabs for Community guides, Endgame and Budget & SSF. Shows 48 at a time with Show more.
+- **New poe2db tab** next to Mobalytics and poe.ninja.
+- Long text now wraps instead of being cut off, and side panels scroll.
+
+# v1.6.0
 
 - **Gear looks like the game.** Every item now shows its real picture from the game files, in the slots and in the tooltip.
   - Tooltips are laid out like the game: item type, quality, physical damage, critical hit chance, attacks per second, armour/evasion/energy shield, flask recovery and charges, requirements, runes, implicits, mods, corrupted, and the unique's lore text.

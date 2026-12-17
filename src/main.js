@@ -1,7 +1,7 @@
 // POE2 Companion — main process.
 // Ban safety: this app never reads game memory, never reads or writes game files (not even Client.txt),
 // never sends key presses and never injects anything. It is a separate window, like a web browser.
-const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, Notification, safeStorage, clipboard, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, Notification, safeStorage, clipboard, dialog, globalShortcut } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { Store } = require('./store');
@@ -78,7 +78,7 @@ function createWindow() {
   // Links that open new windows go to the normal browser.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.on('close', (e) => {
-    if (!quitting && store.get().settings.tray) { e.preventDefault(); win.hide(); }
+    if (!quitting && keepAlive()) { e.preventDefault(); win.hide(); setOverlayLook(false); }
   });
 }
 
@@ -97,9 +97,43 @@ app.on('web-contents-created', (_e, contents) => {
 
 function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); }
 
+// ---------- overlay: a hotkey shows the app on top of everything, press again to hide ----------
+// It only shows and hides this window. It never reads, touches or talks to the game.
+let overlayKey = null, overlayOn = false;
+const keepAlive = () => { const st = store.get().settings; return !!(st.tray || (st.overlay && st.overlay.enabled)); };
+function setOverlayLook(on) {
+  if (!win || win.isDestroyed()) return;
+  const o = store.get().settings.overlay || {};
+  overlayOn = on;
+  win.setAlwaysOnTop(on, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(on, { visibleOnFullScreen: true });
+  win.setOpacity(on ? Math.min(1, Math.max(0.3, o.opacity || 0.95)) : 1);
+  send('overlay:state', on);
+}
+function toggleOverlay() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isVisible() && !win.isMinimized() && overlayOn) { win.hide(); setOverlayLook(false); return; }
+  setOverlayLook(true);
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+}
+function applyOverlay() {
+  const o = store.get().settings.overlay || {};
+  if (overlayKey) { try { globalShortcut.unregister(overlayKey); } catch (_) {} overlayKey = null; }
+  if (!o.enabled || !o.key) { setOverlayLook(false); return { ok: true }; }
+  let ok = false;
+  try { ok = globalShortcut.register(o.key, toggleOverlay); } catch (e) { ok = false; }
+  if (ok) overlayKey = o.key;
+  log('overlay hotkey ' + o.key + (ok ? ' set' : ' could not be set'));
+  return { ok, key: o.key };
+}
+ipcMain.handle('overlay:apply', () => applyOverlay());
+ipcMain.handle('overlay:hide', () => { if (win) { win.hide(); setOverlayLook(false); } return true; });
+ipcMain.handle('ui:zoom', (_e, f) => { if (win) win.webContents.setZoomFactor(Math.min(1.6, Math.max(0.7, +f || 1))); return true; });
+
 // ---------- tray / background mode ----------
 function applyTray() {
-  const on = !!store.get().settings.tray;
+  const on = keepAlive();
   if (on && !tray) {
     const img = nativeImage.createFromPath(path.join(__dirname, '..', 'renderer', 'assets', 'icon.png')).resize({ width: 16, height: 16 });
     tray = new Tray(img);
@@ -115,7 +149,7 @@ function applyTray() {
   } else if (!on && tray) {
     tray.destroy(); tray = null; clearInterval(bgTimer); bgTimer = null;
   }
-  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] });
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!store.get().settings.tray, args: ['--hidden'] });
 }
 
 async function backgroundCheck(manual) {
@@ -187,7 +221,7 @@ ipcMain.handle('store:set', (_e, patch) => {
       const [bar, sym] = THEME_BAR[patch.settings.theme] || THEME_BAR.ember;
       try { win.setTitleBarOverlay({ color: bar, symbolColor: sym, height: 44 }); win.setBackgroundColor(bar); } catch (_) {}
     }
-    if (patch.settings.tray !== before.tray) applyTray();
+    if (patch.settings.tray !== before.tray || JSON.stringify(patch.settings.overlay) !== JSON.stringify(before.overlay)) applyTray();
   }
   return data;
 });
@@ -309,10 +343,12 @@ if (!app.requestSingleInstanceLock()) {
     store = new Store(app.getPath('userData'));
     createWindow();
     if (process.argv.includes('--hidden') && store.get().settings.tray) win.once('ready-to-show', () => win.hide());
-    if (!SMOKE) { setupUpdater(); applyTray(); }
+    if (!SMOKE) { setupUpdater(); applyTray(); applyOverlay(); }
+    win.webContents.on('did-finish-load', () => { const z = +store.get().settings.zoom || 1; win.webContents.setZoomFactor(z); });
     // Check for an app update a moment after opening (shows "Update available" if one is waiting).
     if (!SMOKE) win.webContents.once('did-finish-load', () => setTimeout(checkForAppUpdate, 1500));
   });
   app.on('before-quit', () => { quitting = true; });
-  app.on('window-all-closed', () => { if (!store || !store.get().settings.tray) app.quit(); });
+  app.on('window-all-closed', () => { if (!store || !keepAlive()) app.quit(); });
+  app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (_) {} });
 }

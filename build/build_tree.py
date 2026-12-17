@@ -30,9 +30,11 @@ for k, n in nodes.items():
     if k in skip: continue
     x, y, _, _ = pos[k]
     stats = n.get('stats') or []
-    if n.get('isAttribute') and n.get('options'):
-        stats = ['Choose one: ' + ', '.join(o['name'] for o in n['options'])]
-    out_nodes[k] = [round(x), round(y), ntype(n), n['name'], '\n'.join(stats), icon_of(n['icon']), n.get('ascendancyName') or '']
+    opts = [[o.get('name', ''), '\n'.join(o.get('stats') or []), o.get('effectId') or 0, icon_of(o.get('icon') or '')] for o in (n.get('options') if isinstance(n.get('options'), list) else [])]
+    flags = (1 if n.get('isMultipleChoice') else 0) | (2 if n.get('isMultipleChoiceOption') else 0) | (4 if n.get('isMultipleChoiceVariant') else 0)
+    vr = n.get('variantRequirement') or {}
+    variant = [vr['nodeId'], vr.get('effectId') or 0] if vr.get('nodeId') else 0
+    out_nodes[k] = [round(x), round(y), ntype(n), n['name'], '\n'.join(stats), icon_of(n['icon']), n.get('ascendancyName') or '', n.get('flavourText') or '', opts, flags, variant]
 edges, seen = [], set()
 for k, n in nodes.items():
     if k in skip: continue
@@ -58,10 +60,9 @@ for k, n in nodes.items():
         edges.append(e)
 # The game shows the chosen ascendancy in the empty circle in the middle of the tree: move each one there.
 shift = {}
-for name in set(v[6] for v in out_nodes.values() if v[6]):
-    pts = [v for v in out_nodes.values() if v[6] == name]
-    cx = (min(v[0] for v in pts) + max(v[0] for v in pts)) / 2; cy = (min(v[1] for v in pts) + max(v[1] for v in pts)) / 2
-    shift[name] = (round(cx), round(cy))
+for c in d['classes']:
+    for a in c['ascendancies']:
+        shift[a['name']] = (round(a['background']['x']), round(a['background']['y']))
 for v in out_nodes.values():
     if v[6]: v[0] -= shift[v[6]][0]; v[1] -= shift[v[6]][1]
 for e in edges:
@@ -73,9 +74,12 @@ for c in d['classes']:
     asc = []
     for a in c['ascendancies']:
         st = next((k for k, n in nodes.items() if n.get('isAscendancyStart') and n.get('ascendancyName') == a['name']), None)
-        asc.append({'name': a['name'], 'start': int(st) if st else None})
-    classes.append({'name': c['name'], 'start': int(start), 'asc': asc})
+        asc.append({'name': a['name'], 'start': int(st) if st else None, 'art': a['background']['image']})
+    classes.append({'name': c['name'], 'start': int(start), 'asc': asc, 'art': c['background']['image']})
 data = {'version': '1.0', 'source': 'Path of Building (PoE2) tree data, from GGG passive tree export', 'bounds': [d['min_x'], d['min_y'], d['max_x'], d['max_y']],
-        'classes': classes, 'nodes': out_nodes, 'edges': edges, 'icons': icons}
+        'classes': classes, 'nodes': out_nodes, 'edges': edges, 'icons': icons,
+        # art: class/ascendancy portraits (renderer/tree/background-<class>.webp, half size) and node frames
+        'art': {k: v for f, sc in d['spriteCoords'].items() if f.startswith('background-') and f != 'background.webp' for k, v in ((kk, {'file': f, 'x': vv['x'] // 2, 'y': vv['y'] // 2, 'w': vv['w'] // 2, 'h': vv['h'] // 2}) for kk, vv in sc.items())},
+        'frames': d['spriteCoords']['frame.webp'], 'ring': d['spriteCoords']['group-background.webp']}
 json.dump(data, open(sys.argv[1], 'w'), separators=(',', ':'))
 print(len(out_nodes), 'nodes', len(edges), 'edges', len(icons), 'icons')
