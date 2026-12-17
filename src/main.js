@@ -332,7 +332,10 @@ ipcMain.handle('atlas:get', () => {
 });
 let treeCache = null;
 ipcMain.handle('tree:get', () => {
-  if (!treeCache) treeCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tree-data.json'), 'utf8'));
+  if (!treeCache) {
+    treeCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tree-data.json'), 'utf8'));
+    try { treeCache.quests = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'quest-rewards.json'), 'utf8')).rewards; } catch (_) { treeCache.quests = []; }
+  }
   return treeCache;
 });
 ipcMain.handle('update:check', () => checkForAppUpdate());

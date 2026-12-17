@@ -1,4 +1,16 @@
-# POE2 Companion — v1.10.1
+# POE2 Companion — v1.11.0
+
+- **Quest rewards on the skill tree.** The medallions around the middle of the tree now show all 29 permanent campaign rewards: Spirit, resistances, life, the Tattoos (like Tasalio's Cold or Intelligence), charm slots, weapon set points and more. Gold ones are the rewards you have, and hovering one shows what it gives and which option you picked. Press **Update** in the poe.ninja tab once so the app can read them.
+- **Sockets and runes on gear.** Weapons and armour show their sockets with the Rune or Soul Core in each one, both on the gear slots and in the item tooltip. Press **Update** in the poe.ninja tab once to bring them in.
+- **Build links show where they go.** Every build has a **Mobalytics guide** button that opens in the Mobalytics tab. Builds without their own Mobalytics page open the closest Mobalytics guide (same skill or ascendancy), and the card says which one. The original link has its own button named after the site (YouTube, Maxroll, poe.ninja…).
+- **Larry understands much more:**
+  - Typos and misspelled names ("chekc my gaer", "resolute tecnique").
+  - Quest rewards ("how do I get more Spirit?", "what quest rewards am I missing?", "what did I pick for Tasalio?").
+  - Mod rolls ("best life roll on boots", "what mods can roll on a helmet?").
+  - Classes ("tell me about the Monk"), and which builds use a skill.
+  - Quick math, yes/no follow-ups, and lots more everyday chat.
+
+# v1.10.1
 
 - **Fixed: popups that wouldn't close.** The What's new popup (and sometimes other popups) couldn't be closed with **Got it** or by clicking outside it. They all close normally now, and **Escape** closes them too.
 

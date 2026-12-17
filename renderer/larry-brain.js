@@ -339,6 +339,19 @@
 
   // ---------- small talk ----------
   const TALK = [
+    [/\b(are you (real|an ai|a bot|a robot|human|alive)|you a bot)\b/, () => "I'm Larry, a helper built into this app, not a person and not an AI model. I work from your character, the game data, my knowledge pack and the Path of Exile 2 wiki. But I care about your build like it's my own!"],
+    [/\b(who (made|created|built) you)\b/, () => 'I was made for POE2 Companion, a free fan-made app. My brain is a big set of rules plus game data, and my knowledge pack updates from GitHub.'],
+    [/\b(what (time|day|date) is it|today'?s date|what'?s the date)\b/, () => `It's ${new Date().toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })} on your computer.`],
+    [/\b(favou?rite (class|build|skill|ascendancy))\b/, () => pick(["Between us? I've got a soft spot for minion builds: an army that fights for you is peak life coaching. What's yours?", 'Anything that makes you smile when you play it. But a well-built Monk zipping around is hard to beat.'])],
+    [/\b(good game|gg|ggwp)\b/, () => pick(['GG! Proud of you.', 'Good game! Want to check what to upgrade next?'])],
+    [/^(lol|lmao|haha+|hehe|rofl|xd)\b/, () => pick(['Ha! Glad I could make you laugh.', '😄 Good vibes only.'])],
+    [/\b(found|dropped|got) (a |an )?(mirror|divine|divines|exalted|unique|headhunter|perfect|chase)\b|\bbig drop\b|\bhuge drop\b/, () => pick(["LET'S GO! That's a huge drop. Price check it on trade before you sell or use it!", 'Congrats, that’s awesome! Tell me what it is and I’ll help you figure out if it’s an upgrade.'])],
+    [/\b(rip|my char(acter)? died|lost my (character|hardcore)|hardcore death|bricked)\b/, () => "Oof, I'm sorry. That stings. Take a short break, then think about what killed you: a big hit (more life or resistances) or many small ones (recovery and defences)? Every death teaches something. Want me to check your gear?"],
+    [/\b(you suck|you'?re (bad|useless|dumb|stupid)|shut up|stupid bot)\b/, () => "Fair, I'm not perfect! Tell me what you asked and what was wrong, and try another wording. I'll do better. If you want, ask me “what can you do” to see what I'm best at."],
+    [/\b(i'?m|im|feeling) (sad|lonely|bored|tired|angry|stressed)\b.*\b(talk|chat)\b|\bcan we (just )?(talk|chat)\b|\bjust want to talk\b/, () => "Of course, I'm here. What's going on? Tell me about your day, or what's on your mind. I'm listening."],
+    [/\b(what should i (play|do today)|i don'?t know what to (play|do))\b/, (ctx) => { ctx.mem.offer = 'random build'; return 'How about trying something new? I can spin the wheel and pick a random build for you. Want me to? (yes or no)'; }],
+    [/\b(how old are you|your age)\b/, () => "Young enough to keep up with the meta, old enough to remember when resistances were capped by hand. (I'm as old as this app!)"],
+    [/\b(i love (this|you|poe|the game)|this (app|game) is (great|awesome|amazing))\b/, () => pick(['That makes my day! Keep having fun out there.', 'Love to hear it! Go get those upgrades.'])],
     [/^(hi|hey|hello|yo|sup|howdy|hiya|greetings|good (morning|afternoon|evening))\b/, (ctx) => pick([`Hey! Larry here.${ctx.char && ctx.char.name ? ` How's ${ctx.char.name} doing?` : ''} What are we working on today, your gear, your build, or your life?`, 'Hello hello! Ready when you are. Ask me about your gear, paste an item, or just chat.', "Hey friend! Good to see you. What's on your mind?"])],
     [/\bhow (are|r) (you|u)\b|how's it going|how you doing|wyd|what('s| is) up/, () => pick(["Living the dream inside a Path of Exile app! I'm doing great. How about you? How's the grind going?", "Fantastic, thanks for asking. Every day I don't get one-shot is a good day. How are you doing?", "I'm good! Been reading the wiki again. It's a page-turner. How about you?"])],
     [/\b(i'?m|im|i am|feeling) (good|great|fine|ok|okay|alright|awesome|happy)\b/, () => pick(["Love to hear it! Let's keep that energy. Anything I can help with?", "That's what I like to hear. Want to turn that good mood into some gear upgrades?"])],
@@ -350,7 +363,7 @@
     [/\b(sad|down|depressed|lonely|upset|stressed|anxious|bad day|tired of|frustrat|tilted|tilt|rage|angry|mad)\b/, () => pick([
       "That sounds rough, and it's okay to feel that way. Take a breather: stand up, get some water, look out a window for a minute. The game will still be here. Want to tell me what's going on?",
       "Hey, I hear you. When you're tilted, every death feels personal. Step away for ten minutes and come back fresh. Most of the time the fix is easier than it feels right now. What happened?"])],
-    [/\b(bored|boring|nothing to do)\b/, () => pick(['Bored? Try a new build for fun, run a different map type, or give yourself a challenge like no deaths for an hour. Want me to pick a random build for you?', "Let's fix that. Ask me for a build idea, or paste an item and I'll tell you if it's trash or treasure."])],
+    [/\b(bored|boring|nothing to do)\b/, (ctx) => { ctx.mem.offer = 'random build'; return pick(['Bored? Try a new build for fun, run a different map type, or give yourself a challenge like no deaths for an hour. Want me to pick a random build for you?', "Let's fix that. Want a random build idea? (yes or no)"]); }],
     [/\b(motivat|pep talk|encourage|inspire|i can'?t do (it|this)|give up|giving up|i suck|i'?m bad)\b/, () => pick([
       "Listen. Every exile you see with a shiny build started by dying to the first boss. You're learning, and learning feels slow while you're doing it. One upgrade at a time, one fight at a time. You've got this!",
       "You don't need to be perfect. You need to be a bit better than yesterday. Fix one thing on your character today. Just one. Then come back and tell me about it.",
@@ -373,7 +386,11 @@
       '- **Ask game questions**: “what is Spirit?”, “how do I get ascendancy points?”, “what does Exalted Orb do?” I use my knowledge pack, the game data in this app and the Path of Exile 2 wiki.',
       '- **Look things up**: name a unique, base item, passive, atlas place or boss.',
       '- **Builds and news**: “good starter build for Monk”, “latest news”.',
+      '- **Quest rewards**: “how do I get more Spirit?”, “what quest rewards am I missing?”, “what did I pick for Tasalio?”',
+      '- **Mod rolls**: “best life roll on boots”, “what mods can roll on a helmet?”',
+      '- **Classes and skills**: “tell me about the Monk”, “what builds use Cyclone?”',
       '- **Tools**: ask about the Crafting Lab, Regex Builder, Speedrun Timer or Notes pages.',
+      '- Typos are fine. I fix most misspellings, and I can do quick math like “45*12”.',
       '- **Just chat**: motivation, a pep talk, a joke, or how your day is going.',
       'Press **Refresh knowledge** to load the newest news, builds and knowledge pack.'].join('\n');
   }
@@ -410,6 +427,19 @@
       if (hit(a.name)) found.push({ kind: 'atlas', name: a.name, text: `**${a.name}** is a${/^[aeiou]/i.test(a.kind || '') ? 'n' : ''} ${a.kind || 'map'} on the Atlas${a.biome ? ' (' + a.biome + ')' : ''}${a.bosses && a.bosses.length ? '. Boss: ' + a.bosses.join(', ') : ''}.${a.desc ? ' ' + a.desc : ''}` });
       else for (const b of a.bosses || []) if (hit(b)) found.push({ kind: 'boss', name: b, text: `**${b}** is the boss of **${a.name}** (${a.kind || 'map'}).` });
     }
+    if (!found.length) {
+      const words = ql.replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+      const cands = [...Object.keys(U).map((n) => ['u', n]), ...Object.values(nodes).filter((n) => n[2] === 1 || n[2] === 2).map((n) => ['p', n[3]])];
+      let best = null;
+      for (const [kind, name] of cands) {
+        const nl = low(name), k = nl.split(' ').length; if (nl.length < 6) continue;
+        for (let i = 0; i + k <= words.length; i++) {
+          const d = lev(words.slice(i, i + k).join(' '), nl);
+          if (d <= Math.max(1, Math.floor(nl.length / 6)) && (!best || d < best.d)) best = { d, kind, name };
+        }
+      }
+      if (best) return localLookup(ctx, best.name);
+    }
     return found;
   }
   function bestSentences(text, q, n = 4) {
@@ -435,14 +465,123 @@
       'Open **Builds** to see them all, filter by play style, and pick one for your character.'].join('\n');
   }
 
+  // ---------- understanding messy typing ----------
+  const SHORT = { u: 'you', ur: 'your', r: 'are', y: 'why', pls: 'please', plz: 'please', wat: 'what', wut: 'what', whats: "what's", hows: "how's", im: "i'm", dont: "don't", cant: "can't", wont: "won't",
+    dmg: 'damage', hp: 'life', lvl: 'level', lvls: 'levels', asc: 'ascendancy', ascendency: 'ascendancy', exalts: 'exalted orb', exalt: 'exalted orb', ex: 'exalted orb', divs: 'divine orb', div: 'divine orb',
+    chaoses: 'chaos orb', regals: 'regal orb', alchs: 'orb of alchemy', alch: 'orb of alchemy', annul: 'orb of annulment', annuls: 'orb of annulment', ms: 'movement speed', movespeed: 'movement speed',
+    resists: 'resistances', ress: 'resistances', rez: 'resistances', ele: 'elemental', crit: 'critical', aoe: 'area of effect', dps: 'dps', ilvl: 'item level', qual: 'quality', wep: 'weapon', weap: 'weapon',
+    tho: 'though', thx: 'thanks', ty: 'thanks', gg: 'good game', idk: "i don't know", rn: 'right now', bc: 'because', cuz: 'because', abt: 'about', smth: 'something', sth: 'something' };
+  function lev(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); // swapped letters count as one typo
+    }
+    return d[a.length][b.length];
+  }
+  let VOCAB = null;
+  function vocab(ctx) {
+    if (VOCAB) return VOCAB;
+    const v = new Set('what where when which should could would check help upgrade improve better wrong doing dying damage gear build builds item items passive passives skill skills boss bosses map maps waystone waystones atlas resistance resistances spirit ascendancy exalted chaos divine regal alchemy annulment transmutation augmentation essence omen quality rune runes socket sockets gem gems support supports flask flasks charm charms helmet gloves boots amulet belt ring rings weapon shield quiver focus armour evasion energy shield life mana damage critical movement speed upgrade upgrades check analyze dying tanky strength dexterity intelligence attributes trial trials sekhemas tablet tablets breach delirium ritual expedition crafting regex timer notes trade league starter beginner leveling levelling minion minions totem trap traps spell attack bleed poison ignite freeze shock chill stun block deflection jewel jewels tattoo tattoos quest quests reward rewards permanent warrior ranger huntress witch sorceress mercenary monk druid duelist shadow'.split(' '));
+    for (const t of ((ctx.pack && ctx.pack.topics) || [])) for (const k of t.keys || []) for (const w of low(k).split(/\s+/)) if (w.length >= 4) v.add(w);
+    // real names (uniques, bases, passives, places, bosses, skills) are never "corrected"
+    const known = new Set();
+    const addName = (n) => { for (const w of low(n).split(/[^a-z']+/)) if (w.length >= 5) known.add(w); };
+    Object.keys((ctx.items && ctx.items.uniques) || {}).forEach(addName); Object.keys((ctx.items && ctx.items.bases) || {}).forEach(addName);
+    Object.keys((ctx.items && ctx.items.gems) || {}).forEach(addName);
+    for (const n of Object.values((ctx.tree && ctx.tree.nodes) || {})) addName(n[3]);
+    for (const a of ((ctx.atlas && ctx.atlas.areas) || [])) { addName(a.name); (a.bosses || []).forEach(addName); }
+    for (const b of (ctx.builds || [])) { addName(b.skill || ''); addName(b.asc || ''); }
+    for (const q of (ctx.quests || [])) { addName(q.info); addName(q.area); }
+    KNOWN = known; VOCAB = v; return v;
+  }
+  let KNOWN = new Set();
+  function fixText(text, ctx) {
+    const V = vocab(ctx);
+    return text.replace(/[a-z']+/g, (w) => {
+      if (SHORT[w]) return SHORT[w];
+      if (w.length < 4 || V.has(w) || KNOWN.has(w)) return w;
+      let best = null, bd = w.length >= 7 ? 2 : 1;
+      for (const x of V) { if (Math.abs(x.length - w.length) > bd) continue; const d = lev(w, x); if (d <= bd && (!best || d < best[1])) best = [x, d]; }
+      return best ? best[0] : w;
+    });
+  }
+  function mathAnswer(ql) {
+    const m = ql.replace(/^(what'?s|what is|calculate|calc|how much is|solve)\s+/, '').replace(/\?$/, '').replace(/\btimes\b|\bx\b/g, '*').replace(/\bplus\b/g, '+').replace(/\bminus\b/g, '-').replace(/\bdivided by\b/g, '/').trim();
+    if (!/^[\d\s+\-*/().%^]+$/.test(m) || !/\d\s*[+\-*/%^]\s*\(?\d/.test(m) || m.length > 60) return null;
+    try { const v = Function('"use strict";return (' + m.replace(/\^/g, '**') + ')')(); if (typeof v === 'number' && isFinite(v)) return `${m} = **${Math.round(v * 1e6) / 1e6}**`; } catch (_) {}
+    return null;
+  }
+  const CLASS_NAMES = ['Warrior', 'Ranger', 'Huntress', 'Witch', 'Sorceress', 'Mercenary', 'Monk', 'Druid', 'Duelist', 'Shadow'];
+  function classAnswer(ctx, ql) {
+    const cls = CLASS_NAMES.find((x) => new RegExp(`\\b${low(x)}s?\\b`).test(ql));
+    if (!cls || !/\b(tell me about|about|what is|what's|info|ascendancies|ascendancy|good|best|should i play|play|explain|how is|is .* good)\b/.test(ql)) return null;
+    const tc = ((ctx.tree && ctx.tree.classes) || []).find((x) => x.name === cls);
+    const ascs = tc ? tc.asc.map((a) => a.name) : [];
+    const bl = (ctx.builds || []).filter((b) => b.cls === cls || ascs.includes(b.asc));
+    const tier = { S: 0, A: 1, B: 2, C: 3 };
+    const top = bl.slice().sort((a, b) => (tier[a.tier] ?? 4) - (tier[b.tier] ?? 4)).slice(0, 4);
+    const pop = ctx.popularity || {};
+    return [`**${cls}**${ascs.length ? ` has ${ascs.length} ascendancies: ${ascs.map((a) => `**${a}**${pop[a] ? ` (${pop[a]}% of the ladder)` : ''}`).join(', ')}.` : '.'}`,
+      bl.length ? `There are ${bl.length} ${cls} builds in the list. Strong picks:` : '', ...top.map((b) => `- **${b.name}** (${b.asc}${b.tier ? ', ' + b.tier + '-tier' : ''}): ${b.desc || b.cat || ''}`),
+      'Ask me “good starter build for ' + cls + '” or look on the **Builds** page.'].filter(Boolean).join('\n');
+  }
+  // Permanent campaign rewards (Spirit, resistances, tattoos, weapon set points…)
+  function questAnswer(ctx, ql) {
+    const Q = ctx.quests || []; if (!Q.length) return null;
+    const asks = /\b(quest|quests|permanent|bonus|bonuses|tattoo|tattoos|reward|rewards|campaign)\b/.test(ql) || /\b(where|how) (do|can) i get (more |extra )?(spirit|resistances?|life|mana|weapon set|passive|charm slot)/.test(ql);
+    const named = Q.filter((q) => ql.includes(low(q.info)) || (q.info.length > 6 && ql.includes(low(q.info).replace(/'s test$/, ''))));
+    if (!asks && !named.length) return null;
+    const c = ctx.char || {}, got = c.quests && Object.keys(c.quests).length ? c.quests : null;
+    const txt = (q) => q.stat || (q.options || []).map((o) => o.replace(/\n/g, ' + ')).join(' **or** ');
+    const status = (q) => { if (!got || !q.config) return ''; const v = got[q.key]; return v === true || (typeof v === 'string' && v !== 'None') ? ` ✅${typeof v === 'string' ? ' (you picked ' + v.replace(/\n\t?/g, ' + ') + ')' : ''}` : v === false || v === 'None' ? ' ❌ not yet' : ''; };
+    let list = named.length ? named : Q;
+    const want = (ql.match(/\b(spirit|cold|fire|lightning|elemental|life|mana|strength|dexterity|intelligence|charm|weapon set|attribute|movement|armour|evasion|energy shield)\b/) || [])[1];
+    if (!named.length && want) list = Q.filter((q) => low(txt(q)).includes(want));
+    if (/missing|don'?t have|haven'?t|left|still/.test(ql) && got) list = list.filter((q) => q.config && !(got[q.key] === true || (typeof got[q.key] === 'string' && got[q.key] !== 'None')));
+    if (!list.length) return want ? `No campaign quest gives ${want} as a permanent reward.` : null;
+    return [named.length ? '' : `Permanent campaign rewards${want ? ' that give ' + want : ''}${/missing|don'?t have|left|still/.test(ql) && got ? ' you still need' : ''}:`,
+      ...list.slice(0, 14).map((q) => `- **Act ${q.act}, ${q.area}: ${q.info}**: ${txt(q)}${status(q)}`),
+      list.length > 14 ? `- …and ${list.length - 14} more.` : '',
+      'They show as the medallions around the middle of the **Skill Tree** page. Hover one to see your pick.'].filter(Boolean).join('\n');
+  }
+  // What can roll on an item type, from the game's own mod data
+  const CLASS_OF_SLOT = { Helmet: 'Helmet', 'Body Armour': 'Body Armour', Gloves: 'Gloves', Boots: 'Boots', Amulet: 'Amulet', Ring: 'Ring', Belt: 'Belt', 'Weapon 2': 'Shield', Jewel: 'Jewel' };
+  function modAnswer(ctx, ql, slot) {
+    const cd = ctx.craft; if (!cd || !cd.bases) return null;
+    if (!/\b(mods?|roll|rolls|tiers?|best|highest|max|maximum|top|what can|possible)\b/.test(ql)) return null;
+    let cls = slot && CLASS_OF_SLOT[slot];
+    const B = (ctx.items && ctx.items.bases) || {};
+    if (!cls) { const m = Object.values(B).map((b) => b.c).find((c2) => ql.includes(low(c2))); cls = m; }
+    if (!cls && slot === 'Weapon 1') cls = (ql.match(/\b(bow|crossbow|quarterstaff|spear|wand|sceptre|staff|dagger|claw|flail|talisman|mace|sword|axe)\b/) || [])[1];
+    if (!cls) return null;
+    const bases = Object.keys(cd.bases).filter((n) => B[n] && low(B[n].c).includes(low(cls))).sort((a, b) => ((B[b].r || {}).l || 0) - ((B[a].r || {}).l || 0));
+    if (!bases.length) return null;
+    const pool = cd.pools[cd.bases[bases[0]]], all = [...pool.p, ...pool.s];
+    const want = ql.replace(/\b(what|which|the|best|highest|max|maximum|top|mods?|roll|rolls|tiers?|can|on|for|my|a|an|of|is|are|possible|get|helmet|helm|boots|gloves|body|armour|amulet|ring|belt|shield|weapon|bow|crossbow|wand|staff)\b/g, ' ').replace(/[^a-z ]/g, ' ').trim().split(/\s+/).filter((w) => w.length > 2);
+    const groups = {};
+    for (const id of all) { const m = cd.mods[id]; (groups[m[2]] = groups[m[2]] || []).push(m); }
+    let hits = Object.values(groups).filter((g) => want.length && want.every((w) => g.some((m) => low(m[0]).includes(w))));
+    if (hits.length) {
+      return [`Best rolls on **${cls}** (from the game's data, item level needed in brackets):`,
+        ...hits.slice(0, 5).map((g) => { const t = g.slice().sort((a, b) => a[4] - b[4]); return `- **${t[0][0].replace(/\n/g, ' + ')}** (tier 1, ilvl ${t[0][3]}), ${t.length} tiers, lowest ${t[t.length - 1][0].replace(/\n/g, ' + ')}`; }),
+        'Try it in the **Crafting Lab** page.'].join('\n');
+    }
+    const names = (side) => [...new Set(pool[side].map((id) => cd.mods[id][0].split('\n')[0].replace(/\(?-?[\d.]+(-[\d.]+)?\)?/g, '#')))].slice(0, 12);
+    return [`What can roll on **${cls}** (${bases[0]}):`, `**Prefixes:** ${names('p').join(' · ')}`, `**Suffixes:** ${names('s').join(' · ')}`, 'Ask about one, like “best life roll on ' + low(cls) + '”, or open **Crafting Lab → All mods for this base**.'].join('\n');
+  }
+
   // ---------- the main answer function ----------
   async function answer(q, ctx) {
-    const raw = String(q || ''), ql = low(raw).trim(), mem = ctx.mem || (ctx.mem = {});
+    const raw = String(q || ''), ql0 = low(raw).trim(), mem = ctx.mem || (ctx.mem = {});
+    const ql = raw.length < 400 ? fixText(ql0, ctx) : ql0;
     const c = ctx.char || {}, hasChar = !!(c.equip && c.equip.length) || !!(c.stats && Object.keys(c.stats).length);
     const sources = [];
     const done = (text, extra = {}) => ({ text, sources, ...extra });
 
-    if (CRISIS.test(ql)) return done("I'm really glad you told me, and I'm taking it seriously. You matter, way more than any game. Please reach out to someone right now, a friend, a family member, or a crisis line. In the US you can call or text **988** (Suicide & Crisis Lifeline), any time, for free. If you're somewhere else, your local emergency number or a local crisis line can help. If you're in danger right now, call emergency services. I'm here to keep talking too. What's going on?");
+    if (CRISIS.test(ql0) || CRISIS.test(ql)) return done("I'm really glad you told me, and I'm taking it seriously. You matter, way more than any game. Please reach out to someone right now, a friend, a family member, or a crisis line. In the US you can call or text **988** (Suicide & Crisis Lifeline), any time, for free. If you're somewhere else, your local emergency number or a local crisis line can help. If you're in danger right now, call emergency services. I'm here to keep talking too. What's going on?");
 
     // pasted things
     const item = parseGameItem(raw);
@@ -466,6 +605,11 @@
     if (/^(why|how come|explain( that)?|what do you mean)\??$/.test(ql) && mem.lastWhy) return done(mem.lastWhy);
     if (/^(more|tell me more|go on|and\??|what else)\??$/.test(ql) && mem.more) { const m = mem.more; mem.more = null; return done(m); }
 
+    // answering a question Larry just asked
+    if (mem.offer && /^(yes|yeah|yep|yup|sure|ok|okay|please|do it|go ahead|why not|alright|y)\b/.test(ql0)) { const o = mem.offer; mem.offer = null; return answer(o, ctx); }
+    if (mem.offer && /^(no|nah|nope|not now|no thanks|n)\b/.test(ql0)) { mem.offer = null; return done(pick(['No problem! What else is on your mind?', 'All good. I’m here if you need me.'])); }
+    mem.offer = null;
+    const math = mathAnswer(ql0); if (math) return done(math);
     // small talk (short messages, or clearly chat)
     for (const [re, fn] of TALK) if (re.test(ql) && (ql.split(/\s+/).length <= 12 || !/\b(gear|build|item|passive|skill|boss|map|res|life|orb)\b/.test(ql))) return done(fn(ctx));
 
@@ -521,13 +665,24 @@
       n.slice(0, 5).forEach((x) => sources.push({ title: x.title, url: x.url }));
       return done(`Newest official Path of Exile 2 news${ctx.newsAt ? ' (loaded ' + ctx.newsAt + ')' : ''}:\n${n.slice(0, 5).map((x) => `- **${x.date}: ${x.title}**. ${x.text.slice(0, 220).replace(/\s+\S*$/, '')}…`).join('\n')}`);
     }
-    if (/\b(build|builds)\b/.test(ql) && /\b(good|best|recommend|suggest|starter|start|new|which|what|easy|strong|fun|random|for)\b/.test(ql)) {
+    if (/^random build$/.test(ql) || (/\b(build|builds)\b/.test(ql) && /\b(good|best|recommend|suggest|starter|start|new|which|what|easy|strong|fun|random|for)\b/.test(ql))) {
       if (/\brandom\b/.test(ql) && (ctx.builds || []).length) { const b = pick(ctx.builds); return done(`Random pick: **${b.name}**: ${b.asc}, ${b.cat}${b.tier ? ', ' + b.tier + '-tier' : ''}. ${b.desc || ''}\nFind it on the **Builds** page.`); }
       const t = buildPicks(ctx, raw); if (t) return done(t);
     }
 
+    const ca = classAnswer(ctx, ql); if (ca) return done(ca);
+    const qa = questAnswer(ctx, ql);
+    if (qa) { const t = /\b(how|where)\b/.test(ql) && topicMatch(ctx.pack, ql); return done(qa + (t ? `\n\n**${t.title}**\n${t.text}` : '')); }
+    const slot2 = (SLOT_WORDS.find(([, re]) => re.test(ql)) || [])[0];
+    const ma = modAnswer(ctx, ql, slot2); if (ma) return done(ma);
+    // builds that use a skill
+    const skillB = (ctx.builds || []).find((b) => b.skill && b.skill.length > 4 && ql.includes(low(b.skill)));
+    if (skillB && /\b(build|builds|use|uses|using|good|play)\b/.test(ql)) {
+      const bl = (ctx.builds || []).filter((b) => b.skill === skillB.skill);
+      return done([`${bl.length} build${bl.length > 1 ? 's use' : ' uses'} **${skillB.skill}**:`, ...bl.slice(0, 6).map((b) => `- **${b.name}** (${b.asc}${b.tier ? ', ' + b.tier + '-tier' : ''})`), 'Find them on the **Builds** page by searching the skill name.'].join('\n'));
+    }
     // knowledge pack + game data + wiki
-    const topic = topicMatch(ctx.pack, raw);
+    const topic = topicMatch(ctx.pack, ql) || topicMatch(ctx.pack, raw);
     const local = localLookup(ctx, raw);
     if (topic && !local.some((x) => (x.kind === 'unique' || x.kind === 'passive' || x.kind === 'boss') && !(topic.keys || []).some((k) => low(k) === low(x.name)))) {
       mem.topic = topic.id; mem.lastWhy = topic.more || null; mem.more = topic.more || null;

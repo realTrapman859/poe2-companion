@@ -183,6 +183,57 @@ class TreeView {
     }
     for (const id of [...set]) { const m = this.nodes.get(id); if (m && (!!m.asc === !!ascName) && !keep.has(id)) set.delete(id); }
   }
+  // Quest rewards (permanent bonuses from the campaign) shown as medallions around the centre ring, like the game.
+  // list: [{ q: reward, status: 'got'|'missing'|'unknown', chosen }]
+  setQuests(list) {
+    const n = list.length, R = 1590;
+    this.quests = list.map((it, i) => {
+      const a = -Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2; // clockwise from the top, in campaign order
+      return { ...it, quest: true, x: Math.cos(a) * R, y: Math.sin(a) * R };
+    });
+    this.dirty = true;
+  }
+  _hitQuest(mx, my) {
+    if (!this.quests) return null;
+    const x = (mx - this.ox) / this.s, y = (my - this.oy) / this.s;
+    return this.quests.find((q) => Math.hypot(q.x - x, q.y - y) < 66) || null;
+  }
+  _questGlyph(it) {
+    const t = (it.chosen || it.q.stat || '').toLowerCase();
+    if (it.q.points) return { txt: String(it.q.points), col: '#e8d7a8' };
+    if (it.q.options && !it.chosen) return { txt: '?', col: '#cfc2a2' };
+    if (/cold resist/.test(t)) return { dot: '#4fa3ff' };
+    if (/fire resist/.test(t)) return { dot: '#ff5a3c' };
+    if (/lightning resist/.test(t)) return { dot: '#ffd84a' };
+    if (/elemental resist/.test(t)) return { dot: '#d9b0ff' };
+    if (/spirit/.test(t)) return { txt: '✦', col: '#8fd4ff' };
+    if (/life/.test(t)) return { txt: '♥', col: '#ff6b6b' };
+    if (/mana/.test(t)) return { txt: '◆', col: '#6f8dff' };
+    if (/strength/.test(t)) return { txt: 'S', col: '#ff8a7a' };
+    if (/dexterity/.test(t)) return { txt: 'D', col: '#8ef08e' };
+    if (/intelligence/.test(t)) return { txt: 'I', col: '#8fb8ff' };
+    if (/attributes/.test(t)) return { txt: 'A', col: '#e8d7a8' };
+    if (/charm/.test(t)) return { txt: 'C', col: '#e8d7a8' };
+    return { txt: '★', col: '#e8d7a8' };
+  }
+  _drawQuests(ctx) {
+    if (!this.quests) return;
+    for (const it of this.quests) {
+      const got = it.status === "got", r = 50, g = got ? this._questGlyph(it) : null;
+      ctx.beginPath(); ctx.arc(it.x, it.y, r, 0, Math.PI * 2);
+      const fill = ctx.createRadialGradient(it.x, it.y - 20, 6, it.x, it.y, r);
+      fill.addColorStop(0, got ? '#3b3020' : '#1d1f24'); fill.addColorStop(1, got ? '#15110b' : '#0b0c0f');
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.lineWidth = 9; ctx.strokeStyle = got ? '#c9a45f' : '#4a4438'; ctx.stroke();
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(it.x, it.y, r - 10, 0, Math.PI * 2); ctx.strokeStyle = got ? 'rgba(255,220,150,.45)' : 'rgba(120,110,95,.35)'; ctx.stroke();
+      if (this.hover === it) { ctx.beginPath(); ctx.arc(it.x, it.y, r + 14, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#ffffff'; ctx.stroke(); }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (!got) { ctx.font = `700 ${r}px Cinzel, serif`; ctx.fillStyle = it.status === 'missing' ? '#5c5548' : '#8b8170'; ctx.fillText('?', it.x, it.y + 4); continue; }
+      if (g.dot) { ctx.beginPath(); ctx.arc(it.x, it.y, 22, 0, Math.PI * 2); ctx.fillStyle = g.dot; ctx.shadowColor = g.dot; ctx.shadowBlur = 18; ctx.fill(); ctx.shadowBlur = 0; }
+      else { ctx.font = `700 ${g.txt.length > 1 ? 48 : 60}px Cinzel, serif`; ctx.fillStyle = g.col; ctx.fillText(g.txt, it.x, it.y + 4); }
+    }
+    ctx.textBaseline = 'alphabetic';
+  }
   _emit() { this.opts.onChange && this.opts.onChange({ taken: [...this.taken], planned: [...this.planned], choices: { ...this.choices } }); }
 
   // ---------- input ----------
@@ -197,12 +248,13 @@ class TreeView {
         if (drag.moved) { this.ox = drag.ox + dx; this.oy = drag.oy + dy; this.dirty = true; c.style.cursor = 'grabbing'; }
       }
       const r = c.getBoundingClientRect();
-      const n = this._hit(e.clientX - r.left, e.clientY - r.top);
+      let n = this._hit(e.clientX - r.left, e.clientY - r.top);
+      if (!n) n = this._hitQuest(e.clientX - r.left, e.clientY - r.top);
       if (n !== this.hover) {
         this.hover = n; this.dirty = true;
         // light up the path you would take to reach the hovered node
         this.hoverPath = new Set();
-        if (n && this._visible(n) && n.t !== 4 && n.t !== 5 && !this.taken.has(n.id)) {
+        if (n && !n.quest && this._visible(n) && n.t !== 4 && n.t !== 5 && !this.taken.has(n.id)) {
           const p = this._path(n, new Set([...this.taken, ...this.planned])); if (p) p.forEach((id) => this.hoverPath.add(id));
         }
         this.opts.onHover && this.opts.onHover(n, e.clientX, e.clientY);
@@ -211,7 +263,7 @@ class TreeView {
       if (!drag || !drag.moved) c.style.cursor = n ? 'pointer' : 'grab';
     });
     c.addEventListener('pointerup', (e) => {
-      if (drag && !drag.moved) { const r = c.getBoundingClientRect(); this._click(this._hit(e.clientX - r.left, e.clientY - r.top)); }
+      if (drag && !drag.moved) { const r = c.getBoundingClientRect(); const hit = this._hit(e.clientX - r.left, e.clientY - r.top); if (hit) this._click(hit); }
       drag = null; c.style.cursor = 'grab';
     });
     c.addEventListener('pointerleave', () => { if (this.hover) { this.hover = null; this.hoverPath = new Set(); this.dirty = true; this.opts.onHover && this.opts.onHover(null); } });
@@ -316,6 +368,7 @@ class TreeView {
       const r2 = ring.BGTreeActive; ctx.save(); ctx.rotate(Math.PI / 2 + Math.atan2(st.y, st.x));
       ctx.drawImage(this.ringImg, r2.x, r2.y, r2.w, r2.h, -2000, -2000, 4000, 4000); ctx.restore();
     }
+    this._drawQuests(ctx);
     // paths: dark, then lit by your plan, then gold where you have points
     const lit = (id) => this.hoverPath.has(id);
     const passes = [

@@ -34,6 +34,10 @@ function parseItem(raw) {
   const ilvl = (lines.find((l) => /^Item Level:/i.test(l)) || '').replace(/\D+/g, '');
   const corrupted = lines.some((l) => /^Corrupted$/i.test(l));
   const lvlReq = (lines.find((l) => /^LevelReq:/i.test(l)) || '').replace(/\D+/g, '');
+  // augment sockets ("Sockets: S S") and what is in each one ("Rune: Iron Rune", or "None" when empty)
+  const sockLine = lines.find((l) => /^Sockets:\s*S/i.test(l));
+  const sockets = sockLine ? (sockLine.split(':')[1].match(/S/gi) || []).length : 0;
+  const runes = lines.filter((l) => /^Rune:/i.test(l)).map((l) => l.slice(5).trim()).map((r) => (/^none$/i.test(r) ? '' : r));
   const implicitIdx = lines.findIndex((l) => /^Implicits:\s*\d+/i.test(l));
   const nImp = implicitIdx >= 0 ? +lines[implicitIdx].replace(/\D+/g, '') : 0;
   const after = implicitIdx >= 0 ? lines.slice(implicitIdx + 1) : lines.slice(i).filter((l) => !META.test(l));
@@ -41,7 +45,7 @@ function parseItem(raw) {
   const modLines = after.filter((l) => !/^Corrupted$/i.test(l) && !/^Mirrored$/i.test(l)).map(clean).filter((m) => m.text);
   const enchants = modLines.filter((m) => m.rune || m.enchant);
   const rest = modLines.filter((m) => !(m.rune || m.enchant));
-  return { rarity, name, base, quality: quality ? +quality : 0, itemLevel: ilvl ? +ilvl : 0, levelReq: lvlReq ? +lvlReq : 0, corrupted, enchants, implicits: rest.slice(0, Math.max(0, nImp - enchants.length)), mods: rest.slice(Math.max(0, nImp - enchants.length)) };
+  return { rarity, name, base, quality: quality ? +quality : 0, itemLevel: ilvl ? +ilvl : 0, levelReq: lvlReq ? +lvlReq : 0, sockets, runes: sockets ? Array.from({ length: sockets }, (_, i) => runes[i] || '') : [], corrupted, enchants, implicits: rest.slice(0, Math.max(0, nImp - enchants.length)), mods: rest.slice(Math.max(0, nImp - enchants.length)) };
 }
 
 function parse(code) {
@@ -74,6 +78,18 @@ function parse(code) {
   for (const so of all(spec.body, 'Socket')) {
     if (so.a.itemId && so.a.itemId !== '0' && items[so.a.itemId]) jewels[+so.a.nodeId] = { slot: 'Jewel', ...items[so.a.itemId] };
   }
+  // settings (Config): quest rewards the character has, like "Cold Tattoo of Tasalio" (+5% Cold Resistance)
+  const quests = {};
+  const cfgTag = all(xml, 'Config')[0];
+  if (cfgTag) {
+    const sets = all(cfgTag.body, 'ConfigSet');
+    const set = sets.find((x) => x.a.id === cfgTag.a.activeConfigSet) || sets[0] || cfgTag;
+    for (const inp of all(set.body || '', 'Input')) {
+      if (!/^quest/.test(inp.a.name || '')) continue;
+      quests[inp.a.name] = inp.a.boolean != null ? inp.a.boolean === 'true' : inp.a.string != null ? inp.a.string : inp.a.number != null ? +inp.a.number : null;
+    }
+  }
+  const wsNodes = [1, 2].map((i) => { const m = spec.body.match(new RegExp(`<WeaponSet${i}[^>]*nodes="([^"]*)"`)); return m ? m[1].split(',').filter(Boolean).length : 0; });
   // skills in the active skill set
   const skillsTag = all(xml, 'Skills')[0] || { a: {}, body: '' };
   const skillSets = all(skillsTag.body, 'SkillSet');
@@ -87,7 +103,7 @@ function parse(code) {
   })).filter((s) => s.gems.length);
   return {
     level: +build.a.level || 1, cls: build.a.className || '', asc: build.a.ascendClassName && build.a.ascendClassName !== 'None' ? build.a.ascendClassName : '',
-    stats, taken: [...ids], gear, jewels, skills, treeVersion: spec.a.treeVersion || ''
+    stats, taken: [...ids], gear, jewels, skills, quests, weaponSetPoints: Math.max(...wsNodes), treeVersion: spec.a.treeVersion || ''
   };
 }
 
