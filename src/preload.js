@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('api', {
   getAtlas: () => ipcRenderer.invoke('atlas:get'),
   getItems: () => ipcRenderer.invoke('items:get'),
   getCraft: () => ipcRenderer.invoke('craft:get'),
+  getWorld: () => ipcRenderer.invoke('world:get'),
   timerKeys: (keys) => ipcRenderer.invoke('timer:keys', keys),
   onTimerKey: on('timer:key'),
   kb: { search: (q, o) => ipcRenderer.invoke('kb:search', q, o), news: () => ipcRenderer.invoke('kb:news'), pack: () => ipcRenderer.invoke('kb:pack') },

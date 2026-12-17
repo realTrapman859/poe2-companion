@@ -422,6 +422,12 @@
     for (const n of Object.values(nodes)) if ((n[2] === 1 || n[2] === 2 || (n[6] && n[2] !== 5)) && hit(n[3]) && found.length < 8) {
       found.push({ kind: 'passive', name: n[3], text: `**${n[3]}** is a ${n[2] === 2 ? 'keystone' : n[6] ? n[6] + ' ascendancy' : 'notable'} passive:\n${String(n[4]).split('\n').map((x) => '- ' + x).join('\n')}${n[7] ? `\n_${n[7]}_` : ''}` });
     }
+    for (const A of ((ctx.world && ctx.world.acts) || [])) for (const z of A.zones) {
+      if (found.length >= 8) break;
+      const zn = A.zones; const nm = (id) => (zn.find((x) => x.id === id) || {}).name || id;
+      if (hit(z.name)) found.push({ kind: 'zone', name: z.name, text: `**${z.name}** is ${z.town ? 'the town' : 'a zone'} in **Act ${A.act}**${z.town ? '' : `, level ${z.level}`}${z.wp ? ', with a waypoint' : ''}.${z.desc ? ` _“${z.desc}”_` : ''}${(z.bosses || []).length ? `\nBoss: **${z.bosses.join(', ')}**.` : ''}${z.links.length ? `\nLeads to: ${z.links.map(nm).join(', ')}.` : ''}\nSee it on **Atlas → Act ${A.act}**.` });
+      else for (const b of z.bosses || []) if (hit(b)) found.push({ kind: 'boss', name: b, text: `**${b}** is the boss of **${z.name}** in **Act ${A.act}** (level ${z.level}).${z.desc ? ` _“${z.desc}”_` : ''}` });
+    }
     for (const a of ((ctx.atlas && ctx.atlas.areas) || [])) {
       if (found.length >= 8) break;
       if (hit(a.name)) found.push({ kind: 'atlas', name: a.name, text: `**${a.name}** is a${/^[aeiou]/i.test(a.kind || '') ? 'n' : ''} ${a.kind || 'map'} on the Atlas${a.biome ? ' (' + a.biome + ')' : ''}${a.bosses && a.bosses.length ? '. Boss: ' + a.bosses.join(', ') : ''}.${a.desc ? ' ' + a.desc : ''}` });

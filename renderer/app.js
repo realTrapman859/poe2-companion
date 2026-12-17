@@ -891,11 +891,12 @@ async function larrySend(q) {
   if (!T.data && !L.tree) { try { L.tree = await bridge.getTree(); } catch (_) {} }
   if (!AT.data && !L.atlas) { try { L.atlas = await bridge.getAtlas(); } catch (_) {} }
   try { await loadCraft(); } catch (_) {}
+  if (!WD.data) { try { WD.data = await bridge.getWorld(); } catch (_) {} }
   const ctx = {
     char: cur(), items: ITEMS.data, tree: T.data || L.tree, atlas: AT.data || L.atlas, builds: allBuilds(), buildsUpdated: (S.builds && S.builds.updated) || '',
     news: L.news, newsAt: L.newsAt ? new Date(L.newsAt).toLocaleDateString() : '', pack: L.pack, acts: ACTS, mem: L.mem,
     wiki: (x) => bridge.kb.search(x, { pages: 2, chars: 9000 }), parsePob: (code) => bridge.parsePob(code),
-    quests: ((T.data || L.tree) || {}).quests || [], craft: CR.data,
+    quests: ((T.data || L.tree) || {}).quests || [], craft: CR.data, world: WD.data,
     popularity: Object.fromEntries(Object.entries((S.builds.popularity || {}).share || {}).map(([k, v]) => [k, (+v).toFixed(1)]))
   };
   const t0 = Date.now();
@@ -1191,24 +1192,82 @@ async function loadAtlasBg() {
   if (AT.view) AT.view.setBackdrop(AT.bgSrc ? { ...(atlasOf().bg || {}), src: AT.bgSrc } : null);
   refreshAtlasSide();
 }
+// ---------- World: one map per act, like the game's World screen (Act 1–6 and the Endgame Atlas) ----------
+const WD = { data: null, view: null, loading: false };
+function worldTabs() {
+  const tabs = [1, 2, 3, 4, 5, 6].map((a) => [a, 'Act ' + a]).concat([['atlas', 'Endgame']]);
+  return `<div class="world-tabs"><span class="wt-title">World</span>${tabs.map(([k, n]) => `<button class="wt ${String(AT.mode || 'atlas') === String(k) ? 'on' : ''}" data-act="world-tab" data-k="${k}">${n}</button>`).join('')}</div>`;
+}
+function zonesDone() { return (cur().zones || []); }
+function viewAtlas() { return (AT.mode && AT.mode !== 'atlas') ? viewWorld() : viewAtlasMap(); }
+async function mountAtlas() { return (AT.mode && AT.mode !== 'atlas') ? mountWorld() : mountAtlasMap(); }
+function viewWorld() {
+  const act = (WD.data && WD.data.acts.find((a) => a.act === +AT.mode)) || null, done = new Set(zonesDone()), sel = WD.view && WD.view.sel;
+  const zs = act ? act.zones : [], got = zs.filter((z) => done.has(z.id)).length;
+  const name = (id) => { const z = zs.find((x) => x.id === id); return z ? z.name : id; };
+  return `
+    <div class="tree-page">
+      <div class="tree-host" id="atlas-host">${WD.data ? '' : '<div class="boot"><div class="boot-ring"></div><div>Loading the world map…</div></div>'}</div>
+      ${worldTabs()}
+      <aside class="tree-side">
+        <div class="row"><span class="avatar">${icon('atlas')}</span><div class="grow"><b>Act ${esc(AT.mode)}</b><div class="muted" style="font-size:12px">${esc(cur().name)} · campaign zones</div></div></div>
+        <div class="ap"><div class="row"><span class="grow">Zones done</span><b>${got}/${zs.length}</b></div><div class="bar"><i style="width:${zs.length ? (got / zs.length) * 100 : 0}%"></i></div></div>
+        ${sel ? `<section class="atlas-card map">
+            <div class="label">${sel.town ? 'Town' : 'Zone'} · Level ${sel.level}${sel.wp ? ' · Waypoint' : ''}</div>
+            <h3 class="h1" style="font-size:20px">${esc(sel.name)}</h3>
+            ${sel.desc ? `<p class="muted" style="margin:0;font-style:italic">“${esc(sel.desc)}”</p>` : ''}
+            ${(sel.bosses || []).length ? `<div><span class="muted">Boss:</span> <b>${sel.bosses.map(esc).join(', ')}</b></div>` : ''}
+            ${(sel.monsters || []).length ? `<div><span class="muted">Monsters:</span> ${sel.monsters.map(esc).join(', ')}</div>` : ''}
+            ${(sel.links || []).length ? `<div><span class="muted">Leads to:</span> ${sel.links.map((l) => `<button class="link-btn" data-act="zone-go" data-id="${esc(l)}">${esc(name(l))}</button>`).join(', ')}</div>` : ''}
+            ${sel.town ? '' : `<button class="btn ${done.has(sel.id) ? '' : 'primary'}" data-act="zone-toggle" data-id="${esc(sel.id)}">${done.has(sel.id) ? '✓ Done — undo' : 'Mark done'}</button>`}
+          </section>` : '<p class="muted" style="margin:0;font-size:13px">Click a zone to see its subtitle, boss, monsters and where it leads, and mark it done. Finished roads turn green, like in the game.</p>'}
+        <div class="muted" style="font-size:12px"><span style="color:#5fd0ff">◆</span> waypoint · <span style="color:#ff6a55">☠</span> boss · ⌂ town</div>
+        <p class="muted" style="font-size:11px;margin:0">Zones, links, levels and waypoints come from the game's data. Subtitles, bosses and monsters from Path of Building. The game files don't include where each zone sits on the World screen, so the app lays them out itself.</p>
+      </aside>
+      <div class="tree-tip" id="atlas-tip" hidden></div>
+    </div>`;
+}
+async function mountWorld() {
+  const host = document.getElementById('atlas-host'); if (!host) return;
+  if (!WD.data) {
+    if (WD.loading) return; WD.loading = true;
+    try { WD.data = await bridge.getWorld(); } catch (e) { toast('Could not load the world map: ' + e.message, true); WD.loading = false; return; }
+    WD.loading = false; if (S.view === 'atlas') render(); return;
+  }
+  if (!WD.view) WD.view = new WorldView(WD.data, { onSelect: () => refreshAtlasSide(), onHover: (z, x, y) => zoneTip(z, x, y) });
+  if (WD.view.act !== +AT.mode) WD.view.setAct(+AT.mode);
+  host.innerHTML = ''; host.appendChild(WD.view.canvas);
+  WD.view.setDone(zonesDone()); WD.view.resize();
+}
+function zoneTip(z, x, y) {
+  const tip = document.getElementById('atlas-tip'); if (!tip) return;
+  if (!z) { tip.hidden = true; return; }
+  tip.innerHTML = `<div class="tt-h"><b>${esc(z.name)}</b><span>${z.town ? 'Town' : 'Level ' + z.level}${z.wp ? ' · Waypoint' : ''}${zonesDone().includes(z.id) ? ' · Done' : ''}</span></div>${z.desc ? `<div class="tt-lore">${esc(z.desc)}</div>` : ''}${(z.bosses || []).length ? `<div class="tt-b">Boss: ${esc(z.bosses.join(', '))}</div>` : ''}`;
+  tip.hidden = false;
+  const page = document.querySelector('.tree-page').getBoundingClientRect();
+  let left = x - page.left + 18; if (left + 320 > page.width) left = x - page.left - 330;
+  tip.style.left = left + 'px'; tip.style.top = Math.max(8, y - page.top + 18) + 'px';
+}
 function atlasDone() { return (cur().atlas || {}).done || []; }
-function viewAtlas() {
+function viewAtlasMap() {
   const v = AT.view, cnt = v ? v.counts() : null, sel = v && v.sel, c = cur(), done = new Set(atlasDone());
   const pts = (c.atlas || {}).points || 0;
-  const KIND = { map: 'Maps', unique: 'Unique maps', tower: 'Towers', citadel: 'Citadels', pinnacle: 'Pinnacle bosses' };
+  const KIND = { map: 'Maps', unique: 'Unique maps', tower: 'Towers', citadel: 'Citadels', pinnacle: 'Pinnacle bosses', league: 'League hubs' };
   return `
     <div class="tree-page">
       <div class="tree-host" id="atlas-host">${AT.data ? '' : '<div class="boot"><div class="boot-ring"></div><div>Loading the Atlas…</div></div>'}</div>
+      ${worldTabs()}
       <aside class="tree-side">
         <div class="row"><span class="avatar">${icon('atlas')}</span><div class="grow"><b>Atlas of Worlds</b><div class="muted" style="font-size:12px">${esc(c.name)} · endgame tracker</div></div></div>
         ${cnt ? `<div class="atlas-prog">${Object.entries(KIND).map(([k, n]) => `<div class="ap"><div class="row"><span class="grow">${n}</span><b>${cnt[k].done}/${cnt[k].total}</b></div><div class="bar"><i style="width:${cnt[k].total ? (cnt[k].done / cnt[k].total) * 100 : 0}%"></i></div></div>`).join('')}</div>` : ''}
         <div class="row"><span class="grow">Atlas passive points</span><button class="btn small icon ghost" data-act="atlas-pts" data-d="-1" aria-label="Fewer points">−</button><b style="min-width:52px;text-align:center">${pts}/75</b><button class="btn small icon ghost" data-act="atlas-pts" data-d="1" aria-label="More points">${icon('plus')}</button></div>
-        <div class="chips" role="group" aria-label="Show" style="margin:0">${[['all', 'All'], ['todo', 'Not done'], ['done', 'Done'], ['unique', 'Unique'], ['tower', 'Towers'], ['citadel', 'Citadels'], ['pinnacle', 'Bosses']].map(([k, n]) => `<button class="chip small" data-act="atlas-filter" data-f="${k}" aria-pressed="${AT.filter === k}">${n}</button>`).join('')}</div>
+        <div class="chips" role="group" aria-label="Show" style="margin:0">${[['all', 'All'], ['todo', 'Not done'], ['done', 'Done'], ['unique', 'Unique'], ['tower', 'Towers'], ['citadel', 'Citadels'], ['pinnacle', 'Bosses'], ['league', 'Hubs']].map(([k, n]) => `<button class="chip small" data-act="atlas-filter" data-f="${k}" aria-pressed="${AT.filter === k}">${n}</button>`).join('')}</div>
         <label class="search small">${icon('search')}<span class="sr">Search the Atlas</span><input id="atlas-q" type="search" placeholder="Search maps, bosses, biomes" value="${esc(AT.q)}"></label>
         ${AT.q.length > 1 ? `<div class="muted" style="font-size:12px">${AT.count} found</div>` : ''}
         ${sel ? `<section class="atlas-card ${sel.kind}">
-            <div class="label">${KIND[sel.kind] ? KIND[sel.kind].replace(/s$/, '').replace('Pinnacle bosse', 'Pinnacle boss') : 'Place'}${sel.biome ? ' · ' + esc(sel.biome) : ''}</div>
+            <div class="label">${KIND[sel.kind] ? KIND[sel.kind].replace(/s$/, '').replace('Pinnacle bosse', 'Pinnacle boss') : 'Place'}${sel.biomes ? ' · ' + esc(sel.biomes.join(', ')) : sel.biome ? ' · ' + esc(sel.biome) : ''}</div>
             <h3 class="h1" style="font-size:20px">${esc(sel.name)}</h3>
+            ${sel.content ? `<div><span class="muted">League content:</span> <b>${esc(sel.content)}</b>${sel.dir ? ` · usually to the <b>${esc({ N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' }[sel.dir])}</b>` : ''}</div>` : ''}
             ${sel.desc ? `<p class="muted" style="margin:0;font-style:italic">“${esc(sel.desc)}”</p>` : ''}
             ${sel.bosses && sel.bosses.length ? `<div><span class="muted">Boss:</span> <b>${sel.bosses.map(esc).join(', ')}</b></div>` : ''}
             ${(sel.tags || []).length ? `<div class="pills">${sel.tags.slice(0, 6).map((t) => `<span class="pill">${esc(t.replace(/_/g, ' '))}</span>`).join('')}</div>` : ''}
@@ -1220,7 +1279,7 @@ function viewAtlas() {
       <div class="tree-tip" id="atlas-tip" hidden></div>
     </div>`;
 }
-async function mountAtlas() {
+async function mountAtlasMap() {
   const host = document.getElementById('atlas-host'); if (!host) return;
   if (!AT.view) {
     if (AT.loading) return; AT.loading = true;
@@ -1525,6 +1584,9 @@ const ACTIONS = {
   'open-url': (el) => { const u = el.dataset.u; if (/^https:\/\//.test(u)) { if (/poe2db\.tw/.test(u)) openSite('db', u); else bridge.openExternal(u); } },
   'style': (el) => { S.style = el.dataset.s; S.buildLimit = 48; render(); },
   'more-builds': () => { S.buildLimit = (S.buildLimit || 48) + 48; render(); },
+  'world-tab': (el) => { AT.mode = el.dataset.k === 'atlas' ? 'atlas' : +el.dataset.k; if (WD.view) WD.view.sel = null; render(); },
+  'zone-toggle': (el) => { const id = el.dataset.id, d = new Set(zonesDone()); d.has(id) ? d.delete(id) : d.add(id); saveChar({ zones: [...d] }); if (WD.view) WD.view.setDone([...d]); refreshAtlasSide(); },
+  'zone-go': (el) => { if (!WD.view) return; const z = WD.view.byId.get(el.dataset.id); if (z) { WD.view.sel = z; WD.view.dirty = true; refreshAtlasSide(); } },
   'gear-sel': (el) => { S.gearSel = el.dataset.s; render(); },
   'trade-item': () => {
     const c = cur(), eq = c.equip || [], js = String(S.gearSel || '').startsWith('J') && (c.jewels || {})[String(S.gearSel).slice(1)];
@@ -1790,7 +1852,7 @@ function loadFonts() {}
   bridge.onUpdateReady(() => { S.updProgress = 100; renderBanner(); });
   bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
-  if (bridge.onSmokeView) bridge.onSmokeView((v) => { if (v.startsWith('ask:')) { S.view = 'larry'; render(); larrySend(v.slice(4)); return; } S.view = v; render(); });
+  if (bridge.onSmokeView) bridge.onSmokeView((v) => { if (v.startsWith('world:')) { S.view = 'atlas'; AT.mode = +v.slice(6); render(); return; } if (v.startsWith('ask:')) { S.view = 'larry'; render(); larrySend(v.slice(4)); return; } S.view = v; render(); });
   if (bridge.onTimerKey) { bridge.onTimerKey((k) => timerAct(k)); applyTimerKeys(); }
   if (!['builds','tree','gear','atlas','progress','chars','settings','dev','ai','larry','craft','regex','timer','notes'].includes(S.view) && !SITES[S.view]) S.view = 'builds';
   if (bridge.overlay) bridge.overlay.onState((on) => { S.overlay = on; document.body.classList.toggle('overlay-mode', on); });
@@ -1835,6 +1897,7 @@ function makeMockApi() {
     fetchBuilds: async () => { const r = await fetch('../data/builds.json'); return { ...(await r.json()), source: 'online' }; },
     getTree: async () => { const t = await (await fetch('../data/tree-data.json')).json(); t.quests = (await (await fetch('../data/quest-rewards.json')).json()).rewards; return t; },
     getAtlas: async () => (await fetch('../data/atlas-data.json')).json(),
+    getWorld: async () => (await fetch('../data/world-data.json')).json(),
     getItems: async () => (await fetch('../data/items-data.json')).json(),
     getCraft: async () => (await fetch('../data/craft-data.json')).json(),
     copyText: async () => true,

@@ -1,4 +1,16 @@
-# POE2 Companion — v1.11.0
+# POE2 Companion — v1.12.0
+
+- **World map for every act**, like the game's World screen. The Atlas page has tabs: **Act 1 to Act 6** and **Endgame**.
+  - Each act is its own painted land: the Ezomyte woods, the Vastiri desert, Utzaal's jungle, the islands around Kingsmarch, Oriath, and the corrupted dream.
+  - All 109 campaign zones are there, with the roads between them, area levels, towns, waypoints (◆) and bosses (☠).
+  - Click a zone to see the game's subtitle for it (like “Forest of the Old Magicks”), its boss, its monsters and where it leads. Mark zones done and their roads turn green.
+- **Endgame Atlas looks more like the game**: brighter land, glowing round map markers (blue to do, green done), green lines between finished maps, and dashed roads.
+  - Every map now sits on its **real biome**, from the game's biome lists (forest, desert, mountain, water, swamp, grass, city).
+  - The six **league hubs** sit in the direction they usually are in the game: Monastery of the Keepers (Breach, south), Caer Tarth (Ritual, west), The Withered Willow (Delirium, south-west), The Well of Souls (Abyss, east), Atziri's Temple (Fate of the Vaal, north-east) and Ruins of Kingsmarch (Expedition, south-east).
+  - The game shuffles where maps sit for every player, so use **Match my game** to line them up with yours.
+- **Larry knows the acts**: ask “where is The Rust King?” or “tell me about the Grelwood”.
+
+# v1.11.0
 
 - **Quest rewards on the skill tree.** The medallions around the middle of the tree now show all 29 permanent campaign rewards: Spirit, resistances, life, the Tattoos (like Tasalio's Cold or Intelligence), charm slots, weapon set points and more. Gold ones are the rewards you have, and hovering one shows what it gives and which option you picked. Press **Update** in the poe.ninja tab once so the app can read them.
 - **Sockets and runes on gear.** Weapons and armour show their sockets with the Rune or Soul Core in each one, both on the gear slots and in the item tooltip. Press **Update** in the poe.ninja tab once to bring them in.

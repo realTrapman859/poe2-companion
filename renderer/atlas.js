@@ -58,6 +58,13 @@ class AtlasView {
       const e = Math.max(Math.abs(x) / (W / 2), Math.abs(y) / (H / 2)); if (e > 0.93) continue;
       spots.push({ x, y, b: this.biomeAt(x, y), used: false });
     }
+    const takeSpotAny = (a, pref) => {
+      let best = null, bd = Infinity;
+      for (const sp of spots) { if (sp.used) continue; const d = Math.hypot(sp.x - pref[0], sp.y - pref[1]); if (d < bd) { bd = d; best = sp; } }
+      best = best || { x: pref[0], y: pref[1] }; best.used = true;
+      for (const sp of spots) if (!sp.used && Math.hypot(sp.x - best.x, sp.y - best.y) < 200) sp.used = true;
+      a.x = best.x; a.y = best.y; nodes.push(a);
+    };
     const takeSpot = (a, pref) => {
       let best = null, bd = Infinity;
       for (const sp of spots) {
@@ -70,9 +77,22 @@ class AtlasView {
       for (const sp of spots) if (!sp.used && Math.hypot(sp.x - best.x, sp.y - best.y) < (a.kind === 'map' ? 100 : 190)) sp.used = true;
       a.x = best.x; a.y = best.y; nodes.push(a);
     };
-    const order = { pinnacle: 0, citadel: 1, tower: 2, unique: 3, map: 4 };
+    // league hubs sit in their usual direction (the rest of the game's Atlas is shuffled for every player)
+    const DIR = { N: [0, -1], NE: [0.72, -0.72], E: [1, 0], SE: [0.72, 0.72], S: [0, 1], SW: [-0.72, 0.72], W: [-1, 0], NW: [-0.72, -0.72] };
+    const byArea = new Map(areas.map((a) => [a.id, a]));
+    const placed = new Set();
+    for (const h of (this.d.hubs || [])) {
+      let a = h.area && byArea.get(h.area);
+      if (a) { a.kind = 'league'; a.content = h.content; if (h.boss && !(a.bosses || []).includes(h.boss)) a.bosses = [...(a.bosses || []), h.boss]; }
+      else { a = { id: h.id, name: h.name, kind: 'league', content: h.content, desc: `The ${h.content} hub on the Atlas.`, bosses: h.boss ? [h.boss] : [], biome: 'grass' }; }
+      const [dx, dy] = DIR[h.dir] || [0, 1];
+      a.dir = h.dir; takeSpotAny(a, [dx * W * 0.36, dy * H * 0.36]); placed.add(a.id);
+    }
+    for (const id of ['MapUberBoss_Monolith', 'MapUberBoss_Divinity']) { const a = byArea.get(id); if (a) { takeSpotAny(a, id.endsWith('Monolith') ? [-260, -330] : [280, -330]); placed.add(id); } }
+    const order = { league: 0, pinnacle: 0, citadel: 1, tower: 2, unique: 3, map: 4 };
     areas.sort((p, q) => order[p.kind] - order[q.kind]);
     for (const a of areas) {
+      if (placed.has(a.id)) continue;
       const far = a.kind === 'pinnacle' || a.kind === 'citadel';
       const pts = (plan[a.biome] || plan.grass).slice();
       const t = pts[Math.floor(rnd() * pts.length)];
@@ -102,7 +122,7 @@ class AtlasView {
     const W = this.W, H = this.H, scale = 0.32, cw = Math.round(W * scale), ch = Math.round(H * scale);
     const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
     const g = cv.getContext('2d'); const img = g.createImageData(cw, ch); const px = img.data;
-    const COL = { grass: [86, 104, 52], forest: [38, 66, 34], swamp: [44, 60, 44], desert: [158, 132, 92], mountain: [104, 106, 112], water: [28, 54, 74], city: [92, 84, 74] };
+    const COL = { grass: [82, 118, 44], forest: [36, 70, 30], swamp: [64, 70, 40], desert: [186, 162, 112], mountain: [134, 134, 130], water: [32, 82, 96], city: [118, 108, 92] };
     for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
       const x = i / scale - W / 2, y = j / scale - H / 2;
       const b = this.biomeAt(x, y), c = COL[b];
@@ -183,7 +203,7 @@ class AtlasView {
   }
   zoom(f) { const r = this.canvas.getBoundingClientRect(); this._zoomAt(r.width / 2, r.height / 2, f); }
   counts() {
-    const c = {}; for (const k of ['map', 'unique', 'tower', 'citadel', 'pinnacle']) c[k] = { done: 0, total: 0 };
+    const c = {}; for (const k of ['map', 'unique', 'tower', 'citadel', 'pinnacle', 'league']) c[k] = { done: 0, total: 0 };
     for (const n of this.nodes) { if (!c[n.kind]) continue; c[n.kind].total++; if (this.done.has(n.id)) c[n.kind].done++; }
     return c;
   }
@@ -243,7 +263,7 @@ class AtlasView {
     const wx = (px - this.ox) / this.s, wy = (py - this.oy) / this.s;
     this.s = ns; this.ox = px - wx * ns; this.oy = py - wy * ns; this.dirty = true;
   }
-  _r(n) { return { hub: 40, pinnacle: 38, citadel: 32, tower: 22, unique: 30, map: 16 }[n.kind] || 16; }
+  _r(n) { return { hub: 40, league: 40, pinnacle: 36, citadel: 32, tower: 22, unique: 28, map: 15 }[n.kind] || 15; }
   _hit(px, py) {
     const wx = (px - this.ox) / this.s, wy = (py - this.oy) / this.s;
     let best = null, bd = Infinity;
@@ -282,8 +302,8 @@ class AtlasView {
       const lit = (this.done.has(a.id) || a.kind === 'hub') && (this.done.has(b.id) || b.kind === 'hub');
       const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.12, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.12;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx, my, b.x, b.y);
-      ctx.setLineDash(lit ? [] : [11, 9]); ctx.lineWidth = lit ? 4.5 : 3; ctx.strokeStyle = lit ? 'rgba(255,214,120,.95)' : 'rgba(226,186,92,.75)';
-      ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4; ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.setLineDash(lit ? [] : [9, 9]); ctx.lineWidth = lit ? 4 : 2.6; ctx.strokeStyle = lit ? 'rgba(110,255,120,.95)' : 'rgba(235,232,220,.55)';
+      ctx.shadowColor = lit ? 'rgba(80,255,110,.8)' : 'rgba(0,0,0,.8)'; ctx.shadowBlur = lit ? 10 : 4; ctx.stroke(); ctx.shadowBlur = 0;
     }
     ctx.setLineDash([]);
     for (const n of this.nodes) {
@@ -325,20 +345,25 @@ class AtlasView {
       ctx.lineWidth = 3; ctx.strokeStyle = done ? '#ffd27a' : '#3fe07c'; ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y - h * 0.55, r * 0.22, 0, Math.PI * 2); ctx.fillStyle = done ? '#ffd27a' : '#45f08a'; ctx.fill();
     } else if (n.kind === 'map') {
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = gold; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-      ctx.beginPath(); ctx.arc(x, y, r * 0.66, 0, Math.PI * 2); ctx.fillStyle = done ? '#2a1d08' : '#14171c'; ctx.fill();
-      ctx.beginPath(); ctx.arc(x, y, r * 0.36, 0, Math.PI * 2); ctx.fillStyle = done ? '#ffcf6a' : '#5a6a7a'; ctx.fill();
+      const core = done ? '#5cff7c' : '#8fc4ff';
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      const halo = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2.4); halo.addColorStop(0, done ? 'rgba(90,255,120,.55)' : 'rgba(120,180,255,.45)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo; ctx.fillRect(x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#141414'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#b89a62'; ctx.stroke();
+      const cg = ctx.createRadialGradient(x - r * 0.2, y - r * 0.25, 1, x, y, r * 0.62); cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.45, core); cg.addColorStop(1, done ? '#1d7a32' : '#2b4f8c');
+      ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, Math.PI * 2); ctx.fillStyle = cg; ctx.fill();
     } else {
       // medallion with an emblem: unique, citadel, pinnacle boss, refuge
-      const rim = n.kind === 'pinnacle' ? '#ff5a4a' : n.kind === 'citadel' ? '#c48bff' : n.kind === 'hub' ? '#ffe29a' : '#e9c27a';
+      const rim = n.kind === 'league' ? '#56e0d0' : n.kind === 'pinnacle' ? '#ff5a4a' : n.kind === 'citadel' ? '#c48bff' : n.kind === 'hub' ? '#ffe29a' : '#e9c27a';
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = gold; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, Math.PI * 2);
       const inner = ctx.createRadialGradient(x, y - r * 0.3, 1, x, y, r * 0.8); inner.addColorStop(0, '#fbf3e0'); inner.addColorStop(1, '#a8957a');
-      ctx.fillStyle = n.kind === 'pinnacle' ? '#3a0d0a' : n.kind === 'citadel' ? '#241436' : inner; ctx.fill();
+      ctx.fillStyle = n.kind === 'pinnacle' ? '#3a0d0a' : n.kind === 'citadel' ? '#241436' : n.kind === 'league' ? '#bff3ec' : inner; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = rim; ctx.stroke();
       // emblem
-      ctx.save(); ctx.translate(x, y); ctx.fillStyle = n.kind === 'pinnacle' ? '#ff6a55' : n.kind === 'citadel' ? '#d6a8ff' : '#6b4a1a';
+      ctx.save(); ctx.translate(x, y); ctx.fillStyle = n.kind === 'pinnacle' ? '#ff6a55' : n.kind === 'citadel' ? '#d6a8ff' : n.kind === 'league' ? '#0f5f58' : '#6b4a1a';
       if (n.kind === 'pinnacle') { ctx.beginPath(); ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.45, r * 0.1); ctx.lineTo(r * 0.2, r * 0.5); ctx.lineTo(-r * 0.2, r * 0.5); ctx.lineTo(-r * 0.45, r * 0.1); ctx.closePath(); ctx.fill(); }
+      else if (n.kind === 'league') { for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(r * 0.16, -r * 0.1); ctx.lineTo(-r * 0.16, -r * 0.1); ctx.closePath(); ctx.fill(); } ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fill(); }
       else if (n.kind === 'citadel') { ctx.fillRect(-r * 0.45, -r * 0.1, r * 0.9, r * 0.5); for (const k of [-0.45, -0.1, 0.25]) ctx.fillRect(r * k, -r * 0.45, r * 0.2, r * 0.4); }
       else { for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.ellipse(0, -r * 0.3, r * 0.12, r * 0.3, 0, 0, Math.PI * 2); ctx.fill(); } }
       ctx.restore();

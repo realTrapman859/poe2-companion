@@ -1,1 +1,2994 @@
-{"version":"1.0","source":"Endgame areas from the game's data (via Path of Building PoE2, WorldAreas)","areas":[{"id":"MapUberBoss_Ritual","name":"Caer Tarth","kind":"pinnacle","biome":"mountain","bosses":["The Bodach"],"desc":"Once the heart of Druidic power and culture...","level":79,"tags":["lightning","maraketh","bloodbather","area_with_water","machinarium","giant","earth_elemental","construct","bones","reptile_beast","beach","vaal","devourer","rodent_beast","insect","demon","rust","cultist","mutewind","avian_beast","spider","stone_construct","corrupted","chaos","gardens","desert_area","inca","forest","undead","mammal_beast","primate_beast","cenobite","amphibian_beast","skeleton","snake","cavern","feline_beast","crustacean_beast","canine_beast","urban","cold","fire","swamp","ghost","werewolf"]},{"id":"MapUberBoss_FallenStar","name":"Ruins of Kingsmarch","kind":"pinnacle","biome":"water","bosses":["The Aberration"],"desc":"And it shall be a legendary battle!","level":79,"tags":["lightning","maraketh","bloodbather","area_with_water","machinarium","giant","earth_elemental","construct","bones","reptile_beast","beach","vaal","devourer","rodent_beast","insect","demon","rust","cultist","mutewind","avian_beast","spider","stone_construct","corrupted","chaos","gardens","desert_area","inca","forest","undead","mammal_beast","primate_beast","cenobite","amphibian_beast","skeleton","snake","cavern","feline_beast","crustacean_beast","canine_beast","urban","cold","fire","swamp","ghost","werewolf"]},{"id":"MapUberBoss_Monolith","name":"The Burning Monolith","kind":"pinnacle","biome":"desert","bosses":["The Arbiter of Ash"],"desc":"Within lies power beyond comprehension.","level":74,"tags":["lightning","maraketh","bloodbather","area_with_water","machinarium","giant","earth_elemental","construct","bones","reptile_beast","beach","vaal","devourer","rodent_beast","insect","demon","rust","cultist","mutewind","avian_beast","spider","stone_construct","corrupted","chaos","gardens","desert_area","inca","forest","undead","mammal_beast","primate_beast","cenobite","amphibian_beast","skeleton","snake","cavern","feline_beast","crustacean_beast","canine_beast","urban","cold","fire","swamp","ghost","werewolf"]},{"id":"MapUberBoss_Divinity","name":"The Origin Tower","kind":"pinnacle","biome":"city","bosses":["The Arbiter of Divinity"],"desc":"Perhaps the truth of history may be found within.","level":79,"tags":["lightning","maraketh","bloodbather","area_with_water","machinarium","giant","earth_elemental","construct","bones","reptile_beast","beach","vaal","devourer","rodent_beast","insect","demon","rust","cultist","mutewind","avian_beast","spider","stone_construct","corrupted","chaos","gardens","desert_area","inca","forest","undead","mammal_beast","primate_beast","cenobite","amphibian_beast","skeleton","snake","cavern","feline_beast","crustacean_beast","canine_beast","urban","cold","fire","swamp","ghost","werewolf"]},{"id":"MapUberBoss_Delirium","name":"The Withered Willow","kind":"pinnacle","biome":"forest","bosses":["The Raven Trickster"],"desc":"A gnarled tree reflects a terrifying truth.","level":79,"tags":["lightning","maraketh","bloodbather","area_with_water","machinarium","giant","earth_elemental","construct","bones","reptile_beast","beach","vaal","devourer","rodent_beast","insect","demon","rust","cultist","mutewind","avian_beast","spider","stone_construct","corrupted","chaos","gardens","desert_area","inca","forest","undead","mammal_beast","primate_beast","cenobite","amphibian_beast","skeleton","snake","cavern","feline_beast","crustacean_beast","canine_beast","urban","cold","fire","swamp","ghost","werewolf"]},{"id":"MapUberBoss_StoneCitadel_Quest","name":"Eastern Enigma Chamber","kind":"citadel","biome":"city","bosses":["Doryani, Royal Thaumaturge","Doryani's Triumph"],"desc":"Your eyes betray you at every turn.","level":80,"tags":[]},{"id":"MapUberBoss_CopperCitadel","name":"The Copper Citadel","kind":"citadel","biome":"desert","bosses":["Jamanra, the Abomination"],"desc":"A heart of corruption, borne of copper.","level":80,"tags":[]},{"id":"MapUberBoss_IronCitadel","name":"The Iron Citadel","kind":"citadel","biome":"grass","bosses":["Count Geonor","Geonor, the Putrid Wolf"],"desc":"A heart of corruption, borne of steel.","level":80,"tags":[]},{"id":"MapUberBoss_JadeCitadel","name":"The Jade Isles","kind":"citadel","biome":"water","bosses":["Manoki, the Chosen","Manoki, the Fevered","Manoki, the Defiled"],"desc":"Valako kept them here, to perfect their skills for war... but the Blood Fever consumed them.","level":65,"tags":[]},{"id":"MapUberBoss_StoneCitadel","name":"The Stone Citadel","kind":"citadel","biome":"mountain","bosses":["Doryani, Royal Thaumaturge","Doryani's Triumph"],"desc":"A heart of corruption, borne of stone.","level":80,"tags":[]},{"id":"MapUberBoss_IronCitadel_Quest","name":"Western Enigma Chamber","kind":"citadel","biome":"city","bosses":["Count Geonor","Geonor, the Putrid Wolf"],"desc":"Where reality begins and ends is uncertain.","level":75,"tags":[]},{"id":"MapAlpineRidge","name":"Alpine Ridge","kind":"tower","biome":"mountain","bosses":["Ignatia, the Flame-Sworn","Gelida, the Frost-Tongue"],"desc":"The path grows treacherous as the world falls away.","level":65,"tags":[]},{"id":"MapBluff","name":"Bluff","kind":"tower","biome":"desert","bosses":["Gressor-Kul, the Apex"],"desc":"Life still clings to the highest places.","level":65,"tags":[]},{"id":"MapLostTowers","name":"Lost Towers","kind":"tower","biome":"forest","bosses":["Chetza, the Feathered Plague"],"desc":"The grandest of monuments, standing proudly before an audience of none.","level":65,"tags":[]},{"id":"MapMesa","name":"Mesa","kind":"tower","biome":"desert","bosses":["Karash, The Dune Dweller"],"desc":"Bleak heights overlook a devastated land.","level":65,"tags":[]},{"id":"MapPrecursorTower","name":"Precursor Tower","kind":"tower","biome":"grass","bosses":["Precursor Displacer","Precursor Extractor"],"desc":"","level":65,"tags":[]},{"id":"MapSwampTower","name":"Sinking Spire","kind":"tower","biome":"swamp","bosses":["Stormgore, the Guardian"],"desc":"This Vaal structure is not lost in the jungle. Not yet.","level":65,"tags":[]},{"id":"MapUniqueReactor_02","name":"Ancient Gateway","kind":"unique","biome":"mountain","bosses":[],"desc":"Long lost secrets lie buried beyond.","level":65,"tags":[]},{"id":"MapUniqueCastaway","name":"Castaway","kind":"unique","biome":"water","bosses":["Torrek of the Drowned Fleet"],"desc":"Hulls crash and splinter upon the shores.","level":65,"tags":[]},{"id":"MapUniqueReactor_03","name":"Eastern Gateway","kind":"unique","biome":"desert","bosses":["Precursor Refiner"],"desc":"What kind of people could have built such a thing?","level":65,"tags":[]},{"id":"MapUniqueFreight_","name":"Freight","kind":"unique","biome":"water","bosses":[],"desc":"","level":65,"tags":[]},{"id":"MapUniqueMerchant05","name":"Guidance on the Peaks","kind":"unique","biome":"mountain","bosses":[],"desc":"A travelling merchant offers wares in perilous times.","level":65,"tags":[]},{"id":"MapUniqueMerchant06","name":"Hushed Sanctuary","kind":"unique","biome":"forest","bosses":[],"desc":"A travelling merchant offers wares in perilous times.","level":65,"tags":[]},{"id":"MapUniqueMerchant01_Oasis","name":"Jado's Campsite","kind":"unique","biome":"forest","bosses":[],"desc":"A travelling merchant offers wares in perilous times.","level":65,"tags":[]},{"id":"MapUniqueMerchant01_Chimeral","name":"Merchant's Campsite","kind":"unique","biome":"forest","bosses":[],"desc":"A travelling merchant offers wares in perilous times.","level":65,"tags":[]},{"id":"MapUniqueMerchant03_Beach","name":"Moment of Zen","kind":"unique","biome":"mountain","bosses":[],"desc":"A travelling merchant offers wares in perilous times.","level":65,"tags":[]},{"id":"MapUniqueReactor_04","name":"Site of the Chosen","kind":"unique","biome":"desert","bosses":[],"desc":"Selfless ancients gave themselves to save tomorrow.","level":65,"tags":[]},{"id":"MapUniqueMegalith","name":"The Ezomyte Megaliths","kind":"unique","biome":"grass","bosses":[],"desc":"'Sons from foreign shores, Took refuge from the storm, Bringing knowledge of runes, Our fate was carved soon.' - Ezomyte Folklore","level":65,"tags":[]},{"id":"MapUniqueLake","name":"The Fractured Lake","kind":"unique","biome":"water","bosses":[],"desc":"A mirror is a perfect prison for one's sense of self... until it cracks.","level":65,"tags":[]},{"id":"MapUniqueSelenite","name":"The Silent Cave","kind":"unique","biome":"mountain","bosses":[],"desc":"The prismatic patterns of Time shimmer and coalesce in vast geodes hidden from sight.","level":65,"tags":[]},{"id":"MapUniqueWildwood","name":"The Viridian Wildwood","kind":"unique","biome":"swamp","bosses":[],"desc":"As separate worlds draw ever closer, the Nameless gather at the edge of existence.","level":65,"tags":[]},{"id":"MapUniqueMerchant04_PirateShip","name":"The Voyage","kind":"unique","biome":"water","bosses":[],"desc":"","level":65,"tags":[]},{"id":"MapUniqueUntaintedParadise","name":"Untainted Paradise","kind":"unique","biome":"forest","bosses":[],"desc":"Life grows strong in this realm of plenty.","level":65,"tags":[]},{"id":"MapUniqueVault","name":"Vaults of Kamasa","kind":"unique","biome":"desert","bosses":[],"desc":"By that era, Kamasa was just a name. Gold was their true god.","level":65,"tags":[]},{"id":"MapUniqueReactor_01","name":"Western Gateway","kind":"unique","biome":"grass","bosses":["Precursor Separator"],"desc":"Silent and imposing, it dominates the landscape.","level":65,"tags":[]},{"id":"MapAcademy","name":"Academy","kind":"map","biome":"city","bosses":["Mortin, the Sworn Guardian"],"desc":"Curated lives shaped within an extravagant cage.","level":65,"tags":[]},{"id":"MapAmphitheatre","name":"Amphitheatre","kind":"map","biome":"city","bosses":["Incarnation of Death"],"desc":"The spectacles of man oft end in bloodshed.","level":65,"tags":[]},{"id":"MapArchives","name":"Archives","kind":"map","biome":"city","bosses":["Acheron, Priest of the Damned"],"desc":"Ornate halls where worship and knowledge intertwine.","level":65,"tags":[]},{"id":"MapAridPlains","name":"Arid Plains","kind":"map","biome":"desert","bosses":["Akthi, the Final Sting","Anundr, the Sandworm"],"desc":"Cruel time and change, now plains only in name.","level":65,"tags":[]},{"id":"MapArroyo","name":"Arroyo","kind":"map","biome":"desert","bosses":["Akthi, the Final Sting","Anundr, the Sandworm"],"desc":"","level":65,"tags":[]},{"id":"MapAshlands","name":"Ashlands","kind":"map","biome":"desert","bosses":["The Queen of Filth"],"desc":"No sane living thing walks the ashen wastes.","level":65,"tags":[]},{"id":"MapAsylum","name":"Asylum","kind":"map","biome":"city","bosses":["Margot, the Castrator"],"desc":"Ye who enter, hold tight your thoughts.","level":65,"tags":[]},{"id":"MapAugury","name":"Augury","kind":"map","biome":"grass","bosses":["Gressor-Kul, the Apex"],"desc":"They watched the birds to foretell what any fool could see.","level":65,"tags":[]},{"id":"MapAzmerianRanges","name":"Azmerian Ranges","kind":"map","biome":"mountain","bosses":["Morwyn, the Kinslayer"],"desc":"The Spirit guides the mountain-born.","level":65,"tags":[]},{"id":"MapBackwash","name":"Backwash","kind":"map","biome":"swamp","bosses":["Yaota, the Loathsome"],"desc":"Humid air chokes and twists everything it touches.","level":65,"tags":[]},{"id":"MapBastille","name":"Bastille","kind":"map","biome":"grass","bosses":["Veynar, the Frostbane"],"desc":"The final court for aristocrats no longer deemed fit to rule.","level":65,"tags":[]},{"id":"MapBazaar","name":"Bazaar","kind":"map","biome":"city","bosses":["Viper Napuatzi"],"desc":"Live by the power of Corruption... die by madness.","level":65,"tags":["area_with_water"]},{"id":"Conquerors_Village_Offense_Endgame_Story","name":"Besieged Village","kind":"map","biome":"grass","bosses":[],"desc":"Villagers' screams can barely be heard over the sound of innumerable beating wings...","level":65,"tags":[]},{"id":"MapBloodwood","name":"Bloodwood","kind":"map","biome":"forest","bosses":["Gorian, the Moving Earth"],"desc":"Poisoned trees bear pestilent fruits.","level":65,"tags":[]},{"id":"MapBloomingField","name":"Blooming Field","kind":"map","biome":"grass","bosses":["The Black Crow"],"desc":"Bright colours hide the rot beneath.","level":65,"tags":[]},{"id":"MapBurialBog","name":"Burial Bog","kind":"map","biome":"swamp","bosses":["Grudgelash, Vile Thorn"],"desc":"The land returns the dead as easily as it received them.","level":65,"tags":[]},{"id":"MapCaldera","name":"Caldera","kind":"map","biome":"desert","bosses":["The Ravenous Fang"],"desc":"An undrinkable lagoon girt in unbreathable air.","level":65,"tags":["area_with_water"]},{"id":"MapCanyon","name":"Canyon","kind":"map","biome":"desert","bosses":["Morvak, the Infernal"],"desc":"These gates have facilitated many trades. Silks, spices, and now horrors.","level":65,"tags":[]},{"id":"MapCatacombs","name":"Catacombs","kind":"map","biome":"city","bosses":["Core of the Blight"],"desc":"The bones of the rich, unworthy of the ossuary.","level":65,"tags":[]},{"id":"MapCenotes","name":"Cenotes","kind":"map","biome":"mountain","bosses":["Bahlak, the Sky Seer"],"desc":"The ground shifts underfoot with disturbing ease.","level":65,"tags":[]},{"id":"MapChannel","name":"Channel","kind":"map","biome":"city","bosses":["Hask, the Fallen Son"],"desc":"The waters have returned, but no empire remains to greet them.","level":65,"tags":[]},{"id":"MapChasm","name":"Chasm","kind":"map","biome":"mountain","bosses":["Diamora, the Song of Death"],"desc":"Haunting echoes carry a song of sorrow...","level":65,"tags":["area_with_water"]},{"id":"MapChateau","name":"Chateau","kind":"map","biome":"city","bosses":[],"desc":"[DNT] Flavour Text","level":65,"tags":[]},{"id":"MapCircuit","name":"Circuit","kind":"map","biome":"city","bosses":["Netor, the Gem-Crusted"],"desc":"An arena of yore, where gladiators became champions.","level":65,"tags":[]},{"id":"MapCliffside","name":"Cliffside","kind":"map","biome":"mountain","bosses":["Brakkus, the Juggernaut"],"desc":"The grandest sculptures are carved with neither hammer nor chisel.","level":65,"tags":["area_with_water"]},{"id":"MapBirdColony","name":"Colony","kind":"map","biome":"city","bosses":["Chetza, the Feathered Plague"],"desc":"Feathers adorn cliffs covered in avian carnage.","level":65,"tags":["area_with_water"]},{"id":"Conquerors_Picts_Village_Endgame","name":"Commune of the Lost","kind":"map","biome":"city","bosses":["Vasya, the Mistbound"],"desc":"Travellers journey to all manner of woods.","level":65,"tags":[]},{"id":"MapSevenWaters","name":"Confluence","kind":"map","biome":"swamp","bosses":["Manassa, the Serpent Queen"],"desc":"Where nomads share tales of a time before drought.","level":65,"tags":["area_with_water"]},{"id":"MapCreek","name":"Creek","kind":"map","biome":"forest","bosses":["Tierney, the Hateful"],"desc":"Dark energies congeal the lifeblood of the forest.","level":65,"tags":[]},{"id":"MapCrimsonShores","name":"Crimson Shores","kind":"map","biome":"water","bosses":["Volkhar, the Emberborn"],"desc":"Fishermen once reaped a rich bounty here.","level":65,"tags":[]},{"id":"MapCrossing","name":"Crossing","kind":"map","biome":"grass","bosses":["Remius, Auria's Chosen Son"],"desc":"A river flows beneath the path where we meet.","level":65,"tags":["area_with_water"]},{"id":"RitualLeagueBoss","name":"Crux of Nothingness","kind":"map","biome":"city","bosses":["The King in the Mists"],"desc":"On the crumbling edge of meaning, He awaits.","level":80,"tags":[]},{"id":"MapCrypt","name":"Crypt","kind":"map","biome":"grass","bosses":["Meltwax, Mockery of Faith"],"desc":"Those killed in battle do not rest peacefully.","level":65,"tags":[]},{"id":"MapDecay","name":"Decay","kind":"map","biome":"swamp","bosses":["The Fungus Behemoth"],"desc":"Spores dance through the air in search of new hosts.","level":65,"tags":[]},{"id":"Conquerors_Village_Offense_Endgame","name":"Defiled Village","kind":"map","biome":"grass","bosses":[],"desc":"A village fallen to the fires of fervour.","level":65,"tags":[]},{"id":"MapDeforestation","name":"Deforestation","kind":"map","biome":"forest","bosses":["Morwyn, the Kinslayer"],"desc":"The felling continues, unto insanity.","level":65,"tags":[]},{"id":"MapDerelictMansion","name":"Derelict Mansion","kind":"map","biome":"forest","bosses":["Varloch, the Ashen Lord","Avelyne, the Withered Rose"],"desc":"Darkness always finds its way into the minds of the weak.","level":65,"tags":[]},{"id":"MapDeserted","name":"Deserted","kind":"map","biome":"desert","bosses":["Lord of the Pit"],"desc":"A city ravaged by time and sands.","level":65,"tags":[]},{"id":"MapExcavation","name":"Digsite","kind":"map","biome":"desert","bosses":["Aurelian, the Grand Adjudicator"],"desc":"They dig not to discover, but to escape.","level":65,"tags":[]},{"id":"MapDivineHeights","name":"Divine Heights","kind":"map","biome":"mountain","bosses":["Mortin, the Sworn Guardian"],"desc":"From here, one cannot help but look down upon humanity.","level":65,"tags":[]},{"id":"MapDocks","name":"Docks","kind":"map","biome":"water","bosses":["Ultor, Reckoning's Hammer"],"desc":"A harbour with no sails to catch its breeze.","level":65,"tags":["area_with_water"]},{"id":"MapDomes","name":"Domes","kind":"map","biome":"desert","bosses":["Trividon, the One-Eyed"],"desc":"Night illumines the insidious routes carved by nobles.","level":65,"tags":[]},{"id":"Conquerors_FaridunQimah_Endgame","name":"Dried Cistern","kind":"map","biome":"desert","bosses":["Meslar, the Time Sworn"],"desc":"The Vastiri was not always a desert. In this place, the waters once flowed...","level":65,"tags":[]},{"id":"MapEpitaph","name":"Epitaph","kind":"map","biome":"forest","bosses":["Saphira, The Dread Consort"],"desc":"We know the minds of generations past only by the works they left behind.","level":65,"tags":[]},{"id":"MapFetid","name":"Fetid","kind":"map","biome":"swamp","bosses":["Valentino, the Bohemian"],"desc":"","level":65,"tags":[]},{"id":"MapFlotsam","name":"Flotsam","kind":"map","biome":"water","bosses":["Malgor, the Nautilord"],"desc":"Violent seas and hungry shores devour vessels, crew and all.","level":65,"tags":["area_with_water"]},{"id":"MapForge","name":"Forge","kind":"map","biome":"desert","bosses":["Vastweld, the Colossal Guardian"],"desc":"No living hands ever stoked these flames.","level":65,"tags":[]},{"id":"Conquerors_Prison_Endgame","name":"Fortified Penitentiary","kind":"map","biome":"city","bosses":["Oswin, the Dread Warden"],"desc":"Wind whips through the cells of this old prison.","level":65,"tags":[]},{"id":"MapFortress","name":"Fortress","kind":"map","biome":"desert","bosses":["Pirasha, the Forgotten Prisoner"],"desc":"Time overwhelms even the sturdiest walls.","level":65,"tags":[]},{"id":"Conquerors_Karui_Offence_Endgame","name":"Frenzied Village","kind":"map","biome":"grass","bosses":[],"desc":"A tribe fallen to madness and Corruption.","level":65,"tags":[]},{"id":"MapFrozenFalls","name":"Frozen Falls","kind":"map","biome":"mountain","bosses":["Thraeven, Wing of Winter"],"desc":"Beware a chill colder than death itself.","level":65,"tags":[]},{"id":"Conquerors_Temples_Endgame","name":"Gemling Sanctum","kind":"map","biome":"city","bosses":["Paron, the Suffering"],"desc":"The gemlings remain, their masters long dead.","level":65,"tags":[]},{"id":"MapGeode","name":"Geode","kind":"map","biome":"mountain","bosses":["Rattlecage, the Earthbreaker"],"desc":"","level":65,"tags":[]},{"id":"MapGreenhouse","name":"Greenhouse","kind":"map","biome":"grass","bosses":["Rootgrasp, the Hateful Forest"],"desc":"Fell blooms and grasping roots grow in shadow.","level":65,"tags":[]},{"id":"MapGrimhaven","name":"Grimhaven","kind":"map","biome":"city","bosses":["Saphira, The Dread Consort"],"desc":"Avarice in the conqueror builds contempt among the conquered.","level":65,"tags":[]},{"id":"Conquerors_EstateSiege_Endgame","name":"Guarded Manse","kind":"map","biome":"city","bosses":[],"desc":"The sprawling carcass of a rotting estate.","level":65,"tags":[]},{"id":"MapHeadland","name":"Headland","kind":"map","biome":"city","bosses":["Hask, the Fallen Son"],"desc":"Sturdy walls held out an armada, but not the famine it brought.","level":65,"tags":[]},{"id":"MapHiddenGrotto","name":"Hidden Grotto","kind":"map","biome":"grass","bosses":["Zar Wali, the Bone Tyrant"],"desc":"Shafts of light raise life where they fall.","level":65,"tags":[]},{"id":"Map_HildaCampsite","name":"Hilda's Campsite","kind":"map","biome":"grass","bosses":[],"desc":"The hunt never ends... but it does pause for rests.","level":65,"tags":[]},{"id":"MapHive","name":"Hive","kind":"map","biome":"desert","bosses":["The Fungus Behemoth"],"desc":"The work of an invisible empire.","level":65,"tags":[]},{"id":"Conquerors_ForestCamp_Endgame","name":"Hostage Encampment","kind":"map","biome":"desert","bosses":[],"desc":"A makeshift camp at the forest's edge.","level":65,"tags":[]},{"id":"MapIceCave","name":"Ice Cave","kind":"map","biome":"mountain","bosses":["The Frostborn Fiend"],"desc":"The chill is second only to the stench.","level":65,"tags":[]},{"id":"Conquerors_FaridunGates_Endgame","name":"Impenetrable Fortress","kind":"map","biome":"city","bosses":["Ryaldon, the Flaming Tyrant"],"desc":"A fortified passage cut through ancient stone.","level":65,"tags":[]},{"id":"MapInferno","name":"Inferno","kind":"map","biome":"forest","bosses":[],"desc":"Embers swirl as bark crackles and sparks.","level":65,"tags":[]},{"id":"ExpeditionLeagueBoss","name":"Kalguuran Tomb","kind":"map","biome":"mountain","bosses":["Olroth, Origin of the Fall"],"desc":"","level":80,"tags":[]},{"id":"MapKarst","name":"Karst","kind":"map","biome":"mountain","bosses":[],"desc":"","level":65,"tags":[]},{"id":"MapKingdomsEdge","name":"Kingdom's Edge","kind":"map","biome":"grass","bosses":["Raynor, the Subjugator"],"desc":"The slums are a scab the Kingdom dare not scratch.","level":65,"tags":[]},{"id":"MapLoftySummit","name":"Lofty Summit","kind":"map","biome":"mountain","bosses":["Oloton, the Remorseless"],"desc":"The last vestiges of earth, lost beyond the sky.","level":65,"tags":[]},{"id":"MapMarooned","name":"Marooned","kind":"map","biome":"water","bosses":["Serath, the Scaled One"],"desc":"The hungry isle waits for its next meal to wash ashore.","level":65,"tags":["area_with_water"]},{"id":"MapMarrow","name":"Marrow","kind":"map","biome":"city","bosses":["Zar Wali, the Bone Tyrant"],"desc":"Darkness enshrouds these endless chasms.","level":65,"tags":[]},{"id":"Conquerors_Carver_Endgame","name":"Merciless Tribe","kind":"map","biome":"desert","bosses":["Amatili, the Blood Boiler","Apokito, the Skin Flayer"],"desc":"Your flesh will be flayed for all to see.","level":65,"tags":[]},{"id":"MapMineshaft","name":"Mineshaft","kind":"map","biome":"mountain","bosses":["Vorrik, The Infernal Engineer"],"desc":"A dark labyrinth of steel and stone.","level":65,"tags":[]},{"id":"MapMire","name":"Mire","kind":"map","biome":"forest","bosses":["Riona, Winter's Cackle"],"desc":"These waters devour the same souls they feed.","level":65,"tags":[]},{"id":"MapVaalFoundry","name":"Molten Vault","kind":"map","biome":"desert","bosses":["Gulzal, the Living Furnace "],"desc":"The cult of Kamasa exploited Utzaal long before its fall.","level":65,"tags":[]},{"id":"MapMortuary","name":"Mortuary","kind":"map","biome":"city","bosses":["Micata, the Remade"],"desc":"These halls weren't meant for you...","level":65,"tags":[]},{"id":"Conquerors_LostMen_Ritual_Endgame","name":"Necromancer's Gathering","kind":"map","biome":"city","bosses":["Rek Tak Por, the Vile Tongued"],"desc":"Sands blackened with ash and bone.","level":65,"tags":[]},{"id":"MapNecropolis","name":"Necropolis","kind":"map","biome":"desert","bosses":["Tycho, the Black Praetor"],"desc":"Silent stones mark ancient graves and forgotten sorrows.","level":65,"tags":[]},{"id":"Conquerors_Docks_Endgame","name":"Neglected Lighthouse","kind":"map","biome":"water","bosses":["Avalius, the Faithless"],"desc":"No ships risk docking at its darkened harbour.","level":65,"tags":[]},{"id":"Conquerors_NobleCemetery_Endgame","name":"Noble Necropolis","kind":"map","biome":"city","bosses":["Sigbert of the Sullied Oath","Godwin of the Shattered Creed"],"desc":"An ostentatious crypt built over humble graves.","level":65,"tags":[]},{"id":"MapOasis","name":"Oasis","kind":"map","biome":"desert","bosses":["Ishtaroth, the Perennial"],"desc":"Hidden amongst sunbleached wastes lies a mockery of paradise.","level":65,"tags":[]},{"id":"Conquerors_Picts_Ritual_Endgame","name":"Ominous Altar","kind":"map","biome":"city","bosses":["Crizar, the Glacial Screech"],"desc":"A summoning ritual hidden in the trees.","level":65,"tags":[]},{"id":"MapOrbalasCrossing","name":"Orbala's Crossing","kind":"map","biome":"city","bosses":["Serath, the Scaled One"],"desc":"Follow in her footsteps... if you dare.","level":65,"tags":[]},{"id":"MapOrnateChambers","name":"Ornate Chambers","kind":"map","biome":"city","bosses":["Serath, the Scaled One"],"desc":"A sanctuary for the unsanctified.","level":65,"tags":[]},{"id":"MapOutlands","name":"Outlands","kind":"map","biome":"grass","bosses":[],"desc":"Stone shelters brace against the doom of the desert.","level":65,"tags":[]},{"id":"Conquerors_Caravan_Endgame","name":"Outlaw Convoy","kind":"map","biome":"desert","bosses":[],"desc":"A waylay intended to take travellers unawares.","level":65,"tags":[]},{"id":"MapOvergrown","name":"Overgrown","kind":"map","biome":"grass","bosses":["Tetzcatl, the Blazing Guardian"],"desc":"A garden bereft of its gardener still grows as it pleases.","level":65,"tags":["area_with_water"]},{"id":"MapOverlook","name":"Overlook","kind":"map","biome":"mountain","bosses":["Ultor, Reckoning's Hammer"],"desc":"A breathtaking view of what Wraeclast once was.","level":65,"tags":[]},{"id":"MapPenitentiary","name":"Penitentiary","kind":"map","biome":"city","bosses":["Incarnation of Death"],"desc":"Restless prisoners yearn for freedom.","level":65,"tags":[]},{"id":"MapPit","name":"Pit","kind":"map","biome":"desert","bosses":["Brakkus, the Juggernaut"],"desc":"They scrabble and dig; they know not why...","level":65,"tags":[]},{"id":"MapPlantation","name":"Plantation","kind":"map","biome":"grass","bosses":["Varloch, the Ashen Lord"],"desc":"A mad Thane rules over ruin.","level":65,"tags":[]},{"id":"MapPort","name":"Port","kind":"map","biome":"water","bosses":["Malgor, the Nautilord"],"desc":"The sea returns everything eventually. Even the dead.","level":65,"tags":["area_with_water"]},{"id":"MapPrecipice","name":"Precipice","kind":"map","biome":"mountain","bosses":["Morvak, the Infernal"],"desc":"This cavern burns hot and deadly.","level":65,"tags":[]},{"id":"Conquerors_GoblinCamp_Endgame","name":"Raucous Menagerie","kind":"map","biome":"city","bosses":["Karash, The Dune Dweller"],"desc":"Kept beasts from all corners of Wraeclast.","level":65,"tags":[]},{"id":"MapRavine","name":"Ravine","kind":"map","biome":"mountain","bosses":["Tetzcatl, the Blazing Guardian"],"desc":"A wound carved into the world, never to heal.","level":65,"tags":[]},{"id":"MapRazedFields","name":"Razed Fields","kind":"map","biome":"grass","bosses":["Elvara, the Savage Flame","Rael, the Frost Hand"],"desc":"Strife and terror rule the night.","level":65,"tags":[]},{"id":"MapReservoir","name":"Reservoir","kind":"map","biome":"water","bosses":["Grudgelash, Vile Thorn"],"desc":"It's always raining, but the channels never fill...","level":65,"tags":["area_with_water"]},{"id":"MapRiverhold","name":"Riverhold","kind":"map","biome":"water","bosses":["Thariel, the Umbral Wraith"],"desc":"Only the shadow of death lives here now.","level":65,"tags":[]},{"id":"MapRiverside","name":"Riverside","kind":"map","biome":"forest","bosses":["Zekoa, the Headcrusher"],"desc":"Rushing waters threaten to move the earth.","level":65,"tags":[]},{"id":"MapRockpools","name":"Rockpools","kind":"map","biome":"water","bosses":["Brughor, the Insatiable"],"desc":"Life abounds on the shells of its dead ancestors.","level":65,"tags":[]},{"id":"MapRugosa","name":"Rugosa","kind":"map","biome":"forest","bosses":["Syvora, Daughter of the Deep"],"desc":"There is beauty to be found in the depths.","level":65,"tags":["area_with_water"]},{"id":"MapRupture","name":"Rupture","kind":"map","biome":"mountain","bosses":["Zekoa, the Headcrusher"],"desc":"In the end, the river will always conquer the dam.","level":65,"tags":["area_with_water"]},{"id":"MapRustbowl","name":"Rustbowl","kind":"map","biome":"desert","bosses":["Gozen, Rebellious Rustlord"],"desc":"Aeons of wear have rotted steel to its core.","level":65,"tags":[]},{"id":"MapCavernCity","name":"Sacred Reservoir","kind":"map","biome":"water","bosses":["Zahmir, the Blade Sovereign"],"desc":"The Temporal's tongue captures the ear of those vying for power.","level":65,"tags":[]},{"id":"MapSanctuary","name":"Sanctuary","kind":"map","biome":"city","bosses":["Pirasha, the Forgotten Prisoner"],"desc":"When does protection become a prison?","level":65,"tags":[]},{"id":"MapSandspit","name":"Sandspit","kind":"map","biome":"water","bosses":["The Sandstrider"],"desc":"A haven for seabirds. A hazard for sailors.","level":65,"tags":[]},{"id":"MapSavanna","name":"Savannah","kind":"map","biome":"desert","bosses":["Caedron, the Hyena Lord"],"desc":"Wild lands spurn those who claim to rule them.","level":65,"tags":[]},{"id":"MapVaalVault","name":"Sealed Vault","kind":"map","biome":"city","bosses":["Ytzara, Blood Oracle","Maztli, Flesh-Shaper"],"desc":"The Vaal who survived the Cataclysm must now survive each other.","level":65,"tags":[]},{"id":"MapSeepage","name":"Seepage","kind":"map","biome":"swamp","bosses":["The Fungus Behemoth"],"desc":"The fetid home of foul generations.","level":65,"tags":[]},{"id":"Conquerors_SerpentClan_Endgame","name":"Serpent Territory","kind":"map","biome":"swamp","bosses":["Ihemod, the Rattling King"],"desc":"Prove your worth to the Serpent Clan.","level":65,"tags":[]},{"id":"MapSinkhole","name":"Sinkhole","kind":"map","biome":"mountain","bosses":["Yama The White"],"desc":"Spirits gather where the world falls away.","level":65,"tags":["area_with_water"]},{"id":"MapSinterRift","name":"Sinter Rift","kind":"map","biome":"mountain","bosses":["Brughor, the Insatiable"],"desc":"The air is acrid. The skin burns. No doubt... sulphite.","level":65,"tags":[]},{"id":"MapSlash","name":"Slash","kind":"map","biome":"mountain","bosses":["The Black Crow"],"desc":"Calm, bleak twilight holds only despair.","level":65,"tags":[]},{"id":"MapSlick","name":"Slick","kind":"map","biome":"swamp","bosses":["Vorrik, The Infernal Engineer"],"desc":"Stagnant oils mix to form a deadly concoction.","level":65,"tags":[]},{"id":"MapSnowfall","name":"Snowfall","kind":"map","biome":"mountain","bosses":["Thariel, the Umbral Wraith"],"desc":"There is no bleaker tundra than a city at night.","level":65,"tags":[]},{"id":"MapSpiderWoods","name":"Spider Woods","kind":"map","biome":"forest","bosses":["Rootgrasp, the Hateful Forest"],"desc":"Vast lairs of silk span the treetops.","level":65,"tags":[]},{"id":"MapSpring_","name":"Spring","kind":"map","biome":"grass","bosses":["Manassa, the Serpent Queen"],"desc":"In these lands, a pure water source is the most valuable treasure.","level":65,"tags":["area_with_water"]},{"id":"MapSteamingSprings","name":"Steaming Springs","kind":"map","biome":"desert","bosses":["Manassa, the Serpent Queen"],"desc":"The tears of a ravaged earth.","level":65,"tags":[]},{"id":"MapSteppe","name":"Steppe","kind":"map","biome":"grass","bosses":["Gozen, Rebellious Rustlord"],"desc":"Even the sparse vegetation does not linger here long.","level":65,"tags":[]},{"id":"MapStronghold","name":"Stronghold","kind":"map","biome":"city","bosses":["The Shackled Horror"],"desc":"Merchants and pirates alike need a safe port to peddle their wares.","level":65,"tags":["area_with_water"]},{"id":"MapSuburb","name":"Suburb","kind":"map","biome":"city","bosses":["Netor, the Gem-Crusted"],"desc":"[DNT] FIll me in!","level":65,"tags":[]},{"id":"MapSulphuricCaverns","name":"Sulphuric Caverns","kind":"map","biome":"desert","bosses":["The Bone Colossus","Lord of the Pit"],"desc":"Beasts of many kinds sought shelter one final time.","level":65,"tags":[]},{"id":"MapSump","name":"Sump","kind":"map","biome":"swamp","bosses":["Brakka, the Withered Crone"],"desc":"Humanity trapped within a cage of desperation and agony.","level":65,"tags":[]},{"id":"MapSunTemple","name":"Sun Temple","kind":"map","biome":"desert","bosses":["Tonqui, Seer of the Sun"],"desc":"Wet stone emanates an inner warmth. Vaal brilliance lies in wait.","level":65,"tags":[]},{"id":"MapSwarm","name":"Swarm","kind":"map","biome":"swamp","bosses":["Gorian, the Moving Earth"],"desc":"Something rumbles in the lava-lit gloom.","level":65,"tags":[]},{"id":"MapTerrace","name":"Terrace","kind":"map","biome":"mountain","bosses":["Benedictus, First Herald of Utopia"],"desc":"","level":65,"tags":[]},{"id":"MapVaalFactory","name":"The Assembly","kind":"map","biome":"city","bosses":["Tetzcatl, the Blazing Guardian"],"desc":"Remnants of Vaal artifice still remain.","level":65,"tags":[]},{"id":"MapMothersoul_Female","name":"The Matriarch Halls","kind":"map","biome":"city","bosses":["Phya, Sentinel of the Cradle"],"desc":"One cannot take life without the power to create it.","level":65,"tags":[]},{"id":"MapMonument","name":"The Monument","kind":"map","biome":"city","bosses":[],"desc":"It continues still, its purpose unknown.","level":65,"tags":[]},{"id":"MapMothersoul_Male","name":"The Patriarch Halls","kind":"map","biome":"city","bosses":["Phyx, Sentinel of the Spark"],"desc":"One cannot create life without the power to take it.","level":65,"tags":[]},{"id":"MapVoidReliquary","name":"The Reliquary Vault","kind":"map","biome":"city","bosses":[],"desc":"Ancient treasures await.","level":65,"tags":[]},{"id":"MapTrail","name":"Trail","kind":"map","biome":"grass","bosses":["Yama The White"],"desc":"The cult of Kamasa exploited Utzaal long before its fall.","level":65,"tags":[]},{"id":"Conquerors_QuarryCamp_Endgame","name":"Treacherous Dig Site","kind":"map","biome":"desert","bosses":["Bodom, the Scorned Axe"],"desc":"Those who stop digging are made into mortar.","level":65,"tags":[]},{"id":"MapTrenches","name":"Trenches","kind":"map","biome":"city","bosses":["Gorian, the Moving Earth"],"desc":"The Cataclysm tore the land asunder.","level":65,"tags":[]},{"id":"Conquerors_Lighthouse_Endgame","name":"Twilight Watchtower","kind":"map","biome":"mountain","bosses":["Pruvius, the Unbroken"],"desc":"","level":65,"tags":[]},{"id":"MapUrbanPark","name":"Urban Park","kind":"map","biome":"city","bosses":["The Heinous Violation"],"desc":"Man-made nature built to amuse the city folk.","level":65,"tags":[]},{"id":"MapVaalCity","name":"Vaal City","kind":"map","biome":"city","bosses":["Viper Napuatzi"],"desc":"Hubris convinces men they can survive the mistakes of their forebears.","level":65,"tags":[]},{"id":"MapVaalVillage","name":"Vaal Village","kind":"map","biome":"forest","bosses":[],"desc":"Vice wears a mask of simplicity.","level":65,"tags":[]},{"id":"MapWaywardIsle","name":"Wayward Isle","kind":"map","biome":"water","bosses":["Lord of the Pit"],"desc":"The bones of marooned wanderers assemble here.","level":65,"tags":["area_with_water"]},{"id":"MapWetlands","name":"Wetlands","kind":"map","biome":"swamp","bosses":["Caedron, the Hyena Lord"],"desc":"Mud and air seethes with warped life.","level":65,"tags":[]},{"id":"MapWillow","name":"Willow","kind":"map","biome":"forest","bosses":["Connal, the Tormented"],"desc":"Leaves cling to trees as souls cling to life.","level":65,"tags":[]},{"id":"MapWoodland","name":"Woodland","kind":"map","biome":"forest","bosses":["Murtagh, the Engorged","Colm, the Rancorous"],"desc":"The woods give their leaves to the seasons. Man takes the rest.","level":65,"tags":[]}],"biomeNote":"Biomes are a best match from map names and descriptions; in the game most maps can appear in more than one biome."}
+{
+"version": "1.0",
+"source": "Endgame areas from the game's data (via Path of Building PoE2, WorldAreas)",
+"areas": [
+{
+"id": "MapUberBoss_Ritual",
+"name": "Caer Tarth",
+"kind": "pinnacle",
+"biome": "mountain",
+"bosses": [
+"The Bodach"
+],
+"desc": "Once the heart of Druidic power and culture...",
+"level": 79,
+"tags": [
+"lightning",
+"maraketh",
+"bloodbather",
+"area_with_water",
+"machinarium",
+"giant",
+"earth_elemental",
+"construct",
+"bones",
+"reptile_beast",
+"beach",
+"vaal",
+"devourer",
+"rodent_beast",
+"insect",
+"demon",
+"rust",
+"cultist",
+"mutewind",
+"avian_beast",
+"spider",
+"stone_construct",
+"corrupted",
+"chaos",
+"gardens",
+"desert_area",
+"inca",
+"forest",
+"undead",
+"mammal_beast",
+"primate_beast",
+"cenobite",
+"amphibian_beast",
+"skeleton",
+"snake",
+"cavern",
+"feline_beast",
+"crustacean_beast",
+"canine_beast",
+"urban",
+"cold",
+"fire",
+"swamp",
+"ghost",
+"werewolf"
+]
+},
+{
+"id": "MapUberBoss_FallenStar",
+"name": "Ruins of Kingsmarch",
+"kind": "pinnacle",
+"biome": "water",
+"bosses": [
+"The Aberration"
+],
+"desc": "And it shall be a legendary battle!",
+"level": 79,
+"tags": [
+"lightning",
+"maraketh",
+"bloodbather",
+"area_with_water",
+"machinarium",
+"giant",
+"earth_elemental",
+"construct",
+"bones",
+"reptile_beast",
+"beach",
+"vaal",
+"devourer",
+"rodent_beast",
+"insect",
+"demon",
+"rust",
+"cultist",
+"mutewind",
+"avian_beast",
+"spider",
+"stone_construct",
+"corrupted",
+"chaos",
+"gardens",
+"desert_area",
+"inca",
+"forest",
+"undead",
+"mammal_beast",
+"primate_beast",
+"cenobite",
+"amphibian_beast",
+"skeleton",
+"snake",
+"cavern",
+"feline_beast",
+"crustacean_beast",
+"canine_beast",
+"urban",
+"cold",
+"fire",
+"swamp",
+"ghost",
+"werewolf"
+]
+},
+{
+"id": "MapUberBoss_Monolith",
+"name": "The Burning Monolith",
+"kind": "pinnacle",
+"biome": "desert",
+"bosses": [
+"The Arbiter of Ash"
+],
+"desc": "Within lies power beyond comprehension.",
+"level": 74,
+"tags": [
+"lightning",
+"maraketh",
+"bloodbather",
+"area_with_water",
+"machinarium",
+"giant",
+"earth_elemental",
+"construct",
+"bones",
+"reptile_beast",
+"beach",
+"vaal",
+"devourer",
+"rodent_beast",
+"insect",
+"demon",
+"rust",
+"cultist",
+"mutewind",
+"avian_beast",
+"spider",
+"stone_construct",
+"corrupted",
+"chaos",
+"gardens",
+"desert_area",
+"inca",
+"forest",
+"undead",
+"mammal_beast",
+"primate_beast",
+"cenobite",
+"amphibian_beast",
+"skeleton",
+"snake",
+"cavern",
+"feline_beast",
+"crustacean_beast",
+"canine_beast",
+"urban",
+"cold",
+"fire",
+"swamp",
+"ghost",
+"werewolf"
+]
+},
+{
+"id": "MapUberBoss_Divinity",
+"name": "The Origin Tower",
+"kind": "pinnacle",
+"biome": "city",
+"bosses": [
+"The Arbiter of Divinity"
+],
+"desc": "Perhaps the truth of history may be found within.",
+"level": 79,
+"tags": [
+"lightning",
+"maraketh",
+"bloodbather",
+"area_with_water",
+"machinarium",
+"giant",
+"earth_elemental",
+"construct",
+"bones",
+"reptile_beast",
+"beach",
+"vaal",
+"devourer",
+"rodent_beast",
+"insect",
+"demon",
+"rust",
+"cultist",
+"mutewind",
+"avian_beast",
+"spider",
+"stone_construct",
+"corrupted",
+"chaos",
+"gardens",
+"desert_area",
+"inca",
+"forest",
+"undead",
+"mammal_beast",
+"primate_beast",
+"cenobite",
+"amphibian_beast",
+"skeleton",
+"snake",
+"cavern",
+"feline_beast",
+"crustacean_beast",
+"canine_beast",
+"urban",
+"cold",
+"fire",
+"swamp",
+"ghost",
+"werewolf"
+]
+},
+{
+"id": "MapUberBoss_Delirium",
+"name": "The Withered Willow",
+"kind": "pinnacle",
+"biome": "forest",
+"bosses": [
+"The Raven Trickster"
+],
+"desc": "A gnarled tree reflects a terrifying truth.",
+"level": 79,
+"tags": [
+"lightning",
+"maraketh",
+"bloodbather",
+"area_with_water",
+"machinarium",
+"giant",
+"earth_elemental",
+"construct",
+"bones",
+"reptile_beast",
+"beach",
+"vaal",
+"devourer",
+"rodent_beast",
+"insect",
+"demon",
+"rust",
+"cultist",
+"mutewind",
+"avian_beast",
+"spider",
+"stone_construct",
+"corrupted",
+"chaos",
+"gardens",
+"desert_area",
+"inca",
+"forest",
+"undead",
+"mammal_beast",
+"primate_beast",
+"cenobite",
+"amphibian_beast",
+"skeleton",
+"snake",
+"cavern",
+"feline_beast",
+"crustacean_beast",
+"canine_beast",
+"urban",
+"cold",
+"fire",
+"swamp",
+"ghost",
+"werewolf"
+]
+},
+{
+"id": "MapUberBoss_StoneCitadel_Quest",
+"name": "Eastern Enigma Chamber",
+"kind": "citadel",
+"biome": "city",
+"bosses": [
+"Doryani, Royal Thaumaturge",
+"Doryani's Triumph"
+],
+"desc": "Your eyes betray you at every turn.",
+"level": 80,
+"tags": []
+},
+{
+"id": "MapUberBoss_CopperCitadel",
+"name": "The Copper Citadel",
+"kind": "citadel",
+"biome": "city",
+"bosses": [
+"Jamanra, the Abomination"
+],
+"desc": "A heart of corruption, borne of copper.",
+"level": 80,
+"tags": [],
+"biomes": [
+"Faridun City"
+]
+},
+{
+"id": "MapUberBoss_IronCitadel",
+"name": "The Iron Citadel",
+"kind": "citadel",
+"biome": "city",
+"bosses": [
+"Count Geonor",
+"Geonor, the Putrid Wolf"
+],
+"desc": "A heart of corruption, borne of steel.",
+"level": 80,
+"tags": [],
+"biomes": [
+"Ezomyte City"
+]
+},
+{
+"id": "MapUberBoss_JadeCitadel",
+"name": "The Jade Isles",
+"kind": "citadel",
+"biome": "water",
+"bosses": [
+"Manoki, the Chosen",
+"Manoki, the Fevered",
+"Manoki, the Defiled"
+],
+"desc": "Valako kept them here, to perfect their skills for war... but the Blood Fever consumed them.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapUberBoss_StoneCitadel",
+"name": "The Stone Citadel",
+"kind": "citadel",
+"biome": "city",
+"bosses": [
+"Doryani, Royal Thaumaturge",
+"Doryani's Triumph"
+],
+"desc": "A heart of corruption, borne of stone.",
+"level": 80,
+"tags": [],
+"biomes": [
+"Vaal City"
+]
+},
+{
+"id": "MapUberBoss_IronCitadel_Quest",
+"name": "Western Enigma Chamber",
+"kind": "citadel",
+"biome": "city",
+"bosses": [
+"Count Geonor",
+"Geonor, the Putrid Wolf"
+],
+"desc": "Where reality begins and ends is uncertain.",
+"level": 75,
+"tags": []
+},
+{
+"id": "MapAlpineRidge",
+"name": "Alpine Ridge",
+"kind": "tower",
+"biome": "city",
+"bosses": [
+"Ignatia, the Flame-Sworn",
+"Gelida, the Frost-Tongue"
+],
+"desc": "The path grows treacherous as the world falls away.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Ezomyte City",
+"Mountain"
+]
+},
+{
+"id": "MapBluff",
+"name": "Bluff",
+"kind": "tower",
+"biome": "grass",
+"bosses": [
+"Gressor-Kul, the Apex"
+],
+"desc": "Life still clings to the highest places.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Island"
+]
+},
+{
+"id": "MapLostTowers",
+"name": "Lost Towers",
+"kind": "tower",
+"biome": "forest",
+"bosses": [
+"Chetza, the Feathered Plague"
+],
+"desc": "The grandest of monuments, standing proudly before an audience of none.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island"
+]
+},
+{
+"id": "MapMesa",
+"name": "Mesa",
+"kind": "tower",
+"biome": "city",
+"bosses": [
+"Karash, The Dune Dweller"
+],
+"desc": "Bleak heights overlook a devastated land.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Faridun City",
+"Desert"
+]
+},
+{
+"id": "MapPrecursorTower",
+"name": "Precursor Tower",
+"kind": "tower",
+"biome": "grass",
+"bosses": [
+"Precursor Displacer",
+"Precursor Extractor"
+],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapSwampTower",
+"name": "Sinking Spire",
+"kind": "tower",
+"biome": "city",
+"bosses": [
+"Stormgore, the Guardian"
+],
+"desc": "This Vaal structure is not lost in the jungle. Not yet.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Vaal City",
+"Swamp"
+]
+},
+{
+"id": "MapUniqueReactor_02",
+"name": "Ancient Gateway",
+"kind": "unique",
+"biome": "mountain",
+"bosses": [],
+"desc": "Long lost secrets lie buried beyond.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueCastaway",
+"name": "Castaway",
+"kind": "unique",
+"biome": "water",
+"bosses": [
+"Torrek of the Drowned Fleet"
+],
+"desc": "Hulls crash and splinter upon the shores.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapUniqueReactor_03",
+"name": "Eastern Gateway",
+"kind": "unique",
+"biome": "desert",
+"bosses": [
+"Precursor Refiner"
+],
+"desc": "What kind of people could have built such a thing?",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueFreight_",
+"name": "Freight",
+"kind": "unique",
+"biome": "water",
+"bosses": [],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueMerchant05",
+"name": "Guidance on the Peaks",
+"kind": "unique",
+"biome": "mountain",
+"bosses": [],
+"desc": "A travelling merchant offers wares in perilous times.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueMerchant06",
+"name": "Hushed Sanctuary",
+"kind": "unique",
+"biome": "forest",
+"bosses": [],
+"desc": "A travelling merchant offers wares in perilous times.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueMerchant01_Oasis",
+"name": "Jado's Campsite",
+"kind": "unique",
+"biome": "forest",
+"bosses": [],
+"desc": "A travelling merchant offers wares in perilous times.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueMerchant01_Chimeral",
+"name": "Merchant's Campsite",
+"kind": "unique",
+"biome": "forest",
+"bosses": [],
+"desc": "A travelling merchant offers wares in perilous times.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueMerchant03_Beach",
+"name": "Moment of Zen",
+"kind": "unique",
+"biome": "mountain",
+"bosses": [],
+"desc": "A travelling merchant offers wares in perilous times.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueReactor_04",
+"name": "Site of the Chosen",
+"kind": "unique",
+"biome": "desert",
+"bosses": [],
+"desc": "Selfless ancients gave themselves to save tomorrow.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueMegalith",
+"name": "The Ezomyte Megaliths",
+"kind": "unique",
+"biome": "grass",
+"bosses": [],
+"desc": "'Sons from foreign shores, Took refuge from the storm, Bringing knowledge of runes, Our fate was carved soon.' - Ezomyte Folklore",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Island"
+]
+},
+{
+"id": "MapUniqueLake",
+"name": "The Fractured Lake",
+"kind": "unique",
+"biome": "water",
+"bosses": [],
+"desc": "A mirror is a perfect prison for one's sense of self... until it cracks.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapUniqueSelenite",
+"name": "The Silent Cave",
+"kind": "unique",
+"biome": "mountain",
+"bosses": [],
+"desc": "The prismatic patterns of Time shimmer and coalesce in vast geodes hidden from sight.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Desert",
+"Island"
+]
+},
+{
+"id": "MapUniqueWildwood",
+"name": "The Viridian Wildwood",
+"kind": "unique",
+"biome": "forest",
+"bosses": [],
+"desc": "As separate worlds draw ever closer, the Nameless gather at the edge of existence.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Swamp",
+"Island"
+]
+},
+{
+"id": "MapUniqueMerchant04_PirateShip",
+"name": "The Voyage",
+"kind": "unique",
+"biome": "water",
+"bosses": [],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUniqueUntaintedParadise",
+"name": "Untainted Paradise",
+"kind": "unique",
+"biome": "water",
+"bosses": [],
+"desc": "Life grows strong in this realm of plenty.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapUniqueVault",
+"name": "Vaults of Kamasa",
+"kind": "unique",
+"biome": "city",
+"bosses": [],
+"desc": "By that era, Kamasa was just a name. Gold was their true god.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Vaal City"
+]
+},
+{
+"id": "MapUniqueReactor_01",
+"name": "Western Gateway",
+"kind": "unique",
+"biome": "grass",
+"bosses": [
+"Precursor Separator"
+],
+"desc": "Silent and imposing, it dominates the landscape.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapAcademy",
+"name": "Academy",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Mortin, the Sworn Guardian"
+],
+"desc": "Curated lives shaped within an extravagant cage.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Breach Stronghold",
+"Island"
+]
+},
+{
+"id": "MapAmphitheatre",
+"name": "Amphitheatre",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Incarnation of Death"
+],
+"desc": "The spectacles of man oft end in bloodshed.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Grass",
+"Breach Stronghold",
+"Island"
+]
+},
+{
+"id": "MapArchives",
+"name": "Archives",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Acheron, Priest of the Damned"
+],
+"desc": "Ornate halls where worship and knowledge intertwine.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Desert",
+"Mountain",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapAridPlains",
+"name": "Arid Plains",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Akthi, the Final Sting",
+"Anundr, the Sandworm"
+],
+"desc": "Cruel time and change, now plains only in name.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapArroyo",
+"name": "Arroyo",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Akthi, the Final Sting",
+"Anundr, the Sandworm"
+],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapAshlands",
+"name": "Ashlands",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"The Queen of Filth"
+],
+"desc": "No sane living thing walks the ashen wastes.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Island"
+]
+},
+{
+"id": "MapAsylum",
+"name": "Asylum",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Margot, the Castrator"
+],
+"desc": "Ye who enter, hold tight your thoughts.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Swamp",
+"Desert",
+"Mountain",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapAugury",
+"name": "Augury",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Gressor-Kul, the Apex"
+],
+"desc": "They watched the birds to foretell what any fool could see.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Swamp",
+"Forest"
+]
+},
+{
+"id": "MapAzmerianRanges",
+"name": "Azmerian Ranges",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Morwyn, the Kinslayer"
+],
+"desc": "The Spirit guides the mountain-born.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Forest"
+]
+},
+{
+"id": "MapBackwash",
+"name": "Backwash",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Yaota, the Loathsome"
+],
+"desc": "Humid air chokes and twists everything it touches.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Swamp",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapBastille",
+"name": "Bastille",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Veynar, the Frostbane"
+],
+"desc": "The final court for aristocrats no longer deemed fit to rule.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapBazaar",
+"name": "Bazaar",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Viper Napuatzi"
+],
+"desc": "Live by the power of Corruption... die by madness.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Vaal City"
+]
+},
+{
+"id": "Conquerors_Village_Offense_Endgame_Story",
+"name": "Besieged Village",
+"kind": "map",
+"biome": "grass",
+"bosses": [],
+"desc": "Villagers' screams can barely be heard over the sound of innumerable beating wings...",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapBloodwood",
+"name": "Bloodwood",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Gorian, the Moving Earth"
+],
+"desc": "Poisoned trees bear pestilent fruits.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapBloomingField",
+"name": "Blooming Field",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"The Black Crow"
+],
+"desc": "Bright colours hide the rot beneath.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Island"
+]
+},
+{
+"id": "MapBurialBog",
+"name": "Burial Bog",
+"kind": "map",
+"biome": "swamp",
+"bosses": [
+"Grudgelash, Vile Thorn"
+],
+"desc": "The land returns the dead as easily as it received them.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Swamp",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapCaldera",
+"name": "Caldera",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"The Ravenous Fang"
+],
+"desc": "An undrinkable lagoon girt in unbreathable air.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Ocean",
+"Island"
+]
+},
+{
+"id": "MapCanyon",
+"name": "Canyon",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Morvak, the Infernal"
+],
+"desc": "These gates have facilitated many trades. Silks, spices, and now horrors.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Desert",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapCatacombs",
+"name": "Catacombs",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Core of the Blight"
+],
+"desc": "The bones of the rich, unworthy of the ossuary.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Swamp",
+"Desert",
+"Mountain",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapCenotes",
+"name": "Cenotes",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Bahlak, the Sky Seer"
+],
+"desc": "The ground shifts underfoot with disturbing ease.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Swamp",
+"Desert",
+"Island"
+]
+},
+{
+"id": "MapChannel",
+"name": "Channel",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Hask, the Fallen Son"
+],
+"desc": "The waters have returned, but no empire remains to greet them.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Faridun City",
+"Desert"
+]
+},
+{
+"id": "MapChasm",
+"name": "Chasm",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Diamora, the Song of Death"
+],
+"desc": "Haunting echoes carry a song of sorrow...",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Mountain",
+"Water",
+"Ocean",
+"Island"
+]
+},
+{
+"id": "MapChateau",
+"name": "Chateau",
+"kind": "map",
+"biome": "forest",
+"bosses": [],
+"desc": "[DNT] Flavour Text",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Desert",
+"Island"
+]
+},
+{
+"id": "MapCircuit",
+"name": "Circuit",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Netor, the Gem-Crusted"
+],
+"desc": "An arena of yore, where gladiators became champions.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Grass",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapCliffside",
+"name": "Cliffside",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Brakkus, the Juggernaut"
+],
+"desc": "The grandest sculptures are carved with neither hammer nor chisel.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Ocean",
+"Island"
+]
+},
+{
+"id": "MapBirdColony",
+"name": "Colony",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Chetza, the Feathered Plague"
+],
+"desc": "Feathers adorn cliffs covered in avian carnage.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Ocean",
+"Island"
+]
+},
+{
+"id": "Conquerors_Picts_Village_Endgame",
+"name": "Commune of the Lost",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Vasya, the Mistbound"
+],
+"desc": "Travellers journey to all manner of woods.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapSevenWaters",
+"name": "Confluence",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Manassa, the Serpent Queen"
+],
+"desc": "Where nomads share tales of a time before drought.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Desert",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapCreek",
+"name": "Creek",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Tierney, the Hateful"
+],
+"desc": "Dark energies congeal the lifeblood of the forest.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapCrimsonShores",
+"name": "Crimson Shores",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Volkhar, the Emberborn"
+],
+"desc": "Fishermen once reaped a rich bounty here.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapCrossing",
+"name": "Crossing",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Remius, Auria's Chosen Son"
+],
+"desc": "A river flows beneath the path where we meet.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Grass",
+"Island"
+]
+},
+{
+"id": "RitualLeagueBoss",
+"name": "Crux of Nothingness",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"The King in the Mists"
+],
+"desc": "On the crumbling edge of meaning, He awaits.",
+"level": 80,
+"tags": []
+},
+{
+"id": "MapCrypt",
+"name": "Crypt",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Meltwax, Mockery of Faith"
+],
+"desc": "Those killed in battle do not rest peacefully.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Desert"
+]
+},
+{
+"id": "MapDecay",
+"name": "Decay",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"The Fungus Behemoth"
+],
+"desc": "Spores dance through the air in search of new hosts.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Swamp",
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "Conquerors_Village_Offense_Endgame",
+"name": "Defiled Village",
+"kind": "map",
+"biome": "grass",
+"bosses": [],
+"desc": "A village fallen to the fires of fervour.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapDeforestation",
+"name": "Deforestation",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Morwyn, the Kinslayer"
+],
+"desc": "The felling continues, unto insanity.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapDerelictMansion",
+"name": "Derelict Mansion",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Varloch, the Ashen Lord",
+"Avelyne, the Withered Rose"
+],
+"desc": "Darkness always finds its way into the minds of the weak.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Swamp",
+"Forest"
+]
+},
+{
+"id": "MapDeserted",
+"name": "Deserted",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Lord of the Pit"
+],
+"desc": "A city ravaged by time and sands.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapExcavation",
+"name": "Digsite",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Aurelian, the Grand Adjudicator"
+],
+"desc": "They dig not to discover, but to escape.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Desert",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapDivineHeights",
+"name": "Divine Heights",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Mortin, the Sworn Guardian"
+],
+"desc": "From here, one cannot help but look down upon humanity.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain"
+]
+},
+{
+"id": "MapDocks",
+"name": "Docks",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Ultor, Reckoning's Hammer"
+],
+"desc": "A harbour with no sails to catch its breeze.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Grass",
+"Ocean",
+"Island"
+]
+},
+{
+"id": "MapDomes",
+"name": "Domes",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Trividon, the One-Eyed"
+],
+"desc": "Night illumines the insidious routes carved by nobles.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Breach Stronghold"
+]
+},
+{
+"id": "Conquerors_FaridunQimah_Endgame",
+"name": "Dried Cistern",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Meslar, the Time Sworn"
+],
+"desc": "The Vastiri was not always a desert. In this place, the waters once flowed...",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapEpitaph",
+"name": "Epitaph",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Saphira, The Dread Consort"
+],
+"desc": "We know the minds of generations past only by the works they left behind.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Grass",
+"Forest"
+]
+},
+{
+"id": "MapFetid",
+"name": "Fetid",
+"kind": "map",
+"biome": "swamp",
+"bosses": [
+"Valentino, the Bohemian"
+],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapFlotsam",
+"name": "Flotsam",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Malgor, the Nautilord"
+],
+"desc": "Violent seas and hungry shores devour vessels, crew and all.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Grass",
+"Forest",
+"Water",
+"Ocean",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapForge",
+"name": "Forge",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Vastweld, the Colossal Guardian"
+],
+"desc": "No living hands ever stoked these flames.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Desert"
+]
+},
+{
+"id": "Conquerors_Prison_Endgame",
+"name": "Fortified Penitentiary",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Oswin, the Dread Warden"
+],
+"desc": "Wind whips through the cells of this old prison.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapFortress",
+"name": "Fortress",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Pirasha, the Forgotten Prisoner"
+],
+"desc": "Time overwhelms even the sturdiest walls.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "Conquerors_Karui_Offence_Endgame",
+"name": "Frenzied Village",
+"kind": "map",
+"biome": "grass",
+"bosses": [],
+"desc": "A tribe fallen to madness and Corruption.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapFrozenFalls",
+"name": "Frozen Falls",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Thraeven, Wing of Winter"
+],
+"desc": "Beware a chill colder than death itself.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Island"
+]
+},
+{
+"id": "Conquerors_Temples_Endgame",
+"name": "Gemling Sanctum",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Paron, the Suffering"
+],
+"desc": "The gemlings remain, their masters long dead.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapGeode",
+"name": "Geode",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Rattlecage, the Earthbreaker"
+],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapGreenhouse",
+"name": "Greenhouse",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Rootgrasp, the Hateful Forest"
+],
+"desc": "Fell blooms and grasping roots grow in shadow.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Swamp"
+]
+},
+{
+"id": "MapGrimhaven",
+"name": "Grimhaven",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Saphira, The Dread Consort"
+],
+"desc": "Avarice in the conqueror builds contempt among the conquered.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Ezomyte City",
+"Grass",
+"Breach Stronghold"
+]
+},
+{
+"id": "Conquerors_EstateSiege_Endgame",
+"name": "Guarded Manse",
+"kind": "map",
+"biome": "city",
+"bosses": [],
+"desc": "The sprawling carcass of a rotting estate.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapHeadland",
+"name": "Headland",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Hask, the Fallen Son"
+],
+"desc": "Sturdy walls held out an armada, but not the famine it brought.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Faridun City",
+"Desert",
+"Mountain",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapHiddenGrotto",
+"name": "Hidden Grotto",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Zar Wali, the Bone Tyrant"
+],
+"desc": "Shafts of light raise life where they fall.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Swamp",
+"Forest",
+"Island"
+]
+},
+{
+"id": "Map_HildaCampsite",
+"name": "Hilda's Campsite",
+"kind": "map",
+"biome": "grass",
+"bosses": [],
+"desc": "The hunt never ends... but it does pause for rests.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapHive",
+"name": "Hive",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"The Fungus Behemoth"
+],
+"desc": "The work of an invisible empire.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Breach Stronghold"
+]
+},
+{
+"id": "Conquerors_ForestCamp_Endgame",
+"name": "Hostage Encampment",
+"kind": "map",
+"biome": "desert",
+"bosses": [],
+"desc": "A makeshift camp at the forest's edge.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapIceCave",
+"name": "Ice Cave",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"The Frostborn Fiend"
+],
+"desc": "The chill is second only to the stench.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Island"
+]
+},
+{
+"id": "Conquerors_FaridunGates_Endgame",
+"name": "Impenetrable Fortress",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Ryaldon, the Flaming Tyrant"
+],
+"desc": "A fortified passage cut through ancient stone.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapInferno",
+"name": "Inferno",
+"kind": "map",
+"biome": "forest",
+"bosses": [],
+"desc": "Embers swirl as bark crackles and sparks.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest"
+]
+},
+{
+"id": "ExpeditionLeagueBoss",
+"name": "Kalguuran Tomb",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Olroth, Origin of the Fall"
+],
+"desc": "",
+"level": 80,
+"tags": []
+},
+{
+"id": "MapKarst",
+"name": "Karst",
+"kind": "map",
+"biome": "mountain",
+"bosses": [],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapKingdomsEdge",
+"name": "Kingdom's Edge",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Raynor, the Subjugator"
+],
+"desc": "The slums are a scab the Kingdom dare not scratch.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert"
+]
+},
+{
+"id": "MapLoftySummit",
+"name": "Lofty Summit",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Oloton, the Remorseless"
+],
+"desc": "The last vestiges of earth, lost beyond the sky.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Island"
+]
+},
+{
+"id": "MapMarooned",
+"name": "Marooned",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Serath, the Scaled One"
+],
+"desc": "The hungry isle waits for its next meal to wash ashore.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapMarrow",
+"name": "Marrow",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Zar Wali, the Bone Tyrant"
+],
+"desc": "Darkness enshrouds these endless chasms.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Desert"
+]
+},
+{
+"id": "Conquerors_Carver_Endgame",
+"name": "Merciless Tribe",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Amatili, the Blood Boiler",
+"Apokito, the Skin Flayer"
+],
+"desc": "Your flesh will be flayed for all to see.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapMineshaft",
+"name": "Mineshaft",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Vorrik, The Infernal Engineer"
+],
+"desc": "A dark labyrinth of steel and stone.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Faridun City",
+"Desert",
+"Mountain",
+"Island"
+]
+},
+{
+"id": "MapMire",
+"name": "Mire",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Riona, Winter's Cackle"
+],
+"desc": "These waters devour the same souls they feed.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Swamp",
+"Island"
+]
+},
+{
+"id": "MapVaalFoundry",
+"name": "Molten Vault",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Gulzal, the Living Furnace "
+],
+"desc": "The cult of Kamasa exploited Utzaal long before its fall.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Vaal City",
+"Mountain",
+"Desert"
+]
+},
+{
+"id": "MapMortuary",
+"name": "Mortuary",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Micata, the Remade"
+],
+"desc": "These halls weren't meant for you...",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Swamp"
+]
+},
+{
+"id": "Conquerors_LostMen_Ritual_Endgame",
+"name": "Necromancer's Gathering",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Rek Tak Por, the Vile Tongued"
+],
+"desc": "Sands blackened with ash and bone.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapNecropolis",
+"name": "Necropolis",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Tycho, the Black Praetor"
+],
+"desc": "Silent stones mark ancient graves and forgotten sorrows.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Ezomyte City",
+"Forest",
+"Breach Stronghold"
+]
+},
+{
+"id": "Conquerors_Docks_Endgame",
+"name": "Neglected Lighthouse",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Avalius, the Faithless"
+],
+"desc": "No ships risk docking at its darkened harbour.",
+"level": 65,
+"tags": []
+},
+{
+"id": "Conquerors_NobleCemetery_Endgame",
+"name": "Noble Necropolis",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Sigbert of the Sullied Oath",
+"Godwin of the Shattered Creed"
+],
+"desc": "An ostentatious crypt built over humble graves.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapOasis",
+"name": "Oasis",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Ishtaroth, the Perennial"
+],
+"desc": "Hidden amongst sunbleached wastes lies a mockery of paradise.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Faridun City",
+"Desert",
+"Island"
+]
+},
+{
+"id": "Conquerors_Picts_Ritual_Endgame",
+"name": "Ominous Altar",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Crizar, the Glacial Screech"
+],
+"desc": "A summoning ritual hidden in the trees.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapOrbalasCrossing",
+"name": "Orbala's Crossing",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Serath, the Scaled One"
+],
+"desc": "Follow in her footsteps... if you dare.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Desert"
+]
+},
+{
+"id": "MapOrnateChambers",
+"name": "Ornate Chambers",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Serath, the Scaled One"
+],
+"desc": "A sanctuary for the unsanctified.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Desert"
+]
+},
+{
+"id": "MapOutlands",
+"name": "Outlands",
+"kind": "map",
+"biome": "city",
+"bosses": [],
+"desc": "Stone shelters brace against the doom of the desert.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Faridun City"
+]
+},
+{
+"id": "Conquerors_Caravan_Endgame",
+"name": "Outlaw Convoy",
+"kind": "map",
+"biome": "desert",
+"bosses": [],
+"desc": "A waylay intended to take travellers unawares.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapOvergrown",
+"name": "Overgrown",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Tetzcatl, the Blazing Guardian"
+],
+"desc": "A garden bereft of its gardener still grows as it pleases.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapOverlook",
+"name": "Overlook",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Ultor, Reckoning's Hammer"
+],
+"desc": "A breathtaking view of what Wraeclast once was.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Breach Stronghold",
+"Island"
+]
+},
+{
+"id": "MapPenitentiary",
+"name": "Penitentiary",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Incarnation of Death"
+],
+"desc": "Restless prisoners yearn for freedom.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Ezomyte City",
+"Grass",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapPit",
+"name": "Pit",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Brakkus, the Juggernaut"
+],
+"desc": "They scrabble and dig; they know not why...",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Desert",
+"Island",
+"Breach Stronghold",
+"Faridun City"
+]
+},
+{
+"id": "MapPlantation",
+"name": "Plantation",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Varloch, the Ashen Lord"
+],
+"desc": "A mad Thane rules over ruin.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapPort",
+"name": "Port",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Malgor, the Nautilord"
+],
+"desc": "The sea returns everything eventually. Even the dead.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Grass",
+"Ocean",
+"Island"
+]
+},
+{
+"id": "MapPrecipice",
+"name": "Precipice",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Morvak, the Infernal"
+],
+"desc": "This cavern burns hot and deadly.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Grass",
+"Forest",
+"Island"
+]
+},
+{
+"id": "Conquerors_GoblinCamp_Endgame",
+"name": "Raucous Menagerie",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Karash, The Dune Dweller"
+],
+"desc": "Kept beasts from all corners of Wraeclast.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapRavine",
+"name": "Ravine",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Tetzcatl, the Blazing Guardian"
+],
+"desc": "A wound carved into the world, never to heal.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Forest",
+"Island"
+]
+},
+{
+"id": "MapRazedFields",
+"name": "Razed Fields",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Elvara, the Savage Flame",
+"Rael, the Frost Hand"
+],
+"desc": "Strife and terror rule the night.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Island"
+]
+},
+{
+"id": "MapReservoir",
+"name": "Reservoir",
+"kind": "map",
+"biome": "swamp",
+"bosses": [
+"Grudgelash, Vile Thorn"
+],
+"desc": "It's always raining, but the channels never fill...",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Swamp",
+"Forest",
+"Island"
+]
+},
+{
+"id": "MapRiverhold",
+"name": "Riverhold",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Thariel, the Umbral Wraith"
+],
+"desc": "Only the shadow of death lives here now.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest"
+]
+},
+{
+"id": "MapRiverside",
+"name": "Riverside",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Zekoa, the Headcrusher"
+],
+"desc": "Rushing waters threaten to move the earth.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapRockpools",
+"name": "Rockpools",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Brughor, the Insatiable"
+],
+"desc": "Life abounds on the shells of its dead ancestors.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Water",
+"Ocean",
+"Island"
+]
+},
+{
+"id": "MapRugosa",
+"name": "Rugosa",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Syvora, Daughter of the Deep"
+],
+"desc": "There is beauty to be found in the depths.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapRupture",
+"name": "Rupture",
+"kind": "map",
+"biome": "swamp",
+"bosses": [
+"Zekoa, the Headcrusher"
+],
+"desc": "In the end, the river will always conquer the dam.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Swamp",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapRustbowl",
+"name": "Rustbowl",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Gozen, Rebellious Rustlord"
+],
+"desc": "Aeons of wear have rotted steel to its core.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapCavernCity",
+"name": "Sacred Reservoir",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Zahmir, the Blade Sovereign"
+],
+"desc": "The Temporal's tongue captures the ear of those vying for power.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert"
+]
+},
+{
+"id": "MapSanctuary",
+"name": "Sanctuary",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Pirasha, the Forgotten Prisoner"
+],
+"desc": "When does protection become a prison?",
+"level": 65,
+"tags": [],
+"biomes": [
+"Desert",
+"Island"
+]
+},
+{
+"id": "MapSandspit",
+"name": "Sandspit",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"The Sandstrider"
+],
+"desc": "A haven for seabirds. A hazard for sailors.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapSavanna",
+"name": "Savannah",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Caedron, the Hyena Lord"
+],
+"desc": "Wild lands spurn those who claim to rule them.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Desert",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapVaalVault",
+"name": "Sealed Vault",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Ytzara, Blood Oracle",
+"Maztli, Flesh-Shaper"
+],
+"desc": "The Vaal who survived the Cataclysm must now survive each other.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain"
+]
+},
+{
+"id": "MapSeepage",
+"name": "Seepage",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"The Fungus Behemoth"
+],
+"desc": "The fetid home of foul generations.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Swamp",
+"Forest"
+]
+},
+{
+"id": "Conquerors_SerpentClan_Endgame",
+"name": "Serpent Territory",
+"kind": "map",
+"biome": "swamp",
+"bosses": [
+"Ihemod, the Rattling King"
+],
+"desc": "Prove your worth to the Serpent Clan.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapSinkhole",
+"name": "Sinkhole",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Yama The White"
+],
+"desc": "Spirits gather where the world falls away.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapSinterRift",
+"name": "Sinter Rift",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Brughor, the Insatiable"
+],
+"desc": "The air is acrid. The skin burns. No doubt... sulphite.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Desert",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapSlash",
+"name": "Slash",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"The Black Crow"
+],
+"desc": "Calm, bleak twilight holds only despair.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapSlick",
+"name": "Slick",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Vorrik, The Infernal Engineer"
+],
+"desc": "Stagnant oils mix to form a deadly concoction.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Desert",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapSnowfall",
+"name": "Snowfall",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Thariel, the Umbral Wraith"
+],
+"desc": "There is no bleaker tundra than a city at night.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Mountain",
+"Island"
+]
+},
+{
+"id": "MapSpiderWoods",
+"name": "Spider Woods",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Rootgrasp, the Hateful Forest"
+],
+"desc": "Vast lairs of silk span the treetops.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapSpring_",
+"name": "Spring",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Manassa, the Serpent Queen"
+],
+"desc": "In these lands, a pure water source is the most valuable treasure.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Desert",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapSteamingSprings",
+"name": "Steaming Springs",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Manassa, the Serpent Queen"
+],
+"desc": "The tears of a ravaged earth.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapSteppe",
+"name": "Steppe",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Gozen, Rebellious Rustlord"
+],
+"desc": "Even the sparse vegetation does not linger here long.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapStronghold",
+"name": "Stronghold",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"The Shackled Horror"
+],
+"desc": "Merchants and pirates alike need a safe port to peddle their wares.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapSuburb",
+"name": "Suburb",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Netor, the Gem-Crusted"
+],
+"desc": "[DNT] FIll me in!",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Breach Stronghold",
+"Island"
+]
+},
+{
+"id": "MapSulphuricCaverns",
+"name": "Sulphuric Caverns",
+"kind": "map",
+"biome": "swamp",
+"bosses": [
+"The Bone Colossus",
+"Lord of the Pit"
+],
+"desc": "Beasts of many kinds sought shelter one final time.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Swamp",
+"Desert",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapSump",
+"name": "Sump",
+"kind": "map",
+"biome": "swamp",
+"bosses": [
+"Brakka, the Withered Crone"
+],
+"desc": "Humanity trapped within a cage of desperation and agony.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Swamp",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapSunTemple",
+"name": "Sun Temple",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Tonqui, Seer of the Sun"
+],
+"desc": "Wet stone emanates an inner warmth. Vaal brilliance lies in wait.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Vaal City",
+"Swamp"
+]
+},
+{
+"id": "MapSwarm",
+"name": "Swarm",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"Gorian, the Moving Earth"
+],
+"desc": "Something rumbles in the lava-lit gloom.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Desert"
+]
+},
+{
+"id": "MapTerrace",
+"name": "Terrace",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Benedictus, First Herald of Utopia"
+],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapVaalFactory",
+"name": "The Assembly",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Tetzcatl, the Blazing Guardian"
+],
+"desc": "Remnants of Vaal artifice still remain.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Vaal City",
+"Grass",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapMothersoul_Female",
+"name": "The Matriarch Halls",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Phya, Sentinel of the Cradle"
+],
+"desc": "One cannot take life without the power to create it.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapMonument",
+"name": "The Monument",
+"kind": "map",
+"biome": "grass",
+"bosses": [],
+"desc": "It continues still, its purpose unknown.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Swamp",
+"Island"
+]
+},
+{
+"id": "MapMothersoul_Male",
+"name": "The Patriarch Halls",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Phyx, Sentinel of the Spark"
+],
+"desc": "One cannot create life without the power to take it.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapVoidReliquary",
+"name": "The Reliquary Vault",
+"kind": "map",
+"biome": "city",
+"bosses": [],
+"desc": "Ancient treasures await.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapTrail",
+"name": "Trail",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Yama The White"
+],
+"desc": "The cult of Kamasa exploited Utzaal long before its fall.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island"
+]
+},
+{
+"id": "Conquerors_QuarryCamp_Endgame",
+"name": "Treacherous Dig Site",
+"kind": "map",
+"biome": "desert",
+"bosses": [
+"Bodom, the Scorned Axe"
+],
+"desc": "Those who stop digging are made into mortar.",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapTrenches",
+"name": "Trenches",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Gorian, the Moving Earth"
+],
+"desc": "The Cataclysm tore the land asunder.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Swamp",
+"Island"
+]
+},
+{
+"id": "Conquerors_Lighthouse_Endgame",
+"name": "Twilight Watchtower",
+"kind": "map",
+"biome": "mountain",
+"bosses": [
+"Pruvius, the Unbroken"
+],
+"desc": "",
+"level": 65,
+"tags": []
+},
+{
+"id": "MapUrbanPark",
+"name": "Urban Park",
+"kind": "map",
+"biome": "grass",
+"bosses": [
+"The Heinous Violation"
+],
+"desc": "Man-made nature built to amuse the city folk.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Grass",
+"Forest",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapVaalCity",
+"name": "Vaal City",
+"kind": "map",
+"biome": "city",
+"bosses": [
+"Viper Napuatzi"
+],
+"desc": "Hubris convinces men they can survive the mistakes of their forebears.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Vaal City",
+"Swamp"
+]
+},
+{
+"id": "MapVaalVillage",
+"name": "Vaal Village",
+"kind": "map",
+"biome": "city",
+"bosses": [],
+"desc": "Vice wears a mask of simplicity.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Vaal City",
+"Swamp"
+]
+},
+{
+"id": "MapWaywardIsle",
+"name": "Wayward Isle",
+"kind": "map",
+"biome": "water",
+"bosses": [
+"Lord of the Pit"
+],
+"desc": "The bones of marooned wanderers assemble here.",
+"level": 65,
+"tags": [
+"area_with_water"
+],
+"biomes": [
+"Water",
+"Ocean"
+]
+},
+{
+"id": "MapWetlands",
+"name": "Wetlands",
+"kind": "map",
+"biome": "swamp",
+"bosses": [
+"Caedron, the Hyena Lord"
+],
+"desc": "Mud and air seethes with warped life.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Swamp",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapWillow",
+"name": "Willow",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Connal, the Tormented"
+],
+"desc": "Leaves cling to trees as souls cling to life.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+},
+{
+"id": "MapWoodland",
+"name": "Woodland",
+"kind": "map",
+"biome": "forest",
+"bosses": [
+"Murtagh, the Engorged",
+"Colm, the Rancorous"
+],
+"desc": "The woods give their leaves to the seasons. Man takes the rest.",
+"level": 65,
+"tags": [],
+"biomes": [
+"Forest",
+"Island",
+"Breach Stronghold"
+]
+}
+],
+"biomeNote": "Biomes are the game's own biome lists for each map (as collected on poe2way.com). The game places maps differently for every player, so positions here are not your Atlas; use Match my game to line them up.",
+"hubs": [
+{
+"id": "hub_breach",
+"name": "Monastery of the Keepers",
+"content": "Breach",
+"dir": "S",
+"boss": "Xesht, We That Are One"
+},
+{
+"id": "hub_ritual",
+"name": "Caer Tarth",
+"content": "Ritual",
+"dir": "W",
+"boss": "The Bodach",
+"area": "MapUberBoss_Ritual"
+},
+{
+"id": "hub_delirium",
+"name": "The Withered Willow",
+"content": "Delirium",
+"dir": "SW",
+"boss": "Tangmazu, the Raven Trickster",
+"area": "MapUberBoss_Delirium"
+},
+{
+"id": "hub_abyss",
+"name": "The Well of Souls",
+"content": "Abyss",
+"dir": "E",
+"boss": "Vessel of Kulemak"
+},
+{
+"id": "hub_vaal",
+"name": "Atziri's Temple",
+"content": "Fate of the Vaal",
+"dir": "NE",
+"boss": "Atziri"
+},
+{
+"id": "hub_expedition",
+"name": "Ruins of Kingsmarch",
+"content": "Runes of Aldur and Expedition",
+"dir": "SE",
+"boss": "Olroth, Origin of the Fall",
+"area": "MapUberBoss_FallenStar"
+}
+]
+}

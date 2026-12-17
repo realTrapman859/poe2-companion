@@ -286,6 +286,11 @@ ipcMain.handle('items:get', () => {
   if (!itemsCache) itemsCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'items-data.json'), 'utf8'));
   return itemsCache;
 });
+let worldCache = null;
+ipcMain.handle('world:get', () => {
+  if (!worldCache) worldCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'world-data.json'), 'utf8'));
+  return worldCache;
+});
 let craftCache = null;
 ipcMain.handle('craft:get', () => {
   if (!craftCache) craftCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'craft-data.json'), 'utf8'));
@@ -363,6 +368,7 @@ async function smokeShot() {
   send('smoke:view', 'ask:give me a pep talk'); await wait(2000); await shot('larry');
   send('smoke:view', 'settings'); await wait(2000); await shot('settings');
   send('smoke:view', 'atlas'); await wait(3000); await shot('atlas');
+  send('smoke:view', 'world:1'); await wait(3000); await shot('world');
   send('smoke:view', 'gear'); await wait(2000); await shot('gear');
   send('smoke:view', 'craft'); await wait(3000); await shot('craft');
   send('smoke:view', 'regex'); await wait(2000); await shot('regex');
