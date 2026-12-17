@@ -606,6 +606,70 @@
     "path of building"
    ],
    "text": "To give me your character, open the **poe.ninja** tab, go to your character, and press **Import** (or **Update** if it's already linked). You can also paste a Path of Building code here. Then ask me “check my gear”. To test an item, hover it in game, press **Ctrl+C**, and paste it in this chat."
+  },
+  {
+   "id": "regextool",
+   "title": "Stash and map searches (regex)",
+   "keys": [
+    "regex",
+    "stash search",
+    "search string",
+    "waystone regex",
+    "tablet regex",
+    "vendor search",
+    "highlight items"
+   ],
+   "text": "In game, you can type a search into your stash or a vendor to highlight items. The **Regex Builder** page in this app makes those searches for you: pick Waystone, Tablet, Relic or gear mods you **want** or want to **avoid**, press **Copy**, then paste into the search box in game. The game only takes 250 characters."
+  },
+  {
+   "id": "crafttool",
+   "title": "Crafting Lab",
+   "keys": [
+    "crafting lab",
+    "craft simulator",
+    "crafting simulator",
+    "test a craft",
+    "practice crafting",
+    "what mods can roll",
+    "mod tiers",
+    "possible mods"
+   ],
+   "text": "The **Crafting Lab** page lets you try crafts with pretend currency (Transmutation, Augmentation, Regal, Alchemy, Exalted, Chaos, Annulment and Divine) on any base and item level. **All mods for this base** lists every prefix and suffix that can roll, with tiers and the item level they need. The real odds are hidden by the game, so the simulator's odds are an estimate."
+  },
+  {
+   "id": "timertool",
+   "title": "Speedrun Timer",
+   "keys": [
+    "speedrun",
+    "timer",
+    "splits",
+    "campaign time",
+    "how fast"
+   ],
+   "text": "The **Speedrun Timer** page is a stopwatch with splits for each act. Press **Split** when you finish one, or set hotkeys so you can split while playing. It saves your personal best and compares each split. It never reads the game."
+  },
+  {
+   "id": "notestool",
+   "title": "Notes",
+   "keys": [
+    "notes",
+    "note",
+    "write down",
+    "remember this"
+   ],
+   "text": "The **Notes** page keeps routes, crafting plans and prices. Pin the important ones, and pop the app over the game with your overlay hotkey to read them while you play."
+  },
+  {
+   "id": "tradetool",
+   "title": "Finding items on trade",
+   "keys": [
+    "find on trade",
+    "trade link",
+    "search trade",
+    "buy this item",
+    "price of my item"
+   ],
+   "text": "On the **Gear** page, pick an item and press **Find on trade**. It opens the official trade site already searching for that unique or base type in your league. Set the league in **Settings**."
   }
  ]
 }

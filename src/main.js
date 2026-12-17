@@ -286,6 +286,24 @@ ipcMain.handle('items:get', () => {
   if (!itemsCache) itemsCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'items-data.json'), 'utf8'));
   return itemsCache;
 });
+let craftCache = null;
+ipcMain.handle('craft:get', () => {
+  if (!craftCache) craftCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'craft-data.json'), 'utf8'));
+  return craftCache;
+});
+// Speedrun timer hotkeys: global keys that only press the timer's buttons in this app (they never touch the game).
+let timerKeys = [];
+ipcMain.handle('timer:keys', (_e, keys) => {
+  for (const k of timerKeys) { try { globalShortcut.unregister(k); } catch (_) {} }
+  timerKeys = []; const failed = [];
+  for (const [act, key] of Object.entries(keys || {})) {
+    if (!key || !/^(F([5-9]|10)|Ctrl\+Numpad[1-3]|Alt\+[SR])$/.test(key)) continue;
+    let ok = false;
+    try { ok = globalShortcut.register(key, () => { if (win && !win.isDestroyed()) win.webContents.send('timer:key', act); }); } catch (_) { ok = false; }
+    if (ok) timerKeys.push(key); else failed.push(key);
+  }
+  return { ok: !failed.length, failed };
+});
 let atlasCache = null;
 // Atlas screenshot backdrop, one per character, kept in the app's own folder.
 const bgFile = (id) => path.join(app.getPath('userData'), 'atlas', `bg-${String(id).replace(/[^a-z0-9_-]/gi, '')}`);
@@ -343,6 +361,9 @@ async function smokeShot() {
   send('smoke:view', 'settings'); await wait(2000); await shot('settings');
   send('smoke:view', 'atlas'); await wait(3000); await shot('atlas');
   send('smoke:view', 'gear'); await wait(2000); await shot('gear');
+  send('smoke:view', 'craft'); await wait(3000); await shot('craft');
+  send('smoke:view', 'regex'); await wait(2000); await shot('regex');
+  send('smoke:view', 'timer'); await wait(1500); await shot('timer');
   send('smoke:view', 'mob'); await wait(12000); await shot('mob');
   quitting = true; app.exit(0);
 }

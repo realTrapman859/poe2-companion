@@ -373,6 +373,7 @@
       '- **Ask game questions**: “what is Spirit?”, “how do I get ascendancy points?”, “what does Exalted Orb do?” I use my knowledge pack, the game data in this app and the Path of Exile 2 wiki.',
       '- **Look things up**: name a unique, base item, passive, atlas place or boss.',
       '- **Builds and news**: “good starter build for Monk”, “latest news”.',
+      '- **Tools**: ask about the Crafting Lab, Regex Builder, Speedrun Timer or Notes pages.',
       '- **Just chat**: motivation, a pep talk, a joke, or how your day is going.',
       'Press **Refresh knowledge** to load the newest news, builds and knowledge pack.'].join('\n');
   }
@@ -473,7 +474,8 @@
     const aboutMine = /\b(my|mine|i have|i'm wearing|im wearing|equipped|current)\b/.test(ql) || (mem.topic === 'gear' && /^(what about|and|how about)\b/.test(ql));
     const wantsCheck = /\b(check|analy[sz]e|rate|review|look at|grade|judge|evaluate|thoughts on|opinion)\b/.test(ql) || /\b(upgrade|improve|better|fix|wrong|mistake|bad|weak|shouldn'?t|should not|stop doing|problem|squishy|dying|die|keep dying|one ?shot|tanky|damage low|low damage|more damage)\b/.test(ql);
     const mentionsGear = /\b(gear|items?|equipment|build|character|char|stats|setup|resist|resistances?|res|life|hp|energy shield|spirit|dps|damage|defen[cs]e|armou?r|evasion|attributes?|passives?|tree|gems?|skills?)\b/.test(ql) || slot;
-    if ((aboutMine || wantsCheck) && (mentionsGear || wantsCheck) && !/\b(what is|what's|what are|how does|how do .* work)\b/.test(ql)) {
+    const howTo = /\b(how (do|can|should) i|where (do|can) i|is there)\b/.test(ql) && !/\b(upgrade|improve|fix|dying|die|damage|survive|tanky|resist)/.test(ql) && topicMatch(ctx.pack, raw);
+    if (!howTo && (aboutMine || wantsCheck) && (mentionsGear || wantsCheck) && !/\b(what is|what's|what are|how does|how do .* work)\b/.test(ql)) {
       if (!hasChar) return done("I'd love to check your gear, but I don't have your character yet. Open the **poe.ninja** tab, find your character, and press **Import** (or **Update**). Or paste a **Path of Building code**, an item you copied in game with **Ctrl+C**, or type your stats like “life 2400 fire 60 cold 75 lightning 50”.");
       const rep = analyze(ctx); mem.topic = 'gear';
       const stale = c.imported && c.imported.at && Date.now() - new Date(c.imported.at).getTime() > 3 * 86400000 ? `\n\n_Your import is from ${new Date(c.imported.at).toLocaleDateString()}. Press **Update** in the poe.ninja tab so I see your newest gear._` : '';

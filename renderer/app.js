@@ -34,6 +34,12 @@ const P = {
   chev: '<path d="M6 9l6 6 6-6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  anvil: '<path d="M3 8h13c0 3 2 4 5 4v2c-3 0-5 1-6 3H9c-1-2-3-3-5-3V8z"/><path d="M8 17l-2 4h12l-2-4"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3"/>',
+  note: '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 15h8M8 19h5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l5 5M13.4 13.4l5 5M18.4 5.6l-5 5M10.6 13.4l-5 5"/>',
+  trade: '<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
   fwd: '<path d="M9 6l6 6-6 6"/>',
@@ -96,8 +102,6 @@ const ACCENTS = ['', '#D9AE5E', '#4CC3FF', '#E04848', '#8EE04A', '#A97CFF', '#FF
 const SITES = {
   mob: { name: 'Mobalytics', home: 'https://mobalytics.gg/poe-2', links: [['Home', 'https://mobalytics.gg/poe-2'], ['Tier list', 'https://mobalytics.gg/poe-2/tier-list'], ['Classes', 'https://mobalytics.gg/poe-2/classes']] },
   ninja: { name: 'poe.ninja', home: 'https://poe.ninja/poe2/builds', links: [['Builds', 'https://poe.ninja/poe2/builds'], ['Home', 'https://poe.ninja/poe2']] },
-  compass: { name: 'Exile Compass', home: 'https://exilecompass.com/', links: [['Home', 'https://exilecompass.com/'], ['Atlas', 'https://atlas.exilecompass.com/'], ['Crafting guides', 'https://exilecompass.com/guides']], pob: true },
-  mt: { name: 'PoE2 MultiTool', home: 'https://poe2mt.com/app', links: [['Tools', 'https://poe2mt.com/app'], ['Build planner', 'https://poe2mt.com/app/planner'], ['Passive tree', 'https://poe2mt.com/app/tree/passive'], ['Guides', 'https://poe2mt.com/app/guides'], ['Economy', 'https://poe2mt.com/economy']], pob: true },
   filter: { name: 'FilterBlade', home: 'https://www.filterblade.xyz/?game=Poe2', links: [['Filter', 'https://www.filterblade.xyz/?game=Poe2'], ['Home', 'https://www.filterblade.xyz/']], note: 'Make your loot filter here, then press Download or Sync. Downloads go to your Path of Exile 2 filter folder.', tool: true },
   db: { name: 'poe2db', home: 'https://poe2db.tw/us/', links: [['Home', 'https://poe2db.tw/us/'], ['Uniques', 'https://poe2db.tw/us/Unique_item'], ['Gems', 'https://poe2db.tw/us/Gem'], ['Passives', 'https://poe2db.tw/us/Passive_Skill_Tree']] }
 };
@@ -202,7 +206,8 @@ function renderSidebar() {
   const groups = [
     [null, [['builds', 'grid', 'Builds'], ['tree', 'tree', 'Skill Tree'], ['gear', 'helm', 'Gear'], ['atlas', 'atlas', 'Atlas'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters']]],
     ['Helpers', [['larry', 'larry', 'Larry the Life Coach'], ['ai', 'spark', 'AI Helper']]],
-    ['Websites', [['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['compass', 'compass', 'Exile Compass'], ['mt', 'tools', 'PoE2 MultiTool'], ['filter', 'funnel', 'FilterBlade']]],
+    ['Tools', [['craft', 'anvil', 'Crafting Lab'], ['regex', 'search', 'Regex Builder'], ['timer', 'clock', 'Speedrun Timer'], ['notes', 'note', 'Notes']]],
+    ['Websites', [['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['filter', 'funnel', 'FilterBlade']]],
     [null, [['settings', 'gear', 'Settings']]]
   ];
   const items = groups.flatMap(([, it]) => it);
@@ -223,7 +228,7 @@ function render() {
   if (web) ensureSite(S.view);
   $('#sites').classList.toggle('on', web);
   document.querySelectorAll('.site').forEach((el) => el.classList.toggle('off', el.dataset.site !== S.view));
-  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, larry: viewLarry, gear: viewGear, atlas: viewAtlas, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, larry: viewLarry, craft: viewCraft, regex: viewRegex, timer: viewTimer, notes: viewNotes, gear: viewGear, atlas: viewAtlas, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
   if (S.view === 'tree') mountTree();
   if (S.view === 'ai') afterAI();
   if (S.view === 'larry') afterLarry();
@@ -246,6 +251,7 @@ function viewBuilds() {
   else if (S.cat === 'newest') list.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
   else { const rank = { S: 0, A: 1, B: 2, C: 3 }; list.sort((a, b) => (rank[a.tier] ?? 9) - (rank[b.tier] ?? 9) || a.name.localeCompare(b.name)); }
   const using = findBuild(c.buildId);
+  S.lastBuildList = list;
   return `
     <section class="hero">
       <div class="sigil">${icon(c.cls || 'Other')}</div>
@@ -253,6 +259,7 @@ function viewBuilds() {
         <div class="sub">${esc(c.name)} · ${esc(c.cls || 'pick a class')} · ${using ? 'using <b>' + esc(using.name) + '</b>' : 'no build picked yet'}${S.builds.updated ? ' · list from ' + esc(S.builds.updated) : ''}</div></div>
       <div class="row">
         ${c.cls ? `<button class="btn ghost" data-act="cls" data-c="${esc(c.cls)}">${icon(c.cls)} Only ${esc(c.cls)}</button>` : ''}
+        <button class="btn" data-act="spin-build" title="Can't decide? Spin for a random build from the list you're looking at">${icon('wheel')} Spin the wheel</button>
         <button class="btn" data-act="add-build">${icon('plus')} Add build</button>
       </div>
     </section>
@@ -413,6 +420,7 @@ function viewSettings() {
         ${S.overlayMsg ? `<div class="${S.overlayMsg.ok ? 'muted' : 'msg-err'}">${esc(S.overlayMsg.text)}</div>` : ''}
       </section>
       <section class="panel"><div class="label">Updates</div>
+        <label class="field"><span><b>Trade league</b> <span class="muted">used by “Find on trade” on the Gear page</span></span><input class="input" data-chg="trade-league" value="${esc(s.tradeLeague || String(S.builds.league || '').replace(/\s*\(.*\)\s*$/, '') || 'Standard')}" placeholder="Conquerors of Wraeclast"></label>
         <label class="toggle"><input type="checkbox" data-chg="tray" ${s.tray ? 'checked' : ''}><span><b>Background mode</b><br><span class="muted">Keeps a small tray icon running and checks for new builds every few hours, even when the window is closed. Starts with Windows.</span></span></label>
         <div class="row"><button class="btn" data-act="refresh">${icon('refresh')} Check for updates now</button><span class="muted">You have v${esc(S.info.version)}${S.update ? ' · v' + esc(S.update.version) + ' is available' : S.updState && S.updState.status === 'none' ? ' · newest version' : ''}</span></div>
         ${S.updState && S.updState.status === 'error' ? `<div class="msg-err">Couldn't check for updates: ${esc(S.updState.message)}</div>` : ''}
@@ -1093,7 +1101,7 @@ function viewGear() {
       <section class="panel gear-left">
         <div class="paperdoll">${Object.keys(SLOT_AREAS).map(slotBox).join('')}</div>
         <div class="gear-tip" id="gear-tip" hidden></div>
-        ${sel ? itemCard(sel) : ''}
+        ${sel ? itemCard(sel) + `<div class="row" style="justify-content:center"><button class="btn small" data-act="trade-item" title="Opens the official trade site searching for this ${sel.rarity === 'UNIQUE' ? 'unique' : 'base type'}">${icon('trade')} Find ${sel.rarity === 'UNIQUE' ? 'this unique' : 'this base'} on trade</button></div>` : ''}
         ${Object.keys(c.jewels || {}).length ? `<div class="label" style="margin-top:6px">Jewels in your passive tree</div>
           <div class="jewel-row">${Object.entries(c.jewels).map(([id, j]) => `<button class="slot jewel ${(j.rarity || 'normal').toLowerCase()} ${ITEMS.data ? 'has-pic' : ''} ${S.gearSel === 'J' + id ? 'on' : ''}" data-act="gear-sel" data-s="J${id}" aria-label="${esc(j.name)}" title="${esc(j.name)}">${ITEMS.data ? itemPic(itemProps(j), 'in-slot') : ''}<span class="slot-i">${esc(j.name)}</span></button>`).join('')}</div>` : ''}
       </section>
@@ -1346,6 +1354,27 @@ async function loadReleases() {
   S.dev.busy = ''; render();
 }
 
+// Build wheel: a random build from the list you're looking at, with a little spin.
+function spinBuild() {
+  const list = (S.lastBuildList || []).length ? S.lastBuildList : allBuilds();
+  if (!list.length) { toast('No builds in this list.'); return; }
+  const pick = list[Math.floor(Math.random() * list.length)], c = cur();
+  const reel = Array.from({ length: 24 }, (_, i) => (i === 22 ? pick : list[Math.floor(Math.random() * list.length)]));
+  modal(`<h2 class="h1" style="font-size:22px">${icon('wheel')} Build wheel</h2>
+    <div class="wheel-win"><div class="wheel-reel" id="wheel-reel">${reel.map((b) => `<div class="wheel-item"><b>${esc(b.name)}</b><span class="muted">${esc(b.asc)} · ${esc(b.cat || '')}</span></div>`).join('')}</div></div>
+    <div id="wheel-res" class="stack" style="opacity:0;transition:opacity .4s"><p style="margin:0">${esc(pick.desc || '')}</p>
+      <div class="row"><span class="pill">${esc(pick.cls)}</span>${pick.tier ? `<span class="pill">${esc(pick.tier)}-tier</span>` : ''}<span class="pill">${esc(pick.skill || pick.cat || '')}</span><div class="grow"></div>
+        <button class="btn ghost" data-act="spin-build">${icon('refresh')} Spin again</button>
+        ${pick.url ? `<button class="btn" data-act="open-url" data-u="${esc(pick.url)}">${icon('ext')} Guide</button>` : ''}
+        <button class="btn primary" data-act="use-build" data-id="${esc(pick.id)}">Use for ${esc(c.name)}</button></div></div>`);
+  requestAnimationFrame(() => {
+    const r = document.getElementById('wheel-reel'); if (!r) return;
+    r.style.transform = 'translateY(0)';
+    requestAnimationFrame(() => { r.style.transition = 'transform 2.2s cubic-bezier(.12,.8,.18,1)'; r.style.transform = `translateY(-${22 * 64}px)`; });
+    setTimeout(() => { const x = document.getElementById('wheel-res'); if (x) x.style.opacity = 1; }, 2200);
+  });
+}
+
 const ACTIONS = {
   go: (el) => { S.view = el.dataset.v; S.charMenu = false; if (S.view === 'progress') S.band = bandFor(cur().level); render(); if (S.view === 'dev' && !S.dev.releases.length && S.info.hasToken) loadReleases(); },
   'char-menu': () => { S.charMenu = !S.charMenu; renderTitle(); },
@@ -1429,6 +1458,18 @@ const ACTIONS = {
   'style': (el) => { S.style = el.dataset.s; S.buildLimit = 48; render(); },
   'more-builds': () => { S.buildLimit = (S.buildLimit || 48) + 48; render(); },
   'gear-sel': (el) => { S.gearSel = el.dataset.s; render(); },
+  'trade-item': () => {
+    const c = cur(), eq = c.equip || [], js = String(S.gearSel || '').startsWith('J') && (c.jewels || {})[String(S.gearSel).slice(1)];
+    const it = js || eq.find((x) => x.slot === S.gearSel) || eq.find((x) => x.slot === 'Weapon 1') || eq[0]; if (!it) return;
+    const base = (ITEMS.data && baseOf(it)[0]) || it.base;
+    const q = { query: { status: { option: 'online' } }, sort: { price: 'asc' } };
+    if (it.rarity === 'UNIQUE') { q.query.name = it.name; if (it.base) q.query.type = it.base; }
+    else { q.query.type = base; q.query.filters = { type_filters: { filters: { rarity: { option: 'nonunique' } } } }; }
+    const league = (S.data.settings.tradeLeague || String(S.builds.league || '').replace(/\s*\(.*\)\s*$/, '') || 'Standard').trim();
+    bridge.openExternal(`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(league)}?q=${encodeURIComponent(JSON.stringify(q))}`);
+    toast(`Opened the trade site for ${it.rarity === 'UNIQUE' ? it.name : q.query.type} in ${league}. Change the league in Settings.`);
+  },
+  'spin-build': () => spinBuild(),
   'tree-opt': (el) => { T.optDone && T.optDone(+el.dataset.i); T.optDone = null; },
   'atlas-match': () => { AT.match = !AT.match; refreshAtlasSide(); },
   'atlas-edit': () => { AT.editing = !AT.editing; AT.view && AT.view.setEditing(AT.editing); refreshAtlasSide(); },
@@ -1500,6 +1541,7 @@ const ACTIONS = {
   }
 };
 
+Object.assign(ACTIONS, TOOL_ACTIONS);
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el) { if (S.charMenu && !e.target.closest('.menu')) { S.charMenu = false; renderTitle(); } return; }
@@ -1565,6 +1607,7 @@ document.addEventListener('keydown', (e) => {
   applyOverlay();
 }, true);
 document.addEventListener('input', (e) => {
+  if (toolsInput(e)) return;
   if (e.target.dataset && e.target.dataset.zoom != null) {
     const f = +e.target.value; const v = document.getElementById('zoom-val'); if (v) v.textContent = Math.round(f * 100) + '%';
     clearTimeout(S.zoomT); S.zoomT = setTimeout(() => { saveSettings({ zoom: f }); bridge.setZoom && bridge.setZoom(f); }, 250);
@@ -1598,9 +1641,11 @@ document.addEventListener('input', (e) => {
   }
 });
 document.addEventListener('change', (e) => {
+  if (toolsInput(e)) return;
   const t = e.target, k = t.dataset.chg, c = S.data && cur();
   if (!k) return;
   if (k === 'atlas-mine') { saveAtlas({ onlyMine: t.checked }); AT.view && AT.view.setOnlyMine(t.checked); refreshAtlasSide(); return; }
+  if (k === 'trade-league') { saveSettings({ tradeLeague: t.value.trim() }); toast('Trade league saved.'); return; }
   if (k === 'act') { saveChar({ acts: { ...(c.acts || {}), [t.dataset.i]: t.checked } }); render(); }
   if (k === 'step') { saveChar({ tree: c.tree.map((s, i) => (i === +t.dataset.i ? { ...s, done: t.checked } : s)) }); render(); }
   if (k === 'gear') { saveChar({ gear: c.gear.map((g, i) => (i === +t.dataset.i ? { ...g, done: t.checked } : g)) }); render(); }
@@ -1616,6 +1661,7 @@ document.addEventListener('change', (e) => {
 document.addEventListener('submit', async (e) => {
   const f = e.target, kind = f.dataset.form; if (!kind) return;
   e.preventDefault();
+  if (toolsSubmit(kind, f)) return;
   const v = Object.fromEntries(new FormData(f).entries());
   const c = cur();
   if (kind === 'step') { saveChar({ tree: [...(c.tree || []), { lv: Math.min(100, Math.max(1, +v.lv || 1)), text: v.text.trim(), done: false }] }); render(); }
@@ -1677,6 +1723,8 @@ function loadFonts() {}
   bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
   if (bridge.onSmokeView) bridge.onSmokeView((v) => { if (v.startsWith('ask:')) { S.view = 'larry'; render(); larrySend(v.slice(4)); return; } S.view = v; render(); });
+  if (bridge.onTimerKey) { bridge.onTimerKey((k) => timerAct(k)); applyTimerKeys(); }
+  if (!['builds','tree','gear','atlas','progress','chars','settings','dev','ai','larry','craft','regex','timer','notes'].includes(S.view) && !SITES[S.view]) S.view = 'builds';
   if (bridge.overlay) bridge.overlay.onState((on) => { S.overlay = on; document.body.classList.toggle('overlay-mode', on); });
   try { A.saved = await bridge.ai.saved(); A.gpt = await bridge.ai.gptStatus(); } catch (_) {}
   bridge.ai.onChunk(({ id, text }) => {
@@ -1720,6 +1768,8 @@ function makeMockApi() {
     getTree: async () => (await fetch('../data/tree-data.json')).json(),
     getAtlas: async () => (await fetch('../data/atlas-data.json')).json(),
     getItems: async () => (await fetch('../data/items-data.json')).json(),
+    getCraft: async () => (await fetch('../data/craft-data.json')).json(),
+    copyText: async () => true,
     kb: { pack: async () => ({ ok: true, ...(await (await fetch('../data/larry-knowledge.json')).json()) }), search: async () => ({ results: [{ title: 'Spirit', url: 'https://www.poe2wiki.net/wiki/Spirit', text: 'Spirit is a resource...' }] }), news: async () => ({ ok: true, items: [{ title: 'Path of Exile 2: 1.0.1 Patch Notes', url: 'https://store.steampowered.com/news/app/2694490', date: '2026-12-16', text: 'Fixes and balance changes.' }] }) },
     patchNotes: async () => '',
     parsePob: async () => { throw new Error('Only works in the app.'); },

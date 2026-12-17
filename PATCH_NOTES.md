@@ -1,4 +1,16 @@
-# POE2 Companion — v1.9.0
+# POE2 Companion — v1.10.0
+
+New **Tools** section. None of the tools read or touch the game.
+- **Crafting Lab:** practise crafting before you spend real currency. Pick any base and item level, then use Transmutation, Augmentation, Regal, Alchemy, Exalted, Chaos, Annulment and Divine on it. It shows each mod's prefix/suffix and tier and counts the currency you'd have used. **All mods for this base** lists every mod that can roll, with all tiers and the item level they need. All 1,470 mods come from the game's own data. The odds are an estimate, because the game hides its real mod weights.
+- **Regex Builder:** make stash and vendor searches. Pick Waystone, Precursor Tablet, Relic or gear mods you **want** or want to **avoid**, then copy the search and paste it in game. Shows the 250-character limit, and you can save your favourite searches.
+- **Speedrun Timer:** a stopwatch with splits for each act (or your own splits). Optional hotkeys work while you play. Saves your personal best and shows how each split compares.
+- **Notes:** keep routes, crafting plans and prices. Pin notes, search them, and pop them over the game with the overlay hotkey.
+- **Find on trade:** on the Gear page, open the official trade site already searching for the selected unique or base. Set your league in Settings.
+- **Build wheel:** on the Builds page, press **Spin the wheel** for a random build from the list you're looking at.
+- Larry knows about the new tools.
+- Removed the Exile Compass and PoE2 MultiTool tabs.
+
+# v1.9.0
 
 - **Larry the Life Coach no longer needs an AI.** He works straight away, no sign-in or key.
   - **Checks your gear and stats:** say "check my gear" and he reads your imported character and lists what to fix first, what to upgrade and what's looking good. That covers resistances, life and energy shield, Spirit, attributes, empty slots, old or white/blue items, boots without movement speed, quality, open mods, better bases, flasks, empty jewel sockets, support gems and more.
