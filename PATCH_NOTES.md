@@ -1,4 +1,8 @@
-# POE2 Companion — v1.12.0
+# POE2 Companion — v1.12.1
+
+- The sidebar is sorted A to Z inside each group: your pages, Helpers, Tools and Websites.
+
+# v1.12.0
 
 - **World map for every act**, like the game's World screen. The Atlas page has tabs: **Act 1 to Act 6** and **Endgame**.
   - Each act is its own painted land: the Ezomyte woods, the Vastiri desert, Utzaal's jungle, the islands around Kingsmarch, Oriath, and the corrupted dream.

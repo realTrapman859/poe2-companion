@@ -211,6 +211,8 @@ function renderSidebar() {
     ['Websites', [['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['filter', 'funnel', 'FilterBlade']]],
     [null, [['settings', 'gear', 'Settings']]]
   ];
+  // each group in A–Z order (case doesn't matter)
+  for (const g of groups) g[1].sort((a, b) => a[2].localeCompare(b[2], 'en', { sensitivity: 'base' }));
   const items = groups.flatMap(([, it]) => it);
   const n = allBuilds().filter((b) => S.newIds.has(b.id)).length;
   const navBtn = ([v, ic, label]) => `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}<span class="nav-l">${label}</span>${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`;
