@@ -515,10 +515,10 @@ function viewTree() {
 }
 async function mountTree() {
   const host = document.getElementById('tree-host'); if (!host) return;
-  if (!T.data) {
+  if (!T.view) {
     if (T.loading) return; T.loading = true;
     try {
-      const [data] = await Promise.all([bridge.getTree(), new Promise((r) => { T.sprite = new Image(); T.sprite.onload = r; T.sprite.onerror = r; T.sprite.src = 'tree/skills.webp'; })]);
+      const [data] = await Promise.all([T.data || bridge.getTree(), new Promise((r) => { T.sprite = new Image(); T.sprite.onload = r; T.sprite.onerror = r; T.sprite.src = 'tree/skills.webp'; })]);
       T.data = data;
     } catch (e) { toast('Could not load the tree: ' + e.message, true); T.loading = false; return; }
     T.loading = false;
@@ -852,10 +852,11 @@ async function larrySend(q) {
   larryCached();
   if (!L.pack) { try { const p = await bridge.kb.pack(); if ((p.topics || []).length) L.pack = p; } catch (_) {} }
   if (!ITEMS.data) { try { await loadItems(); } catch (_) {} }
-  if (!T.data) { try { T.data = await bridge.getTree(); } catch (_) {} }
-  if (!AT.data) { try { AT.data = await bridge.getAtlas(); } catch (_) {} }
+  // Larry keeps his own copies so the Skill Tree and Atlas pages still set themselves up normally
+  if (!T.data && !L.tree) { try { L.tree = await bridge.getTree(); } catch (_) {} }
+  if (!AT.data && !L.atlas) { try { L.atlas = await bridge.getAtlas(); } catch (_) {} }
   const ctx = {
-    char: cur(), items: ITEMS.data, tree: T.data, atlas: AT.data, builds: allBuilds(), buildsUpdated: (S.builds && S.builds.updated) || '',
+    char: cur(), items: ITEMS.data, tree: T.data || L.tree, atlas: AT.data || L.atlas, builds: allBuilds(), buildsUpdated: (S.builds && S.builds.updated) || '',
     news: L.news, newsAt: L.newsAt ? new Date(L.newsAt).toLocaleDateString() : '', pack: L.pack, acts: ACTS, mem: L.mem,
     wiki: (x) => bridge.kb.search(x, { pages: 2, chars: 9000 }), parsePob: (code) => bridge.parsePob(code)
   };
@@ -1174,9 +1175,9 @@ function viewAtlas() {
 }
 async function mountAtlas() {
   const host = document.getElementById('atlas-host'); if (!host) return;
-  if (!AT.data) {
+  if (!AT.view) {
     if (AT.loading) return; AT.loading = true;
-    try { AT.data = await bridge.getAtlas(); } catch (e) { toast('Could not load the Atlas: ' + e.message, true); AT.loading = false; return; }
+    try { AT.data = AT.data || await bridge.getAtlas(); } catch (e) { toast('Could not load the Atlas: ' + e.message, true); AT.loading = false; return; }
     AT.loading = false;
     AT.view = new AtlasView(AT.data, {
       onSelect: () => refreshAtlasSide(),
