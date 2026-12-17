@@ -58,6 +58,9 @@ const P = {
   send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
   helm: '<path d="M4 14a8 8 0 0 1 16 0v4h-5l-1-3h-4l-1 3H4z"/><path d="M12 6v5"/>',
+  larry: '<circle cx="12" cy="9" r="5"/><path d="M7.5 8.5h9M9 12.5c1.6 1.4 4.4 1.4 6 0"/><path d="M4 21c1.2-3.8 4.3-5.5 8-5.5s6.8 1.7 8 5.5"/><path d="M12 15.5v3"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+  tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
   atlas: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   import: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
@@ -91,6 +94,8 @@ const ACCENTS = ['', '#D9AE5E', '#4CC3FF', '#E04848', '#8EE04A', '#A97CFF', '#FF
 const SITES = {
   mob: { name: 'Mobalytics', home: 'https://mobalytics.gg/poe-2', links: [['Home', 'https://mobalytics.gg/poe-2'], ['Tier list', 'https://mobalytics.gg/poe-2/tier-list'], ['Classes', 'https://mobalytics.gg/poe-2/classes']] },
   ninja: { name: 'poe.ninja', home: 'https://poe.ninja/poe2/builds', links: [['Builds', 'https://poe.ninja/poe2/builds'], ['Home', 'https://poe.ninja/poe2']] },
+  compass: { name: 'Exile Compass', home: 'https://exilecompass.com/', links: [['Home', 'https://exilecompass.com/'], ['Atlas', 'https://atlas.exilecompass.com/'], ['Crafting guides', 'https://exilecompass.com/guides']], pob: true },
+  mt: { name: 'PoE2 MultiTool', home: 'https://poe2mt.com/app', links: [['Tools', 'https://poe2mt.com/app'], ['Build planner', 'https://poe2mt.com/app/planner'], ['Passive tree', 'https://poe2mt.com/app/tree/passive'], ['Guides', 'https://poe2mt.com/app/guides'], ['Economy', 'https://poe2mt.com/economy']], pob: true },
   db: { name: 'poe2db', home: 'https://poe2db.tw/us/', links: [['Home', 'https://poe2db.tw/us/'], ['Uniques', 'https://poe2db.tw/us/Unique_item'], ['Gems', 'https://poe2db.tw/us/Gem'], ['Passives', 'https://poe2db.tw/us/Passive_Skill_Tree']] }
 };
 
@@ -191,10 +196,17 @@ function renderRequired() {
 
 // ---------- sidebar ----------
 function renderSidebar() {
-  const items = [['builds', 'grid', 'Builds'], ['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['tree', 'tree', 'Skill Tree'], ['ai', 'spark', 'AI Helper'], ['progress', 'target', 'My Progress'], ['gear', 'helm', 'Gear'], ['atlas', 'atlas', 'Atlas'], ['chars', 'users', 'Characters'], ['settings', 'gear', 'Settings']];
+  const groups = [
+    [null, [['builds', 'grid', 'Builds'], ['tree', 'tree', 'Skill Tree'], ['gear', 'helm', 'Gear'], ['atlas', 'atlas', 'Atlas'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters']]],
+    ['Helpers', [['larry', 'larry', 'Larry the Life Coach'], ['ai', 'spark', 'AI Helper']]],
+    ['Websites', [['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['compass', 'compass', 'Exile Compass'], ['mt', 'tools', 'PoE2 MultiTool']]],
+    [null, [['settings', 'gear', 'Settings']]]
+  ];
+  const items = groups.flatMap(([, it]) => it);
   const n = allBuilds().filter((b) => S.newIds.has(b.id)).length;
-  $('#sidebar').innerHTML = items.map(([v, ic, label]) =>
-    `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}${label}${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`).join('') +
+  const navBtn = ([v, ic, label]) => `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}<span class="nav-l">${label}</span>${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`;
+  void items;
+  $('#sidebar').innerHTML = groups.map(([title, it]) => (title ? `<div class="side-title">${title}</div>` : '') + it.map(navBtn).join('')).join('') +
     (S.info.dev ? `<div class="side-sep"></div><button class="nav" data-act="go" data-v="dev" aria-current="${S.view === 'dev' ? 'page' : 'false'}">${icon('code')}Dev Panel<span class="tag">ONLY YOU</span></button>` : '') +
     `<div class="side-foot">${icon('shield')}<div><b>Ban-safe.</b> This app never touches the game, its files or your keys.</div></div>`;
 }
@@ -204,13 +216,14 @@ function render() {
   applyTheme(); renderTitle(); renderBanner(); renderSidebar();
   const web = S.view in SITES;
   $('#content').hidden = web;
-  $('#content').classList.toggle('flush', S.view === 'tree' || S.view === 'ai' || S.view === 'atlas');
+  $('#content').classList.toggle('flush', S.view === 'tree' || S.view === 'ai' || S.view === 'larry' || S.view === 'atlas');
   if (web) ensureSite(S.view);
   $('#sites').classList.toggle('on', web);
   document.querySelectorAll('.site').forEach((el) => el.classList.toggle('off', el.dataset.site !== S.view));
-  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, gear: viewGear, atlas: viewAtlas, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, larry: viewLarry, gear: viewGear, atlas: viewAtlas, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
   if (S.view === 'tree') mountTree();
   if (S.view === 'ai') afterAI();
+  if (S.view === 'larry') afterLarry();
   if (S.view === 'atlas') mountAtlas();
 }
 
@@ -522,6 +535,7 @@ async function mountTree() {
   T.view.setMode(S.treeMode);
   T.view.setCharacter({ cls: c.cls || 'Ranger', asc: c.asc, taken: (c.passives || {}).taken, planned: (c.passives || {}).planned, choices: (c.passives || {}).choices });
   T.view.resize();
+  treeJewels();
   if (S.treeQ) S.treeCount = T.view.setSearch(S.treeQ);
 }
 function refreshTreeSide() {
@@ -546,17 +560,35 @@ function showTip(n, x, y) {
   if (!n) { tip.hidden = true; return; }
   const kind = ['Passive', 'Notable', 'Keystone', 'Jewel socket', 'Class start', 'Ascendancy', 'Attribute'][n.t] || 'Passive';
   const st = T.view.taken.has(n.id) ? 'Taken' : T.view.planned.has(n.id) ? 'Planned' : '';
+  const jewel = n.t === 3 && (cur().jewels || {})[n.id];
+  if (jewel) {
+    tip.innerHTML = `<div class="tt-h"><b>${esc(n.name)}</b><span>Jewel socket${T.view.taken.has(n.id) ? ' · Taken' : ''}</span></div>${itemCard(jewel, true)}`;
+    tip.classList.add('wide'); placeTip(tip, x, y); return;
+  }
+  tip.classList.remove('wide');
   const chosen = T.view.choices[n.id], opt = chosen && n.opts.find((o, i) => (o[2] || i + 1) === chosen);
   tip.innerHTML = `<div class="tt-h"><b>${esc(n.t === 4 ? (cur().cls || 'Start') : n.t === 5 ? n.asc : n.name)}</b><span>${kind}${n.asc && n.t !== 5 ? ' · ' + esc(n.asc) : ''}${st ? ' · ' + st : ''}</span></div>
     ${n.stats ? `<div class="tt-b">${esc(n.stats).replace(/\n/g, '<br>')}</div>` : ''}
     ${n.opts.length ? `<div class="tt-o">${opt ? `<div class="tt-chosen">Chosen: <b>${esc(opt[0])}</b><br>${esc(opt[1]).replace(/\n/g, '<br>')}</div>` : `<i>Select one option to allocate:</i>${n.opts.map((o, i) => `<div><span class="opt-n sm">${i + 1}</span> <b>${esc(o[0])}</b>${o[1] ? ': ' + esc(o[1]).replace(/\n/g, ' ') : ''}</div>`).join('')}`}</div>` : ''}
     ${n.lore ? `<div class="tt-lore">${esc(n.lore).replace(/\n/g, '<br>')}</div>` : ''}`;
+  placeTip(tip, x, y);
+}
+function placeTip(tip, x, y) {
   tip.hidden = false;
-  const page = document.querySelector('.tree-page').getBoundingClientRect();
+  const page = document.querySelector('.tree-page').getBoundingClientRect(), w = tip.offsetWidth;
   let left = x - page.left + 18, top = y - page.top + 18;
-  if (left + 320 > page.width) left = x - page.left - 330;
+  if (left + w > page.width) left = x - page.left - w - 10;
   if (top + tip.offsetHeight > page.height) top = page.height - tip.offsetHeight - 8;
-  tip.style.left = left + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+}
+// tell the tree which jewel pictures go in which sockets
+function treeJewels() {
+  if (!T.view) return;
+  const js = cur().jewels || {};
+  if (!ITEMS.data) { loadItems().then(treeJewels); return; }
+  const map = {};
+  for (const [id, it] of Object.entries(js)) { const info = itemProps(it); if (info.icon) map[id] = 'items/' + info.icon; }
+  T.view.setJewels(map);
 }
 
 // ---------- AI Helper ----------
@@ -735,6 +767,113 @@ async function aiSend(q) {
   A.busy = null; render();
 }
 
+// ---------- Larry the Life Coach ----------
+// A friendly coach for Path of Exile 2 (and anything else). Uses the AI set up in AI Helper,
+// looks things up on poe2wiki.net and the game's own data in the app, and reads the newest official news.
+const L = { chat: null, busy: null, news: [], newsAt: 0, loadingNews: false, err: '' };
+function larryChat() { if (!L.chat) L.chat = (S.data.larryChat || []).slice(-60); return L.chat; }
+function larrySave() { save({ larryChat: larryChat().filter((m) => !m.pending).slice(-60).map(({ role, content, sources }) => ({ role, content, sources })) }); }
+const LARRY_FACE = `<svg viewBox="0 0 64 64" class="larry-face" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2a1f14" stroke="currentColor" stroke-width="2"/>
+  <circle cx="32" cy="28" r="15" fill="#e8c39a"/><path d="M17 24c2-10 28-10 30 0c-5-4-25-4-30 0z" fill="#5b3a1e"/>
+  <circle cx="26" cy="27" r="2" fill="#2a1f14"/><circle cx="38" cy="27" r="2" fill="#2a1f14"/><path d="M25 34c4 4 10 4 14 0" stroke="#2a1f14" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M20 37c3 8 21 8 24 0c-2 4-22 4-24 0z" fill="#7a4a24"/><path d="M14 56c3-8 10-11 18-11s15 3 18 11" fill="currentColor" opacity=".85"/>
+  <path d="M32 45v7" stroke="#2a1f14" stroke-width="2"/><circle cx="32" cy="53" r="2.5" fill="#d9ae5e"/></svg>`;
+function viewLarry() {
+  const ready = aiReady(), a = aiSet(), chat = larryChat();
+  const chips = ['What should I do next with my character?', 'Explain how Spirit works', 'Which build is good for a new player?', "I'm stuck on a boss, help me", 'Give me a pep talk'];
+  return `
+    <div class="ai-page larry">
+      <section class="ai-chat">
+        <div class="ai-head">
+          <div class="avatar big">${LARRY_FACE}</div>
+          <div class="grow"><b>Larry the Life Coach</b><div class="muted" style="font-size:12px">${ready ? `Talking through ${esc(AI_INFO[a.provider].name)} · ${esc(a.model)}` : 'Needs an AI connection first'}${L.newsAt ? ' · news from ' + esc(timeAgo(L.newsAt)) : ''}</div></div>
+          <button class="btn small ${L.loadingNews ? 'spin' : ''}" data-act="larry-refresh" title="Get the newest Path of Exile 2 news and the newest build list">${icon('refresh')} ${L.loadingNews ? 'Refreshing…' : 'Refresh knowledge'}</button>
+          ${chat.length ? '<button class="btn small ghost" data-act="larry-clear">New chat</button>' : ''}
+        </div>
+        <div class="ai-msgs" id="larry-msgs">
+          ${chat.length ? chat.map((m, i) => `<div class="msg ${m.role}">${m.role === 'assistant' ? `<div class="avatar">${LARRY_FACE}</div>` : ''}<div class="bubble" id="lmsg-${i}">${m.role === 'assistant' ? (m.content ? md(m.content) : `<span class="typing"><i></i><i></i><i></i></span>${m.status ? `<span class="muted" style="font-size:12px;margin-left:8px">${esc(m.status)}</span>` : ''}`) : esc(m.content)}
+              ${m.sources && m.sources.length ? `<div class="srcs">${m.sources.map((x) => `<a href="#" data-act="open-url" data-u="${esc(x.url)}" title="${esc(x.url)}">${esc(x.title)}</a>`).join('')}</div>` : ''}
+              ${m.error ? `<div class="msg-err">${esc(m.error)}</div>` : ''}</div></div>`).join('')
+            : `<div class="ai-empty"><div class="avatar huge">${LARRY_FACE}</div><h2 class="h1" style="font-size:22px">Hey, I'm Larry!</h2>
+                <p class="muted">Your life coach for Path of Exile 2 and everything else. Ask me about builds, bosses, items, crafting, the atlas, or just chat.</p>
+                <p class="muted" style="font-size:13px">I look things up on the Path of Exile 2 wiki and in the game's own data in this app, and <b>Refresh knowledge</b> loads the newest official news and patch notes.</p>
+                ${ready ? `<div class="chips" style="justify-content:center">${chips.map((c) => `<button class="chip" data-act="larry-ask" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
+                  : `<button class="btn primary" data-act="go" data-v="ai">${icon('spark')} Set up an AI in AI Helper</button>`}</div>`}
+        </div>
+        ${L.err ? `<div class="msg-err" style="margin:0 16px">${esc(L.err)}</div>` : ''}
+        <form class="ai-input" data-form="larry">
+          <textarea class="input" name="q" id="larry-q" rows="2" placeholder="${ready ? 'Talk to Larry about anything…' : 'Set up an AI in AI Helper first'}" ${ready ? '' : 'disabled'}></textarea>
+          ${L.busy ? `<button type="button" class="btn" data-act="larry-stop">${icon('stop')} Stop</button>` : `<button class="btn primary" ${ready ? '' : 'disabled'}>${icon('send')} Send</button>`}
+        </form>
+      </section>
+    </div>`;
+}
+function afterLarry() {
+  const box = document.getElementById('larry-msgs'); if (box) box.scrollTop = box.scrollHeight;
+  if (!L.newsAt && !L.loadingNews && S.data.larryNews) { L.news = S.data.larryNews.items || []; L.newsAt = S.data.larryNews.at || 0; }
+  aiLoadModels(false);
+}
+async function larryRefresh() {
+  L.loadingNews = true; L.err = ''; render();
+  const r = await bridge.kb.news();
+  try { setBuilds(await bridge.fetchBuilds()); } catch (_) {}
+  L.loadingNews = false;
+  if (r.ok) { L.news = r.items; L.newsAt = Date.now(); save({ larryNews: { at: L.newsAt, items: L.news } }); toast(`Larry read ${r.items.length} of the newest Path of Exile 2 news posts and the newest build list.`); }
+  else L.err = "Couldn't load the newest news: " + r.error;
+  render();
+}
+function larryChunk(text) {
+  const chat = larryChat(), m = chat[chat.length - 1]; m.content += text; m.status = '';
+  const el = document.getElementById('lmsg-' + (chat.length - 1));
+  if (el) { el.innerHTML = md(m.content); const box = document.getElementById('larry-msgs'); if (box) box.scrollTop = box.scrollHeight; }
+}
+// Things this app already knows that match the question: items and their lore, passives, atlas places, builds.
+async function larryLocal(q) {
+  const low = q.toLowerCase(), out = [];
+  const has = (name) => name.length > 3 && low.includes(name.toLowerCase());
+  if (!ITEMS.data) await loadItems();
+  for (const [n, u] of Object.entries(ITEMS.data.uniques || {})) if (has(n)) out.push(`Unique item "${n}"${u.f ? ' — lore: ' + u.f.replace(/\n/g, ' ') : ''}`);
+  for (const [n, b] of Object.entries(ITEMS.data.bases || {})) if (has(n) && out.length < 12) out.push(`Base item "${n}": ${b.c}${b.r && b.r.l ? ', requires level ' + b.r.l : ''}`);
+  if (!T.data) { try { T.data = await bridge.getTree(); } catch (_) {} }
+  if (T.data) for (const n of Object.values(T.data.nodes)) if ((n[2] === 1 || n[2] === 2 || n[6]) && has(n[3]) && out.length < 20) out.push(`Passive "${n[3]}"${n[6] ? ' (' + n[6] + ' ascendancy)' : ''}: ${String(n[4]).replace(/\n/g, '; ')}`);
+  if (!AT.data) { try { AT.data = await bridge.getAtlas(); } catch (_) {} }
+  if (AT.data) for (const a of AT.data.areas) if (has(a.name) && out.length < 24) out.push(`Atlas place "${a.name}" (${a.kind})${a.bosses && a.bosses.length ? ', boss: ' + a.bosses.join(', ') : ''}${a.desc ? ' — ' + a.desc : ''}`);
+  const bl = allBuilds().filter((b) => has(b.asc || '') || (b.skill && has(b.skill))).slice(0, 6);
+  for (const b of bl) out.push(`Build "${b.name}" (${b.asc}, ${b.cat || ''}${b.tier ? ', ' + b.tier + '-tier' : ''}): ${b.url}`);
+  return out;
+}
+async function larrySend(q) {
+  q = String(q || '').trim(); if (!q || L.busy || !aiReady()) return;
+  const chat = larryChat(), a = aiSet();
+  chat.push({ role: 'user', content: q });
+  const reply = { role: 'assistant', content: '', status: 'Looking it up…', pending: true, sources: [] }; chat.push(reply);
+  const id = uid(); L.busy = id; L.err = ''; render();
+  if (!L.newsAt && S.data.larryNews) { L.news = S.data.larryNews.items || []; L.newsAt = S.data.larryNews.at || 0; }
+  // look things up first
+  let wiki = { results: [] }, local = [];
+  try { [wiki, local] = await Promise.all([bridge.kb.search(q), larryLocal(q)]); } catch (_) {}
+  reply.sources = (wiki.results || []).map((r) => ({ title: r.title + ' (wiki)', url: r.url }));
+  reply.status = 'Thinking…'; render();
+  const c = cur(), info = await charInfoText().catch(() => '');
+  const system = [
+    "You are Larry the Life Coach, a warm, upbeat, funny life coach who also happens to be a Path of Exile 2 expert. You live inside POE2 Companion, a free fan-made app for Path of Exile 2 (version 1.0 'Conquerors of Wraeclast', 10 classes, 26 ascendancies).",
+    'You can talk about anything: the game, life, motivation, hobbies, or just chat. Be kind and encouraging, but honest. Keep replies easy to read; use short paragraphs or lists.',
+    'For Path of Exile 2 facts, use the reference material below first. It comes from the game files in this app, the community wiki and official news. If the material does not cover it, say what you are unsure about instead of guessing, and suggest where to check (poe2wiki.net, poe2db.tw, poe.ninja). When you use a wiki page, mention it by name.',
+    'If someone seems really down or talks about hurting themselves, be caring, take it seriously and encourage them to reach out to someone they trust or a local crisis line.',
+    `Today is ${new Date().toISOString().slice(0, 10)}.`,
+    info ? 'The player\'s character in the app:\n' + info : '',
+    L.news.length ? 'Newest official Path of Exile 2 news (loaded ' + new Date(L.newsAt).toISOString().slice(0, 10) + '):\n' + L.news.slice(0, 6).map((n) => `- ${n.date} ${n.title}: ${n.text.slice(0, 500)} (${n.url})`).join('\n') : '',
+    local.length ? 'From the game data in this app:\n' + local.map((x) => '- ' + x).join('\n') : '',
+    (wiki.results || []).length ? 'From the Path of Exile 2 wiki:\n' + wiki.results.map((r) => `### ${r.title} (${r.url})\n${r.text}`).join('\n\n') : ''
+  ].filter(Boolean).join('\n\n');
+  const history = chat.filter((m) => m !== reply && !m.error).slice(-24).map((m) => ({ role: m.role, content: m.content }));
+  const res = await bridge.ai.chat({ id, provider: a.provider, model: a.model, baseUrl: a.baseUrl, system, messages: history });
+  reply.pending = false; reply.status = '';
+  if (!res.ok) reply.error = res.error;
+  if (!reply.content && res.ok) reply.content = res.stopped ? '(stopped)' : '(no answer)';
+  L.busy = null; larrySave(); render();
+}
+
 // ---------- import from poe.ninja / Path of Building code ----------
 const NINJA_RE = /poe\.ninja\/poe2\/profile\/([^/]+)\/([^/]+)\/character\/([^/?#]+)/i;
 function ninjaSource(url) {
@@ -762,7 +901,7 @@ function waitForLoad(wv, ms) {
 async function importCode(code, { targetId = null, name = '', source = null } = {}) {
   const p = await bridge.parsePob(code);
   const cls = CLASSES.includes(p.cls) ? p.cls : ascClass(p.asc) || p.cls || '';
-  const fields = { cls, asc: p.asc || '', level: Math.min(100, Math.max(1, p.level || 1)), equip: p.gear, skills: p.skills, stats: p.stats, imported: { at: new Date().toISOString(), source } };
+  const fields = { cls, asc: p.asc || '', level: Math.min(100, Math.max(1, p.level || 1)), equip: p.gear, jewels: p.jewels || {}, pobCode: String(code).trim(), skills: p.skills, stats: p.stats, imported: { at: new Date().toISOString(), source } };
   let id = targetId || (source && (S.data.characters.find((c) => c.imported && c.imported.source && c.imported.source.url === source.url) || {}).id);
   if (id) {
     save({ characters: S.data.characters.map((c) => (c.id === id ? { ...c, ...fields, passives: { taken: p.taken, planned: (c.passives || {}).planned || [] } } : c)) });
@@ -844,12 +983,16 @@ const fmtNum = (v) => (Math.abs(v) >= 10000 ? (v / 1000).toFixed(1) + 'k' : Math
 const ITEMS = { data: null, loading: false };
 const gemPic = (name, cls = '') => { const g = ITEMS.data && ITEMS.data.gems; const f = g && (g[name] || g[String(name).replace(/ (I|II|III|IV|V)$/, '')]); return f ? `<img class="gpic ${cls}" src="items/${esc(f)}" alt="" loading="lazy">` : ''; };
 async function loadItems() {
-  if (ITEMS.data || ITEMS.loading) return; ITEMS.loading = true;
+  if (ITEMS.data) return;
+  if (ITEMS.loading) return ITEMS.loading;
+  ITEMS.loading = (async () => {
   try { ITEMS.data = await bridge.getItems(); } catch (_) { ITEMS.data = { bases: {}, uniques: {}, gems: {} }; }
   // a stand-in picture per item type, for items the game files have no picture for yet
   ITEMS.classPic = {};
   for (const b of Object.values(ITEMS.data.bases)) if (b.i && !ITEMS.classPic[b.c]) ITEMS.classPic[b.c] = [b.i, b.w, b.h];
-  ITEMS.loading = false; if (S.view === 'gear' || S.view === 'builds') render();
+  })();
+  await ITEMS.loading; ITEMS.loading = false;
+  if (S.view === 'gear' || S.view === 'builds') render();
 }
 // The base type of an item: rare/unique lines give it, magic and normal names hold it inside.
 function baseOf(it) {
@@ -936,7 +1079,8 @@ function itemCard(it, compact) {
 function viewGear() {
   const c = cur(), eq = c.equip || [], sk = c.skills || [], st = c.stats || {};
   if (!ITEMS.data) loadItems();
-  const sel = eq.find((it) => it.slot === S.gearSel) || eq.find((it) => it.slot === 'Weapon 1') || eq[0];
+  const jsel = String(S.gearSel || '').startsWith('J') && (c.jewels || {})[String(S.gearSel).slice(1)];
+  const sel = jsel || eq.find((it) => it.slot === S.gearSel) || eq.find((it) => it.slot === 'Weapon 1') || eq[0];
   const bySlot = Object.fromEntries(eq.map((it) => [it.slot, it]));
   const slotBox = (slot) => { const it = bySlot[slot]; const area = SLOT_AREAS[slot];
     const pic = it && ITEMS.data ? itemPic(itemProps(it), 'in-slot') : '';
@@ -956,6 +1100,8 @@ function viewGear() {
         <div class="paperdoll">${Object.keys(SLOT_AREAS).map(slotBox).join('')}</div>
         <div class="gear-tip" id="gear-tip" hidden></div>
         ${sel ? itemCard(sel) : ''}
+        ${Object.keys(c.jewels || {}).length ? `<div class="label" style="margin-top:6px">Jewels in your passive tree</div>
+          <div class="jewel-row">${Object.entries(c.jewels).map(([id, j]) => `<button class="slot jewel ${(j.rarity || 'normal').toLowerCase()} ${ITEMS.data ? 'has-pic' : ''} ${S.gearSel === 'J' + id ? 'on' : ''}" data-act="gear-sel" data-s="J${id}" aria-label="${esc(j.name)}" title="${esc(j.name)}">${ITEMS.data ? itemPic(itemProps(j), 'in-slot') : ''}<span class="slot-i">${esc(j.name)}</span></button>`).join('')}</div>` : ''}
       </section>
       <div class="stack gear-right">
         <section class="panel">${statsHtml || '<p class="muted" style="margin:0">No stats in this code.</p>'}
@@ -1085,7 +1231,8 @@ function buildSites() {
         <button class="btn icon ghost" data-act="web-reload" data-s="${k}" aria-label="Reload page">${icon('refresh')}</button>
         ${s.links.map(([n, u]) => `<button class="btn small ghost" data-act="web-go" data-s="${k}" data-u="${u}">${n}</button>`).join('')}
         <div class="url" id="url-${k}">${s.home}</div>
-        <span id="imp-${k}"><button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button></span>
+        ${s.pob ? `<button class="btn small primary" data-act="copy-pob" title="Copy your character's Path of Building code, then paste it into this site's PoB import">${icon('bookmark')} Copy my PoB code</button>` : ''}
+        <span id="imp-${k}" ${s.pob ? 'hidden' : ''}><button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button></span>
         <button class="btn small" data-act="web-save" data-s="${k}">${icon('bookmark')} Save this build</button>
         <button class="btn small ghost icon" data-act="web-ext" data-s="${k}" aria-label="Open in your browser">${icon('ext')}</button>
       </div>
@@ -1275,6 +1422,16 @@ const ACTIONS = {
   'sync-char': (el) => syncChar(S.data.characters.find((c) => c.id === el.dataset.id)),
   'zoom-reset': () => { saveSettings({ zoom: 1 }); bridge.setZoom && bridge.setZoom(1); render(); },
   'overlay-key': () => { S.recKey = !S.recKey; render(); },
+  'larry-refresh': () => larryRefresh(),
+  'copy-pob': async () => {
+    const c = cur();
+    if (!c.pobCode) { toast(`${c.name} has no Path of Building code yet. Import the character from poe.ninja first (poe.ninja tab → Import this character).`, true); return; }
+    await bridge.copyText(c.pobCode); toast(`Copied ${c.name}'s Path of Building code. Paste it into this site's PoB / build import.`);
+  },
+  'larry-clear': () => { L.chat = []; larrySave(); render(); },
+  'larry-ask': (el) => larrySend(el.dataset.q),
+  'larry-stop': () => { if (L.busy) bridge.ai.stop(L.busy); },
+  'open-url': (el) => { const u = el.dataset.u; if (/^https:\/\//.test(u)) { if (/poe2db\.tw/.test(u)) openSite('db', u); else bridge.openExternal(u); } },
   'style': (el) => { S.style = el.dataset.s; S.buildLimit = 48; render(); },
   'more-builds': () => { S.buildLimit = (S.buildLimit || 48) + 48; render(); },
   'gear-sel': (el) => { S.gearSel = el.dataset.s; render(); },
@@ -1357,14 +1514,15 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'tree-q' && T.view) { T.view.nextMatch(); return; }
-  if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'ai-q') { e.preventDefault(); e.target.form.requestSubmit(); return; }
+  if (e.key === 'Enter' && !e.shiftKey && (e.target.id === 'ai-q' || e.target.id === 'larry-q')) { e.preventDefault(); e.target.form.requestSubmit(); return; }
   if (e.key === 'Escape') { closeModal(); if (S.charMenu) { S.charMenu = false; renderTitle(); } }
 });
 // Hovering an item shows its tooltip next to it, like in the game.
 document.addEventListener('mouseover', (e) => {
   const tip = document.getElementById('gear-tip'); if (!tip) return;
   const b = e.target.closest && e.target.closest('.slot[data-s]');
-  const it = b && (cur().equip || []).find((x) => x.slot === b.dataset.s);
+  const key = b && b.dataset.s;
+  const it = key && (key.startsWith('J') ? (cur().jewels || {})[key.slice(1)] : (cur().equip || []).find((x) => x.slot === key));
   if (!it) { tip.hidden = true; return; }
   tip.innerHTML = itemCard(it, true); tip.hidden = false;
   const box = b.getBoundingClientRect(), host = tip.offsetParent.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -1379,6 +1537,23 @@ async function applyOverlay() {
   const r = await bridge.overlay.apply();
   S.overlayMsg = !o.enabled ? null : r && r.ok ? { ok: true, text: `Press ${o.key} anywhere to show or hide the app. Closing the window keeps it in the tray while this is on.` } : { ok: false, text: `${o.key} could not be used, another app may already use it. Try a different key.` };
   if (S.view === 'settings') render();
+}
+// After an update, show what was added (once per new version).
+async function whatsNew() {
+  const v = S.info.version, seen = S.data.settings.seenVersion;
+  if (seen === v || !bridge.patchNotes) { if (!seen) saveSettings({ seenVersion: v }); return; }
+  saveSettings({ seenVersion: v });
+  if (!seen) return; // first install: nothing to compare
+  const text = await bridge.patchNotes();
+  // take every version section newer than the one they had
+  const cmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+  const parts = text.split(/^# /m).filter(Boolean).map((p) => { const m = p.match(/v(\d+\.\d+\.\d+)/); return m ? { v: m[1], body: p.slice(p.indexOf('\n') + 1).trim() } : null; }).filter(Boolean);
+  const fresh = parts.filter((p) => cmp(p.v, seen) > 0 && cmp(p.v, v) <= 0);
+  if (!fresh.length) return;
+  modal(`<h2 class="h1" style="font-size:24px">${icon('star')} What's new in v${esc(v)}</h2>
+    <p class="muted" style="margin:0 0 8px">You updated from v${esc(seen)}. Here is what was added:</p>
+    <div class="whatsnew">${fresh.map((p) => `<h3>v${esc(p.v)}</h3>${md(p.body)}`).join('')}</div>
+    <div class="row" style="margin-top:14px"><div class="grow"></div><button class="btn primary" data-act="close-modal">Got it</button></div>`);
 }
 // Record a hotkey: the next key press with a modifier becomes the overlay key.
 document.addEventListener('keydown', (e) => {
@@ -1472,6 +1647,7 @@ document.addEventListener('submit', async (e) => {
     } catch (e2) { toast('Import failed: ' + e2.message, true); }
     return;
   }
+  if (kind === 'larry') { const q = f.querySelector('textarea').value; f.querySelector('textarea').value = ''; larrySend(q); return; }
   if (kind === 'ai') { const ta = f.querySelector('textarea'); const q = ta.value; ta.value = ''; aiSend(q); return; }
   if (kind === 'ai-key') {
     const p = aiSet().provider;
@@ -1510,6 +1686,7 @@ function loadFonts() {}
   if (bridge.overlay) bridge.overlay.onState((on) => { S.overlay = on; document.body.classList.toggle('overlay-mode', on); });
   try { A.saved = await bridge.ai.saved(); A.gpt = await bridge.ai.gptStatus(); } catch (_) {}
   bridge.ai.onChunk(({ id, text }) => {
+    if (id === L.busy) { larryChunk(text); return; }
     if (id !== A.busy) return;
     const m = A.chat[A.chat.length - 1]; m.content += text;
     const el = document.getElementById('msg-' + (A.chat.length - 1));
@@ -1520,6 +1697,7 @@ function loadFonts() {}
   if (bridge.ready) bridge.ready(Math.round(performance.now() - BOOT_T));
   loadFonts();
   try { setBuilds(await bridge.fetchBuilds()); S.lastRefresh = Date.now(); } catch (_) {}
+  whatsNew();
   saveSettings({ lastVisit: Date.now() });
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('view')) S.view = h.get('view');
@@ -1533,7 +1711,7 @@ function makeMockApi() {
   let store = {
     settings: { theme: 'ember', accent: '', tray: false, lastVisit: 0, activeChar: 'main' },
     characters: [
-      { id: 'main', name: 'Main', cls: 'Ranger', asc: 'Deadeye', passives: {"taken":[19104,29582,35987,48401,15507,1140,13828],"planned":[34233,32545,61196,56045,24647,5702,13411,34136,29479,24825,16460,28992,43923]}, buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], equip: [{"slot": "Weapon 1", "rarity": "UNIQUE", "name": "Hiltless", "base": "Arced Blade", "quality": 20, "itemLevel": 34, "levelReq": 50, "corrupted": false, "enchants": [{"text": "Bonded: 10% increased maximum Life", "rune": true, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "implicits": [{"text": "Leeches 16% of Physical Damage as Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "109% increased Physical Damage", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "11% increased Attack Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "You are Blood-Soaked", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Attacks that consume Blood-Soaked deal 3 to 6 Added Physical Damage per 10 Blood Loss on you", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Take Physical Damage equal to 8% of your maximum Life when you use an Attack", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Physical damage taken this way causes Blood Loss", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Helmet", "rarity": "RARE", "name": "Gale Visor", "base": "Advanced Leather Hood", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+68 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+31% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+120 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Body Armour", "rarity": "UNIQUE", "name": "The Rainbowstride", "base": "Advanced Leather Vest", "quality": 0, "itemLevel": 60, "corrupted": true, "enchants": [], "implicits": [], "mods": [{"text": "+40% to all Elemental Resistances", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "25% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+215 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Gloves", "rarity": "RARE", "name": "Viper Grip", "base": "Suede Bracers", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+42 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Adds 2 to 31 Lightning Damage to Attacks", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+24% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Boots", "rarity": "RARE", "name": "Dusk Stride", "base": "Lizardscale Boots", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "30% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+55 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+28% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Belt", "rarity": "RARE", "name": "Hate Cord", "base": "Heavy Belt", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+28 to Strength", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+71 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+36% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Amulet", "rarity": "RARE", "name": "Rune Locket", "base": "Jade Amulet", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+21 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+1 to Level of all Projectile Skills", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+44 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 1", "rarity": "RARE", "name": "Glyph Coil", "base": "Sapphire Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+38% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+12 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 2", "rarity": "MAGIC", "name": "Ring of the Cobra", "base": "Ruby Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+16% to Chaos Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Flask 1", "rarity": "MAGIC", "name": "Potent Ultimate Life Flask of the Sylvan", "base": "Potent Ultimate Life Flask of the Sylvan", "quality": 20, "itemLevel": 71, "levelReq": 0, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "Gains 0.25 Charges per Second", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "75% increased Amount Recovered", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Flask 2", "rarity": "NORMAL", "name": "Medium Mana Flask", "base": "Medium Mana Flask", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}, {"slot": "Charm 1", "rarity": "MAGIC", "name": "Thawing Charm", "base": "Thawing Charm", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}], skills: [{"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Arrow", "level": 17, "quality": 10, "support": false}, {"name": "Fork", "level": 1, "quality": 0, "support": true}, {"name": "Lightning Infusion", "level": 1, "quality": 0, "support": true}, {"name": "Martial Tempo", "level": 1, "quality": 0, "support": true}]}, {"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Rod", "level": 15, "quality": 0, "support": false}, {"name": "Magnified Area", "level": 1, "quality": 0, "support": true}]}], stats: {"Str": 68, "Dex": 212, "Int": 41, "Spirit": 100, "Life": 1240, "EnergyShield": 0, "Mana": 310, "Armour": 0, "Evasion": 3820, "TotalEHP": 4900, "FireResist": 75, "ColdResist": 62, "LightningResist": 75, "ChaosResist": -4}, imported: { at: new Date(Date.now() - 3 * 3600e3).toISOString(), source: { site: 'poe.ninja', league: 'Conquerors of Wraeclast', name: 'Main', url: 'https://poe.ninja/poe2/profile/demo-0000/conquerorsofwraeclast/character/Main' } }, atlas: { points: 12, done: ['MapAcademy', 'MapArchives', 'MapAridPlains', 'MapArroyo', 'MapAshlands', 'MapAugury'] }, notes: '' },
+      { id: 'main', name: 'Main', cls: 'Ranger', asc: 'Deadeye', passives: {"taken":[19104,29582,35987,48401,15507,1140,13828],"planned":[34233,32545,61196,56045,24647,5702,13411,34136,29479,24825,16460,28992,43923]}, buildId: 'm05-deadeye', level: 42, acts: { 0: true, 1: true, 2: true }, tree: [{ lv: 33, text: 'Projectile damage notable', done: true }, { lv: 36, text: 'Lightning damage cluster', done: true }, { lv: 40, text: 'Evasion and dodge wheel', done: false }, { lv: 44, text: 'Attack speed notable', done: false }], gear: [{ text: 'Lightning Arrow gem', done: true }, { text: 'Bow with attack speed', done: false }, { text: 'Resistances capped', done: false }], equip: [{"slot": "Weapon 1", "rarity": "UNIQUE", "name": "Hiltless", "base": "Arced Blade", "quality": 20, "itemLevel": 34, "levelReq": 50, "corrupted": false, "enchants": [{"text": "Bonded: 10% increased maximum Life", "rune": true, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "implicits": [{"text": "Leeches 16% of Physical Damage as Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "109% increased Physical Damage", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "11% increased Attack Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "You are Blood-Soaked", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Attacks that consume Blood-Soaked deal 3 to 6 Added Physical Damage per 10 Blood Loss on you", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Take Physical Damage equal to 8% of your maximum Life when you use an Attack", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Physical damage taken this way causes Blood Loss", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Helmet", "rarity": "RARE", "name": "Gale Visor", "base": "Advanced Leather Hood", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+68 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+31% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+120 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Body Armour", "rarity": "UNIQUE", "name": "The Rainbowstride", "base": "Advanced Leather Vest", "quality": 0, "itemLevel": 60, "corrupted": true, "enchants": [], "implicits": [], "mods": [{"text": "+40% to all Elemental Resistances", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "25% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+215 to Evasion Rating", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Gloves", "rarity": "RARE", "name": "Viper Grip", "base": "Suede Bracers", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "+42 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "Adds 2 to 31 Lightning Damage to Attacks", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+24% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Boots", "rarity": "RARE", "name": "Dusk Stride", "base": "Lizardscale Boots", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "30% increased Movement Speed", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+55 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+28% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Belt", "rarity": "RARE", "name": "Hate Cord", "base": "Heavy Belt", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+28 to Strength", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+71 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+36% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Amulet", "rarity": "RARE", "name": "Rune Locket", "base": "Jade Amulet", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+21 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+1 to Level of all Projectile Skills", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+44 to maximum Life", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 1", "rarity": "RARE", "name": "Glyph Coil", "base": "Sapphire Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Cold Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+38% to Lightning Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "+12 to Dexterity", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Ring 2", "rarity": "MAGIC", "name": "Ring of the Cobra", "base": "Ruby Ring", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [{"text": "+20% to Fire Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}], "mods": [{"text": "+16% to Chaos Resistance", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Flask 1", "rarity": "MAGIC", "name": "Potent Ultimate Life Flask of the Sylvan", "base": "Potent Ultimate Life Flask of the Sylvan", "quality": 20, "itemLevel": 71, "levelReq": 0, "corrupted": false, "enchants": [], "implicits": [], "mods": [{"text": "Gains 0.25 Charges per Second", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}, {"text": "75% increased Amount Recovered", "rune": false, "enchant": false, "crafted": false, "fractured": false, "desecrated": false}]}, {"slot": "Flask 2", "rarity": "NORMAL", "name": "Medium Mana Flask", "base": "Medium Mana Flask", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}, {"slot": "Charm 1", "rarity": "MAGIC", "name": "Thawing Charm", "base": "Thawing Charm", "quality": 0, "itemLevel": 60, "corrupted": false, "enchants": [], "implicits": [], "mods": []}], skills: [{"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Arrow", "level": 17, "quality": 10, "support": false}, {"name": "Fork", "level": 1, "quality": 0, "support": true}, {"name": "Lightning Infusion", "level": 1, "quality": 0, "support": true}, {"name": "Martial Tempo", "level": 1, "quality": 0, "support": true}]}, {"enabled": true, "slot": "", "label": "", "gems": [{"name": "Lightning Rod", "level": 15, "quality": 0, "support": false}, {"name": "Magnified Area", "level": 1, "quality": 0, "support": true}]}], stats: {"Str": 68, "Dex": 212, "Int": 41, "Spirit": 100, "Life": 1240, "EnergyShield": 0, "Mana": 310, "Armour": 0, "Evasion": 3820, "TotalEHP": 4900, "FireResist": 75, "ColdResist": 62, "LightningResist": 75, "ChaosResist": -4}, imported: { at: new Date(Date.now() - 3 * 3600e3).toISOString(), source: { site: 'poe.ninja', league: 'Conquerors of Wraeclast', name: 'Main', url: 'https://poe.ninja/poe2/profile/demo-0000/conquerorsofwraeclast/character/Main' } }, jewels: { 26725: { slot: 'Jewel', rarity: 'RARE', name: 'Grim Eye', base: 'Ruby', quality: 0, itemLevel: 70, corrupted: false, enchants: [], implicits: [], mods: [{ text: '+12% to Fire Resistance' }, { text: '10% increased Melee Damage' }, { text: '8% increased maximum Life' }] } }, atlas: { points: 12, done: ['MapAcademy', 'MapArchives', 'MapAridPlains', 'MapArroyo', 'MapAshlands', 'MapAugury'] }, notes: '' },
       { id: 'alt', name: 'Alt', cls: 'Sorceress', buildId: null, level: 18, acts: { 0: true }, tree: [], gear: [], notes: '' },
       { id: 'boss', name: 'Boss alt', cls: 'Witch', buildId: 'm05-infernalist', level: 7, acts: {}, tree: [], gear: [], notes: '' }
     ],
@@ -1549,6 +1727,8 @@ function makeMockApi() {
     getTree: async () => (await fetch('../data/tree-data.json')).json(),
     getAtlas: async () => (await fetch('../data/atlas-data.json')).json(),
     getItems: async () => (await fetch('../data/items-data.json')).json(),
+    kb: { search: async () => ({ results: [{ title: 'Spirit', url: 'https://www.poe2wiki.net/wiki/Spirit', text: 'Spirit is a resource...' }] }), news: async () => ({ ok: true, items: [{ title: 'Path of Exile 2: 1.0.1 Patch Notes', url: 'https://store.steampowered.com/news/app/2694490', date: '2026-12-16', text: 'Fixes and balance changes.' }] }) },
+    patchNotes: async () => '',
     parsePob: async () => { throw new Error('Only works in the app.'); },
     readClipboard: async () => '',
     ai: {

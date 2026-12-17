@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('api', {
   parsePob: (code) => ipcRenderer.invoke('pob:parse', code),
   getAtlas: () => ipcRenderer.invoke('atlas:get'),
   getItems: () => ipcRenderer.invoke('items:get'),
+  kb: { search: (q) => ipcRenderer.invoke('kb:search', q), news: () => ipcRenderer.invoke('kb:news') },
+  patchNotes: () => ipcRenderer.invoke('app:notes'),
   setZoom: (f) => ipcRenderer.invoke('ui:zoom', f),
   overlay: { apply: () => ipcRenderer.invoke('overlay:apply'), hide: () => ipcRenderer.invoke('overlay:hide'), onState: (cb) => ipcRenderer.on('overlay:state', (_e, on) => cb(on)) },
   atlasBg: { get: (id) => ipcRenderer.invoke('atlas:bgGet', id), pick: (id) => ipcRenderer.invoke('atlas:bgPick', id), clear: (id) => ipcRenderer.invoke('atlas:bgClear', id) },

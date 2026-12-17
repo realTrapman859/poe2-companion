@@ -438,3 +438,29 @@ body.overlay-mode .app { outline: 2px solid var(--accent); outline-offset: -2px;
 .card-cat { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
 .chip .c { margin-left: 6px; font-size: 11px; opacity: .7; }
 input[type=range] { accent-color: var(--accent); }
+
+.tree-tip.wide { width: 440px; padding: 8px; }
+.tree-tip.wide .itip { margin-top: 6px; }
+.jewel-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot.jewel { width: 70px; height: 70px; flex: none; }
+
+.whatsnew { max-height: 60vh; overflow-y: auto; padding-right: 6px; }
+.whatsnew h3 { font-family: var(--title); color: var(--accent2); margin: 10px 0 4px; }
+.whatsnew ul { margin: 4px 0 8px; padding-left: 20px; } .whatsnew li { margin: 3px 0; }
+
+/* Larry */
+.larry-face { width: 100%; height: 100%; color: var(--accent); display: block; }
+.avatar.big { width: 46px; height: 46px; padding: 0; background: none; border: 0; }
+.avatar.huge { width: 110px; height: 110px; padding: 0; background: none; border: 0; margin: 0 auto 6px; }
+.larry .msg .avatar { padding: 0; background: none; border: 0; }
+.srcs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.srcs a { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line2); color: var(--accent2); text-decoration: none; }
+.srcs a:hover { border-color: var(--accent); }
+
+.side-title { margin: 10px 12px 2px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); opacity: .8; }
+.sidebar .nav { min-height: 36px; }
+.nav-l { overflow: hidden; text-overflow: ellipsis; }
+.avatar.big .larry-face { width: 46px; height: 46px; }
+.avatar.huge .larry-face { width: 110px; height: 110px; }
+.larry .msg .avatar .larry-face { width: 30px; height: 30px; }
+.larry .msg .avatar { width: 30px; height: 30px; }

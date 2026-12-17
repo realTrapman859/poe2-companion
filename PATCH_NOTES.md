@@ -1,4 +1,16 @@
-# POE2 Companion — v1.7.0
+# POE2 Companion — v1.8.0
+
+- **New: Larry the Life Coach.** A chat buddy for Path of Exile 2 and anything else: builds, bosses, items, crafting, the Atlas, motivation, or just talking.
+  - Larry looks things up on the Path of Exile 2 wiki and in the game data inside the app (items and their lore, passives, Atlas places, builds), and shows which wiki pages he used.
+  - Press **Refresh knowledge** in the chat to load the newest official Path of Exile 2 news and patch notes and the newest build list.
+  - He knows your character (level, class, gear, tree). Uses the AI you set up in AI Helper. Your chat is saved.
+- **Jewels:** jewel sockets on the skill tree show the jewel's picture, and hovering one shows the full jewel. Jewels are also listed on the Gear page. Press **Update from poe.ninja** once to bring them in.
+- **Skill tree:** removed the column of special jewel sockets that floated next to the ascendancy circle (the game hides them until they are unlocked).
+- **What's new popup:** after the app updates, it shows what was added.
+- **New tabs: Exile Compass and PoE2 MultiTool**, with quick links. **Copy my PoB code** copies your character's Path of Building code so you can paste it into their build import. Sign-in pop-ups (like Discord) now open inside the tab.
+- The sidebar is grouped into your app pages, Helpers and Websites.
+
+# v1.7.0
 
 - **Skill tree looks like the game.** Game node frames and icons, bigger nodes, dark paths that light up gold where you have points, blue for your plan, and a glow along the path to any node you hover. It no longer follows the app theme.
   - Your ascendancy sits in the middle on its real portrait art inside the game's ring, in the right layout (nothing floating to the side).

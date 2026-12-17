@@ -55,6 +55,12 @@ class TreeView {
   }
   setMode(m) { this.mode = m; }
   setColors(c) { this.colors = c; this.dirty = true; }
+  // pictures of the jewels in your sockets: { nodeId: 'items/....webp' }
+  setJewels(map) {
+    this.jewelImg = {};
+    for (const [id, src] of Object.entries(map || {})) { const i = new Image(); i.onload = () => { this.dirty = true; }; i.src = src; this.jewelImg[id] = i; }
+    this.dirty = true;
+  }
   setTextScale(f) { this.textScale = f || 1; this.dirty = true; }
   // a choice on a node with options (e.g. "Select one option to allocate")
   choose(id, effectId) {
@@ -111,6 +117,7 @@ class TreeView {
 
   // ---------- rules ----------
   _visible(n) {
+    if (n.flags & 8 && !this.taken.has(n.id)) return false;
     if (n.variant) { const ch = this.choices[n.variant[0]]; if (n.variant[1] ? ch !== n.variant[1] : !!ch) return false; }
     if (n.asc) return n.asc === this.asc;
     if (n.t === 4) return n.id === this.cls.start;
@@ -342,7 +349,10 @@ class TreeView {
         const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, fr * 2.6); g.addColorStop(0, 'rgba(255,205,120,.35)'); g.addColorStop(1, 'rgba(255,205,120,0)');
         ctx.fillStyle = g; ctx.fillRect(n.x - fr * 2.6, n.y - fr * 2.6, fr * 5.2, fr * 5.2);
       }
-      if (n.t !== 5 && showIcons && n.icon >= 0) {
+      const jw = this.jewelImg && this.jewelImg[n.id];
+      if (n.t === 3 && jw && jw.complete && jw.naturalWidth) {
+        ctx.drawImage(jw, n.x - ir * 0.95, n.y - ir * 0.95, ir * 1.9, ir * 1.9);
+      } else if (n.t !== 5 && showIcons && n.icon >= 0) {
         const ic = this.d.icons[n.icon];
         ctx.save(); ctx.beginPath(); ctx.arc(n.x, n.y, ir, 0, Math.PI * 2); ctx.clip();
         ctx.drawImage(this.sprite, ic[0], ic[1], ic[2], ic[3], n.x - ir, n.y - ir, ir * 2, ir * 2);

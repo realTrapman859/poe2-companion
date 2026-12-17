@@ -66,8 +66,13 @@ function parse(code) {
   const slotTags = all(set ? set.body : itemsTag.body, 'Slot');
   const gear = [];
   for (const s of slotTags) {
-    if (!s.a.itemId || s.a.itemId === '0' || !items[s.a.itemId]) continue;
+    if (!s.a.itemId || s.a.itemId === '0' || !items[s.a.itemId] || /^Jewel/i.test(s.a.name || '')) continue;
     gear.push({ slot: s.a.name, ...items[s.a.itemId] });
+  }
+  // jewels in passive tree sockets: <Socket nodeId=".." itemId=".."/>
+  const jewels = {};
+  for (const so of all(spec.body, 'Socket')) {
+    if (so.a.itemId && so.a.itemId !== '0' && items[so.a.itemId]) jewels[+so.a.nodeId] = { slot: 'Jewel', ...items[so.a.itemId] };
   }
   // skills in the active skill set
   const skillsTag = all(xml, 'Skills')[0] || { a: {}, body: '' };
@@ -82,7 +87,7 @@ function parse(code) {
   })).filter((s) => s.gems.length);
   return {
     level: +build.a.level || 1, cls: build.a.className || '', asc: build.a.ascendClassName && build.a.ascendClassName !== 'None' ? build.a.ascendClassName : '',
-    stats, taken: [...ids], gear, skills, treeVersion: spec.a.treeVersion || ''
+    stats, taken: [...ids], gear, jewels, skills, treeVersion: spec.a.treeVersion || ''
   };
 }
 

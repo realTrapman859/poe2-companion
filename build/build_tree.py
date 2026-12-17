@@ -31,7 +31,7 @@ for k, n in nodes.items():
     x, y, _, _ = pos[k]
     stats = n.get('stats') or []
     opts = [[o.get('name', ''), '\n'.join(o.get('stats') or []), o.get('effectId') or 0, icon_of(o.get('icon') or '')] for o in (n.get('options') if isinstance(n.get('options'), list) else [])]
-    flags = (1 if n.get('isMultipleChoice') else 0) | (2 if n.get('isMultipleChoiceOption') else 0) | (4 if n.get('isMultipleChoiceVariant') else 0)
+    flags = (1 if n.get('isMultipleChoice') else 0) | (2 if n.get('isMultipleChoiceOption') else 0) | (4 if n.get('isMultipleChoiceVariant') else 0) | (8 if n.get('sinister') else 0)
     vr = n.get('variantRequirement') or {}
     variant = [vr['nodeId'], vr.get('effectId') or 0] if vr.get('nodeId') else 0
     out_nodes[k] = [round(x), round(y), ntype(n), n['name'], '\n'.join(stats), icon_of(n['icon']), n.get('ascendancyName') or '', n.get('flavourText') or '', opts, flags, variant]

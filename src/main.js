@@ -9,6 +9,7 @@ const github = require('./github');
 const { AI } = require('./ai');
 const { ChatGPTPlan } = require('./chatgpt');
 const pob = require('./pob');
+const kb = require('./kb');
 
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch (_) { /* dev run without deps */ }
@@ -85,7 +86,16 @@ function createWindow() {
 // Webviews (Mobalytics, poe.ninja tabs): no Node, no popups into the app.
 app.on('web-contents-created', (_e, contents) => {
   if (contents.getType() === 'webview') {
-    contents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+    // Pop-ups: sign-in pages (Discord, Google, Steam...) and links on the same site open right in the tab so
+    // logging in and following links works; anything else opens in the normal web browser.
+    contents.setWindowOpenHandler(({ url }) => {
+      if (!/^https:\/\//.test(url)) return { action: 'deny' };
+      let same = false;
+      try { const h = new URL(url).hostname, cur = new URL(contents.getURL()).hostname; same = h === cur || h.endsWith('.' + cur.split('.').slice(-2).join('.')); } catch (_) {}
+      const auth = /^https:\/\/([a-z0-9-]+\.)*(discord\.com|accounts\.google\.com|steamcommunity\.com|pathofexile\.com|github\.com)\//i.test(url);
+      if (same || auth) contents.loadURL(url).catch(() => {}); else shell.openExternal(url);
+      return { action: 'deny' };
+    });
   }
   contents.on('will-attach-webview', (_ev, webPreferences, params) => {
     delete webPreferences.preload;
@@ -211,6 +221,7 @@ function bundledBuilds() {
   return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds.json'), 'utf8'));
 }
 
+ipcMain.handle('app:notes', () => { try { return fs.readFileSync(path.join(__dirname, '..', 'PATCH_NOTES.md'), 'utf8'); } catch (_) { return ''; } });
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), dev: DEV, packaged: app.isPackaged, devDir, hasToken: !!readToken() }));
 ipcMain.handle('store:get', () => store.get());
 ipcMain.handle('store:set', (_e, patch) => {
@@ -252,6 +263,8 @@ ipcMain.handle('ai:chat', async (e, req) => {
   }
 });
 ipcMain.handle('ai:stop', (_e, id) => { getAI().stop(id); getGPT().stop(id); return true; });
+ipcMain.handle('kb:search', async (_e, q) => { try { return await kb.search(q); } catch (e) { return { results: [], errors: [e.message] }; } });
+ipcMain.handle('kb:news', async () => { try { return { ok: true, items: await kb.news(8) }; } catch (e) { log('news failed ' + e.message); return { ok: false, error: e.message, items: [] }; } });
 ipcMain.handle('pob:parse', (_e, code) => pob.parse(code));
 ipcMain.handle('clipboard:read', () => clipboard.readText());
 let itemsCache = null;
@@ -310,6 +323,7 @@ async function smokeShot() {
   await wait(3000); await shot('');
   send('smoke:view', 'tree'); await wait(5000); await shot('tree');
   send('smoke:view', 'ai'); await wait(3000); await shot('ai');
+  send('smoke:view', 'larry'); await wait(2000); await shot('larry');
   send('smoke:view', 'settings'); await wait(2000); await shot('settings');
   send('smoke:view', 'atlas'); await wait(3000); await shot('atlas');
   send('smoke:view', 'gear'); await wait(2000); await shot('gear');
