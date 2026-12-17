@@ -197,8 +197,9 @@ function renderRequired() {
       ${S.updProgress != null ? `<div class="bar"><i style="width:${S.updProgress}%"></i></div><span class="muted">${S.updProgress}% — the app restarts by itself when it's done.</span>`
         : '<button class="btn primary" data-act="install">Update now</button>'}
     </div></div>`;
-  } else if (root.dataset.kind === 'required') root.innerHTML = '';
-  root.dataset.kind = S.update && S.update.required ? 'required' : '';
+    root.dataset.kind = 'required';
+  } else if (root.dataset.kind === 'required') { root.innerHTML = ''; root.dataset.kind = ''; }
+  // any other open popup (What's new, Save build…) is left alone so it can still be closed
 }
 
 // ---------- sidebar ----------
@@ -1291,7 +1292,7 @@ function modal(html) {
   root.dataset.kind = 'modal';
   const f = root.querySelector('input,select,textarea'); if (f) f.focus();
 }
-function closeModal() { const r = $('#modal-root'); if (r.dataset.kind === 'modal') { r.innerHTML = ''; r.dataset.kind = ''; } }
+function closeModal() { const r = $('#modal-root'); if (r.dataset.kind !== 'required') { r.innerHTML = ''; r.dataset.kind = ''; } }
 const classSelect = (v) => `<select class="select input" name="cls"><option value="">Not sure</option>${CLASSES.map((c) => `<option ${c === v ? 'selected' : ''}>${c}</option>`).join('')}</select>`;
 function buildModal(pre = {}) {
   modal(`<h2 class="h1" style="font-size:22px">Save a build</h2>

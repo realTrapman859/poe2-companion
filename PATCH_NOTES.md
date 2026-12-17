@@ -1,4 +1,8 @@
-# POE2 Companion — v1.10.0
+# POE2 Companion — v1.10.1
+
+- **Fixed: popups that wouldn't close.** The What's new popup (and sometimes other popups) couldn't be closed with **Got it** or by clicking outside it. They all close normally now, and **Escape** closes them too.
+
+# v1.10.0
 
 New **Tools** section. None of the tools read or touch the game.
 - **Crafting Lab:** practise crafting before you spend real currency. Pick any base and item level, then use Transmutation, Augmentation, Regal, Alchemy, Exalted, Chaos, Annulment and Divine on it. It shows each mod's prefix/suffix and tier and counts the currency you'd have used. **All mods for this base** lists every mod that can roll, with all tiers and the item level they need. All 1,470 mods come from the game's own data. The odds are an estimate, because the game hides its real mod weights.
