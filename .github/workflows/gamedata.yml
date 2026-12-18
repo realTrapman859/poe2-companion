@@ -11,6 +11,9 @@ on:
     branches: [main]
     paths: ['tools/gamedata/**', '.github/workflows/gamedata.yml']
 
+permissions:
+  contents: write
+
 jobs:
   extract:
     runs-on: ubuntu-latest
@@ -38,3 +41,11 @@ jobs:
         with:
           name: gamedata
           path: tools/gamedata/out
+      - name: Keep as a release asset (easier to download)
+        working-directory: tools/gamedata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out && zip -qr ../gamedata.zip . && cd ..
+          gh release view gamedata --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create gamedata --repo "$GITHUB_REPOSITORY" --title "Game data (not an app version)" --notes "Raw tables pulled from the PoE2 patch CDN for building data/*.json." --prerelease
+          gh release upload gamedata gamedata.zip --clobber --repo "$GITHUB_REPOSITORY"
