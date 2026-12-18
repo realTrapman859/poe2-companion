@@ -173,7 +173,9 @@ function applyTray() {
   } else if (!on && tray) {
     tray.destroy(); tray = null; clearInterval(bgTimer); bgTimer = null;
   }
-  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!store.get().settings.tray, args: ['--hidden'] });
+  // starts with Windows if background mode is on, or if "Open when my PC starts" is on
+  const st = store.get().settings, su = st.startup || {};
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!(st.tray || su.on), args: st.tray || su.min ? ['--hidden'] : [] });
 }
 
 async function backgroundCheck(manual) {
@@ -246,7 +248,7 @@ ipcMain.handle('store:set', (_e, patch) => {
       const [bar, sym] = THEME_BAR[patch.settings.theme] || THEME_BAR.ember;
       try { win.setTitleBarOverlay({ color: bar, symbolColor: sym, height: 44 }); win.setBackgroundColor(bar); } catch (_) {}
     }
-    if (patch.settings.tray !== before.tray || JSON.stringify(patch.settings.overlay) !== JSON.stringify(before.overlay)) applyTray();
+    if (JSON.stringify(patch.settings.startup) !== JSON.stringify(before.startup) || patch.settings.tray !== before.tray || JSON.stringify(patch.settings.overlay) !== JSON.stringify(before.overlay)) applyTray();
   }
   return data;
 });
@@ -437,7 +439,7 @@ if (!app.requestSingleInstanceLock()) {
     if (SMOKE) setTimeout(() => { log('SMOKE TIMEOUT: renderer never said ready'); app.exit(1); }, 170000);
     store = new Store(app.getPath('userData'));
     createWindow();
-    if (process.argv.includes('--hidden') && store.get().settings.tray) win.once('ready-to-show', () => win.hide());
+    if (process.argv.includes('--hidden')) { const st0 = store.get().settings; if (st0.tray) win.once('ready-to-show', () => win.hide()); else if ((st0.startup || {}).min) win.once('ready-to-show', () => win.minimize()); }
     if (!SMOKE) { setupUpdater(); applyTray(); applyOverlay(); }
     win.webContents.on('did-finish-load', () => { const z = +store.get().settings.zoom || 1; win.webContents.setZoomFactor(z); });
     // Check for an app update a moment after opening (shows "Update available" if one is waiting).

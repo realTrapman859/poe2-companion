@@ -784,7 +784,8 @@ document.addEventListener('keydown', (e) => {
 // ======================= SETTINGS EXTRAS =======================
 function settingsExtras() {
   const s = S.data.settings, mk = (s.mini || {}).key || '', fl = E.filter;
-  return `<section class="panel stack"><h2 class="h2">${icon('mini')} Mini window</h2>
+  if (!FT.list) loadFonts2(); setTimeout(drawFontList, 0);
+  return `${fontSection()}${startupSection()}<section class="panel stack"><h2 class="h2">${icon('mini')} Mini window</h2>
       <p class="muted" style="margin:0">A small window that stays on top of the game with your timer, next leveling zone and pinned note. It only shows this app's own info and never touches the game. Play in Windowed Fullscreen.</p>
       <div class="row wrap"><button class="btn" data-act="x-mini">${icon('mini')} ${E.mini ? 'Hide' : 'Show'} mini window</button>
         <button class="btn ghost" data-act="x-mini-key">${S.recMini ? 'Press a key…' : mk ? `Hotkey: ${esc(mk)} (change)` : 'Set a hotkey'}</button>${mk ? `<button class="btn ghost small" data-act="x-mini-key-off">Remove hotkey</button>` : ''}</div></section>
@@ -916,7 +917,7 @@ function extrasStart() {
   // loot filter check once a day, quietly
   const last = S.data.settings.filterCheckedAt || 0;
   if (Date.now() - last > 20 * 3600e3 && S.data.settings.filterVersion) setTimeout(() => { saveSettings({ filterCheckedAt: Date.now() }); filterCheck(true); }, 8000);
-  keyCheck(); setInterval(keyCheck, 3 * 3600e3);
+  keyCheck(); setInterval(keyCheck, 3 * 3600e3); applyFont();
   if (bridge.onFilterSaved) bridge.onFilterSaved((v) => { if (v) { saveSettings({ filterVersion: v }); toast(`Loot filter ${v} saved.`); } });
 }
 // Windows test run (CI): extra pages, the search box and the text reader on a picture drawn here.
@@ -1047,4 +1048,72 @@ extrasSubmit = function (kind, f) {
     return true;
   }
   return _extrasSubmitBase(kind, f);
+};
+
+// ======================= FONTS + START WITH WINDOWS =======================
+const FT = { list: null, loading: false, q: '', src: 'all', preview: new Set() };
+const APP_FONTS = ['Alegreya Sans', 'Alegreya Sans SC', 'Cinzel'];
+const gfontUrl = (name, text) => `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@400;700${text ? '&text=' + encodeURIComponent(text) : ''}&display=swap`;
+function loadGoogleCss(name, id, text) {
+  if (document.getElementById(id)) return;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = id; l.href = gfontUrl(name, text); document.head.appendChild(l);
+}
+function applyFont() {
+  const f = S.data.settings.font, root = document.documentElement;
+  if (!f || !f.name) { root.style.removeProperty('--font-body'); root.style.removeProperty('--title'); return; }
+  if (f.src === 'google') { const old = document.getElementById('gf-app'); if (old && old.dataset.n !== f.name) old.remove(); loadGoogleCss(f.name, 'gf-app'); const l = document.getElementById('gf-app'); if (l) l.dataset.n = f.name; }
+  const fam = `'${f.name.replace(/'/g, '')}'`;
+  root.style.setProperty('--font-body', fam);
+  if (f.headings) root.style.setProperty('--title', fam + ", 'Cinzel', Georgia, serif"); else root.style.removeProperty('--title');
+}
+async function loadFonts2() {
+  if (FT.list || FT.loading) return; FT.loading = true;
+  try { FT.list = await bridge.fontsList(); } catch (_) { FT.list = { system: [], google: [] }; }
+  FT.loading = false; if (S.view === 'settings') drawFontList();
+}
+function fontMatches() {
+  const L = FT.list || { system: [], google: [] }, q = FT.q.trim().toLowerCase();
+  const all = [...APP_FONTS.map((n) => [n, 'app', 'Built into the app']), ...L.system.map((n) => [n, 'system', 'On your PC']), ...L.google.map(([n, c]) => [n, 'google', 'Google Fonts' + (c ? ' · ' + c.toLowerCase().replace('_', ' ') : '')])];
+  return all.filter(([n, s]) => (FT.src === 'all' || FT.src === s) && (!q || n.toLowerCase().includes(q)));
+}
+function fontSection() {
+  const f = S.data.settings.font || {}, L = FT.list;
+  return `<section class="panel stack"><div class="row"><div class="label grow">Font</div>${f.name ? `<button class="btn small ghost" data-act="x-font-reset">Reset to the app font</button>` : ''}</div>
+    <div class="muted" style="margin:0">Now: <b style="font-family:var(--font-body, 'Alegreya Sans')">${esc(f.name || 'Alegreya Sans (the app font)')}</b>${f.src === 'google' ? ' · Google Fonts (needs internet the first time)' : ''}</div>
+    <div class="row wrap"><label class="search grow">${icon('search')}<input type="search" id="font-q" placeholder="Search fonts (e.g. Roboto, Comic, serif)" value="${esc(FT.q)}"></label>
+      ${[['all', 'All'], ['system', 'On my PC'], ['google', 'Google Fonts'], ['app', 'App fonts']].map(([v, n]) => `<button class="btn small ${FT.src === v ? 'primary' : 'ghost'}" data-act="x-font-src" data-v="${v}">${n}</button>`).join('')}</div>
+    <div id="font-list" class="font-list">${L ? '' : '<p class="muted">Loading every font…</p>'}</div>
+    <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" data-chg="x-font-head" ${f.headings ? 'checked' : ''}> Use it for titles too</label>
+    <p class="muted small" style="margin:0" id="font-count"></p></section>`;
+}
+function drawFontList() {
+  const box = document.getElementById('font-list'); if (!box || !FT.list) return;
+  const cur0 = (S.data.settings.font || {}).name || '';
+  const hits = fontMatches(), shown = hits.slice(0, 60);
+  box.innerHTML = shown.map(([n, s, sub]) => {
+    if (s === 'google') loadGoogleCss(n, 'gfp-' + n.replace(/\W+/g, '-'), n);
+    return `<button class="font-item ${n === cur0 ? 'on' : ''}" data-act="x-font-pick" data-n="${esc(n)}" data-s="${s}" style="font-family:'${esc(n).replace(/'/g, '')}', sans-serif">${esc(n)}<small>${esc(sub)}</small></button>`;
+  }).join('') || '<p class="muted">No font with that name.</p>';
+  const c = document.getElementById('font-count');
+  if (c) c.textContent = `${hits.length.toLocaleString()} font${hits.length === 1 ? '' : 's'}${hits.length > 60 ? ' · showing the first 60, search to find more' : ''} · ${FT.list.system.length} on your PC · ${FT.list.google.length.toLocaleString()} Google Fonts`;
+}
+function startupSection() {
+  const su = S.data.settings.startup || {};
+  return `<section class="panel stack"><div class="label">Start with Windows</div>
+    <label class="toggle"><input type="checkbox" data-chg="x-startup" ${su.on ? 'checked' : ''}><span><b>Open POE2 Companion when my PC starts</b><br><span class="muted">The app opens by itself after you sign in to Windows.</span></span></label>
+    ${su.on ? `<label class="row" style="gap:8px;font-size:13px;margin-left:52px"><input type="checkbox" data-chg="x-startup-min" ${su.min ? 'checked' : ''}> Start it minimized (in the taskbar)</label>` : ''}</section>`;
+}
+Object.assign(EXTRA_ACTIONS, {
+  'x-font-src': (el) => { FT.src = el.dataset.v; document.querySelectorAll('[data-act="x-font-src"]').forEach((b) => { b.classList.toggle('primary', b.dataset.v === FT.src); b.classList.toggle('ghost', b.dataset.v !== FT.src); }); drawFontList(); },
+  'x-font-pick': (el) => { const n = el.dataset.n, panel = el.closest('.panel'), b = panel && panel.querySelector('.muted b'); saveSettings({ font: { ...(S.data.settings.font || {}), name: n, src: el.dataset.s } }); applyFont(); if (b) b.textContent = n; drawFontList(); toast('Font changed to ' + n + '.'); },
+  'x-font-reset': () => { saveSettings({ font: null }); applyFont(); render(); }
+});
+document.addEventListener('input', (e) => { if (e.target && e.target.id === 'font-q') { FT.q = e.target.value; drawFontList(); } });
+const _extrasInput2 = extrasInput;
+extrasInput = function (e) {
+  const t = e.target, k = t.dataset && t.dataset.chg;
+  if (e.type === 'change' && k === 'x-font-head') { saveSettings({ font: { ...(S.data.settings.font || {}), headings: t.checked } }); applyFont(); return true; }
+  if (e.type === 'change' && k === 'x-startup') { saveSettings({ startup: { ...(S.data.settings.startup || {}), on: t.checked } }); toast(t.checked ? 'POE2 Companion will open when your PC starts.' : 'It will not open by itself any more.'); render(); return true; }
+  if (e.type === 'change' && k === 'x-startup-min') { saveSettings({ startup: { ...(S.data.settings.startup || {}), min: t.checked } }); return true; }
+  return _extrasInput2(e);
 };

@@ -1,4 +1,9 @@
-# POE2 Companion — v1.14.0
+# POE2 Companion — v1.15.0
+
+- **Font changer** in Settings: pick any font on your PC or any of the Google Fonts, with a search box and a live preview of each one. You can use it for titles too, and there's a button to go back to the app's font.
+- **Open when my PC starts**: a switch in Settings so the app opens by itself when you sign in to Windows, with an option to start it minimized.
+
+# v1.14.0
 
 - **Send feedback** right from Settings: ideas, bugs, anything. It goes straight to the developer with your app version and nothing else.
 - **Access keys** (ready for when the developer turns them on). If a key is ever needed, the app asks for it once and remembers it on this PC. It keeps working for up to 3 days without internet. The app stays free.

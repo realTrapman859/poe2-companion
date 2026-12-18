@@ -46,6 +46,7 @@ contextBridge.exposeInMainWorld('api', {
   bugReport: () => ipcRenderer.invoke('app:bugReport'),
   mini: { toggle: (on) => ipcRenderer.invoke('mini:toggle', on), setKey: (k) => ipcRenderer.invoke('mini:key', k), onState: on('mini:state'), act: (k) => ipcRenderer.invoke('mini:act', k), resize: (h) => ipcRenderer.invoke('mini:resize', h) },
   keys: { status: () => ipcRenderer.invoke('keys:status'), activate: (k) => ipcRenderer.invoke('keys:activate', k), forget: () => ipcRenderer.invoke('keys:forget'), feedback: (text, contact) => ipcRenderer.invoke('keys:feedback', { text, contact }), devState: () => ipcRenderer.invoke('keys:devState'), connect: () => ipcRenderer.invoke('keys:connect'), admin: (p, body) => ipcRenderer.invoke('keys:admin', { p, body }), made: () => ipcRenderer.invoke('keys:made') },
+  fontsList: () => ipcRenderer.invoke('fonts:list'),
   gptWeb: { signOut: () => ipcRenderer.invoke('gptweb:signOut'), paste: (id, text) => ipcRenderer.invoke('gptweb:paste', { id, text }) },
   patchNotes: () => ipcRenderer.invoke('app:notes'),
   setZoom: (f) => ipcRenderer.invoke('ui:zoom', f),

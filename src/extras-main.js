@@ -242,6 +242,29 @@ function register({ getWin, getStore, log: logFn, send }) {
     wc.executeJavaScript(`(() => { const b = document.querySelector('#prompt-textarea, [contenteditable="true"], textarea'); if (b) { b.focus(); return true; } return false; })()`).then(() => wc.paste()).catch(() => wc.paste());
     return true;
   });
+  // ---------- fonts: every font on this PC + every Google Font ----------
+  ipcMain.handle('fonts:list', async () => {
+    const cacheFile = path.join(app.getPath('userData'), 'fonts-cache.json');
+    try { const c = JSON.parse(fs.readFileSync(cacheFile, 'utf8')); if (Date.now() - c.at < 7 * 864e5 && c.google.length) return c; } catch (_) {}
+    const system = await new Promise((resolve) => {
+      if (process.platform !== 'win32') return resolve([]);
+      const ps = "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Add-Type -AssemblyName System.Drawing; (New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name }";
+      const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true });
+      let out = ''; const t = setTimeout(() => { try { p.kill(); } catch (_) {} }, 15000);
+      p.stdout.on('data', (d) => { out += d.toString('utf8'); });
+      p.on('close', () => { clearTimeout(t); resolve([...new Set(out.split(/\r?\n/).map((x) => x.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b))); });
+      p.on('error', () => { clearTimeout(t); resolve([]); });
+    });
+    let google = [];
+    try {
+      const txt = await getText('https://fonts.google.com/metadata/fonts', 15000);
+      const j = JSON.parse(txt.replace(/^\)\]\}'\s*/, ''));
+      google = (j.familyMetadataList || []).map((f) => [f.family, f.category || '']).sort((a, b) => a[0].localeCompare(b[0]));
+    } catch (e) { log('google fonts list: ' + e.message); }
+    const res = { at: Date.now(), system, google };
+    if (google.length) { try { fs.writeFileSync(cacheFile, JSON.stringify(res)); } catch (_) {} }
+    return res;
+  });
   return { filterVersionOf, toggleMini, ocrImage };
 }
 
