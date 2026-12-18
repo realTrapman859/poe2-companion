@@ -20,7 +20,9 @@ jobs:
         with: { node-version: 22 }
       - name: Get the tool
         working-directory: tools/gamedata
-        run: npm install --no-audit --no-fund --no-save pathofexile-dat@16
+        run: |
+          npm install --no-audit --no-fund pathofexile-dat@16
+          ls node_modules/pathofexile-dat/dist node_modules/pathofexile-dat/dist/cli
       - name: Download
         working-directory: tools/gamedata
         env:
