@@ -17,7 +17,8 @@
   },
   "devDependencies": {
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "@electron/fuses": "^1.8.0"
   },
   "build": {
     "appId": "com.realtrapman859.poe2companion",
@@ -59,13 +60,6 @@
       }
     ],
     "copyright": "Copyright © 2026 realTrapman859. All rights reserved.",
-    "electronFuses": {
-      "runAsNode": false,
-      "enableCookieEncryption": true,
-      "enableNodeOptionsEnvironmentVariable": false,
-      "enableNodeCliInspectArguments": false,
-      "enableEmbeddedAsarIntegrityValidation": true,
-      "onlyLoadAppFromAsar": true
-    }
+    "afterPack": "build/fuses.js"
   }
 }
