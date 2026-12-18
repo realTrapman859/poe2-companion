@@ -11,6 +11,7 @@ const { ChatGPTPlan } = require('./chatgpt');
 const pob = require('./pob');
 const kb = require('./kb');
 const extras = require('./extras-main');
+const { Keys } = require('./keys');
 
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch (_) { /* dev run without deps */ }
@@ -404,6 +405,17 @@ ipcMain.handle('open:external', (_e, url) => { if (/^https:\/\//.test(url)) shel
 // Dev only. Every handler refuses unless this PC has the dev unlock file.
 function devOnly(fn) { return async (...args) => { if (!DEV) throw new Error('Dev mode is off on this PC.'); return fn(...args); }; }
 function needToken() { const t = readToken(); if (!t) throw new Error('Add your GitHub key first.'); return t; }
+// ---------- access keys + feedback (the developer's free Cloudflare key server) ----------
+let keys = null;
+const getKeys = () => (keys || (keys = new Keys({ dir: app.getPath('userData'), safe: safeStorage, dev: DEV, devDir, version: app.getVersion(), log })));
+ipcMain.handle('keys:status', async () => { try { return await getKeys().status(); } catch (e) { log('key status', e.message); return { ok: true, error: e.message }; } });
+ipcMain.handle('keys:activate', async (_e, k) => { try { return await getKeys().activate(k); } catch (e) { return { ok: false, reason: e.message }; } });
+ipcMain.handle('keys:forget', () => getKeys().forget());
+ipcMain.handle('keys:feedback', async (_e, { text, contact }) => { try { return await getKeys().feedback(text, contact); } catch (e) { return { ok: false, error: e.message }; } });
+ipcMain.handle('keys:devState', devOnly(async () => getKeys().devState()));
+ipcMain.handle('keys:connect', devOnly(async () => getKeys().connect()));
+ipcMain.handle('keys:admin', devOnly(async (_e, { p, body }) => getKeys().admin(p, body)));
+ipcMain.handle('keys:made', devOnly(async () => getKeys().made()));
 ipcMain.handle('dev:saveToken', devOnly(async (_e, t) => { saveToken(t); return github.checkToken(t); }));
 ipcMain.handle('dev:checkToken', devOnly(async () => github.checkToken(needToken())));
 ipcMain.handle('dev:releases', devOnly(async () => github.listReleases(needToken())));

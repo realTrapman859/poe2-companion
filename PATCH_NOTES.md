@@ -1,4 +1,9 @@
-# POE2 Companion — v1.13.0
+# POE2 Companion — v1.14.0
+
+- **Send feedback** right from Settings: ideas, bugs, anything. It goes straight to the developer with your app version and nothing else.
+- **Access keys** (ready for when the developer turns them on). If a key is ever needed, the app asks for it once and remembers it on this PC. It keeps working for up to 3 days without internet. The app stays free.
+
+# v1.13.0
 
 The big update. Everything here works offline or reads public websites, and nothing reads, watches or touches the game.
 

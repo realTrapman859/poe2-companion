@@ -459,6 +459,7 @@ function viewDev() {
         <form class="add-row" data-form="token"><input class="input grow" name="token" type="password" autocomplete="off" placeholder="Paste a GitHub key with access to poe2-companion-releases" aria-label="GitHub key"><button class="btn">${icon('key')} Save key</button></form>
         <span class="muted" style="font-size:12px">Saved encrypted on this PC only. It is never sent anywhere except GitHub.</span>
       </section>
+      ${devKeys()}
       <div class="cols">
         <section class="panel"><div class="label">Versions</div>
           ${d.releases.length ? d.releases.map((r) => `<div class="rel ${r.id === d.sel ? 'sel' : ''}">
@@ -1457,6 +1458,7 @@ function charModal(c) {
 
 // ---------- actions ----------
 async function refresh() {
+  keyCheck();
   if (S.refreshing) return;
   S.refreshing = true; S.updDismissed = false; renderTitle();
   try {
@@ -1927,6 +1929,9 @@ function makeMockApi() {
     backup: async () => ({ ok: false }), restore: async () => ({ ok: false }), bugReport: async () => ({ ok: true }),
     mini: { toggle: async (on) => !!on, setKey: async (k) => ({ ok: true, key: k }), onState: noop(), act: async () => true, resize: async () => true },
     gptWeb: { signOut: async () => true, paste: async () => true },
+    keys: { status: async () => (window.__lock ? { ok: false, need: true, reason: 'Enter the access key the developer gave you.' } : { ok: true }), activate: async () => ({ ok: false, reason: 'That key does not exist.' }), forget: async () => true, feedback: async () => ({ ok: true }),
+      devState: async () => ({ server: 'https://poe2-keys.example.workers.dev', connected: true }), connect: async () => ({ ok: true }), made: async () => ({ a1: 'P2C-7KQM-2XRT-9WEB' }),
+      admin: async (p) => p === 'list' ? { ok: true, required: false, keys: [{ id: 'a1', label: 'Mike', hint: '9WEB', state: 'active', created: Date.now() - 864e5 * 3, expires: null, maxPcs: 2, pcs: { x: { last: Date.now() - 3600e3 } } }, { id: 'a2', label: 'Old tester', hint: 'Q4ZD', state: 'revoked', created: Date.now() - 864e5 * 20, expires: Date.now() + 864e5 * 10, maxPcs: 0, pcs: {} }] } : p === 'feedback' ? { ok: true, items: [{ id: 'fb:1', text: 'Love the Leveling page! Can we get a dark red theme?', contact: 'mike#1234', version: '1.14.0', at: Date.now() - 7200e3 }] } : { ok: true, key: 'P2C-ABCD-EFGH-JKLM' } },
     parsePob: async () => { throw new Error('Only works in the app.'); },
     readClipboard: async () => '',
     ai: {

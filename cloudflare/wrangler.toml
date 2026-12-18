@@ -1,0 +1,9 @@
+name = "poe2-keys"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+# filled in by the GitHub Action
+[[kv_namespaces]]
+binding = "KEYS"
+id = "KV_ID"

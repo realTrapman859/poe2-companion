@@ -791,6 +791,7 @@ function settingsExtras() {
     <section class="panel stack"><h2 class="h2">${icon('funnel')} Loot filter updates</h2>
       <p class="muted" style="margin:0">Checks if a newer NeverSink filter is out (FilterBlade uses it). ${s.filterVersion ? `Your last filter download: <b>${esc(s.filterVersion)}</b>.` : 'Download your filter in the FilterBlade tab once so the app knows your version.'}</p>
       <div class="row"><button class="btn" data-act="x-filter-check">${icon('refresh')} Check now</button>${fl ? (fl.ok ? `<span class="${fl.newer ? 'bad' : 'good'}">${fl.newer ? `New version ${esc(fl.version)} is out.` : `Newest is ${esc(fl.version)}${s.filterVersion ? ', you have it' : ''}.`}</span>${fl.newer ? `<button class="btn small primary" data-act="go" data-v="filter">Open FilterBlade</button>` : ''}` : `<span class="muted">Could not check: ${esc(fl.error)}</span>`) : ''}</div></section>
+    ${feedbackBox()}
     <section class="panel stack"><h2 class="h2">${icon('folder')} Backup and restore</h2>
       <p class="muted" style="margin:0">Saves your characters, notes, timer, presets, logs and settings to one file. Keys and sign-ins are never in it.</p>
       <div class="row"><button class="btn" data-act="x-backup">${icon('down')} Back up to a file</button><button class="btn ghost" data-act="x-restore">${icon('import')} Restore a backup</button></div></section>
@@ -857,7 +858,7 @@ const EXTRA_ACTIONS = {
   'x-gpt-copy': async () => { await copyCharInfo(); },
   'x-gpt-ask': async () => { const w = webOf('gpt'); if (!w) return; const info = await charInfoText(); const text = `Here is my Path of Exile 2 character. Look at my build and tell me the 3 most important things to improve, and why.\n\n${info}`; await bridge.gptWeb.paste(w.getWebContentsId(), text); toast('Pasted into ChatGPT. Read it, then press Send yourself.'); }
 };
-function extrasInput(e) {
+let extrasInput = function (e) {
   const t = e.target, x = t.dataset && t.dataset.x, k = t.dataset && t.dataset.chg;
   if (x === 'check-text') { E.checkText = t.value; return true; }
   if (x === 'way-text') { E.wayText = t.value; return true; }
@@ -876,7 +877,7 @@ function extrasInput(e) {
   if (k === 'x-pin') { const p = { ...(c.pinnacles || {}) }; p[t.dataset.b] = { ...(p[t.dataset.b] || {}), [t.dataset.k]: t.checked }; saveChar({ pinnacles: p }); render(); }
   return true;
 }
-function extrasSubmit(kind, f) {
+let extrasSubmit = function (kind, f) {
   if (!kind.startsWith('x-')) return false;
   const v = Object.fromEntries(new FormData(f).entries());
   if (kind === 'x-ls-add') { const st = S.data.leagueStart || { items: LEAGUE_START.map((t) => ({ t, d: false })) }; save({ leagueStart: { items: [...st.items, { t: v.t.trim(), d: false }] } }); render(); }
@@ -915,6 +916,7 @@ function extrasStart() {
   // loot filter check once a day, quietly
   const last = S.data.settings.filterCheckedAt || 0;
   if (Date.now() - last > 20 * 3600e3 && S.data.settings.filterVersion) setTimeout(() => { saveSettings({ filterCheckedAt: Date.now() }); filterCheck(true); }, 8000);
+  keyCheck(); setInterval(keyCheck, 3 * 3600e3);
   if (bridge.onFilterSaved) bridge.onFilterSaved((v) => { if (v) { saveSettings({ filterVersion: v }); toast(`Loot filter ${v} saved.`); } });
 }
 // Windows test run (CI): extra pages, the search box and the text reader on a picture drawn here.
@@ -942,3 +944,107 @@ document.addEventListener('paste', async (e) => {
   try { AT.bgSrc = await bridge.atlasBg.paste(cur().id, url); AT.bgFor = cur().id; AT.match = true; if (AT.view) AT.view.setBackdrop({ ...(atlasOf().bg || {}), src: AT.bgSrc }); refreshAtlasSide(); toast('Screenshot added behind the map. Pick a place and click where it is.'); }
   catch (err) { toast('Could not add that picture: ' + err.message, true); }
 });
+
+// ======================= ACCESS KEYS + FEEDBACK =======================
+const KY = { st: null, busy: false, err: '', dev: null, list: null, made: {}, fb: null, created: null, showOff: false };
+async function keyCheck() {
+  if (!bridge.keys) return;
+  try { KY.st = await bridge.keys.status(); } catch (_) { KY.st = { ok: true }; }
+  drawKeyLock();
+}
+function drawKeyLock() {
+  let el = document.getElementById('keylock');
+  const st = KY.st;
+  if (!st || st.ok) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'keylock'; el.className = 'overlay keylock'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="modal required" role="dialog" aria-modal="true" aria-labelledby="kl-h">
+    <div class="row">${icon('key')}<h2 id="kl-h" class="h1" style="font-size:22px">Access key</h2></div>
+    <p class="muted" style="margin:0">${esc(st.reason || 'Enter the access key the developer gave you.')}</p>
+    <form class="stack" data-form="x-key" style="gap:10px"><input class="input" name="k" placeholder="P2C-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" ${KY.busy ? 'disabled' : ''}>
+      ${KY.err ? `<div class="bad small">${esc(KY.err)}</div>` : ''}
+      <button class="btn primary" ${KY.busy ? 'disabled' : ''}>${icon('check')} ${KY.busy ? 'Checking…' : 'Unlock'}</button></form>
+    <p class="muted small" style="margin:0">POE2 Companion is free. Keys are only used to know who has the app. Ask the developer if you need one.</p></div>`;
+  const inp = el.querySelector('input'); if (inp && !KY.busy) inp.focus();
+}
+async function keyActivate(k) {
+  KY.busy = true; KY.err = ''; drawKeyLock();
+  const r = await bridge.keys.activate(k);
+  KY.busy = false;
+  if (r && r.ok) { KY.st = { ok: true }; drawKeyLock(); toast('Unlocked. Have fun!'); } else { KY.err = (r && r.reason) || 'That key did not work.'; drawKeyLock(); }
+}
+// ---------- feedback box (Settings) ----------
+function feedbackBox() {
+  return `<section class="panel stack"><h2 class="h2">${icon('chat')} Send feedback to the developer</h2>
+    <p class="muted" style="margin:0">Ideas, bugs, anything. It goes straight to the developer. Your app version is sent with it, nothing else.</p>
+    <form class="stack" data-form="x-fb" style="gap:8px"><textarea class="input" name="text" rows="3" maxlength="2000" placeholder="What's on your mind?" required></textarea>
+      <div class="row"><input class="input grow" name="contact" maxlength="120" placeholder="Discord name or email, if you want an answer (optional)"><button class="btn primary">${icon('send')} Send</button></div></form></section>`;
+}
+// ---------- Dev Panel: keys ----------
+async function devKeysLoad() {
+  try { KY.dev = await bridge.keys.devState(); } catch (e) { KY.dev = { error: e.message }; }
+  if (KY.dev && KY.dev.connected) {
+    try { KY.list = await bridge.keys.admin('list'); KY.made = await bridge.keys.made(); } catch (e) { KY.list = { error: e.message }; }
+    try { KY.fb = await bridge.keys.admin('feedback'); } catch (_) {}
+  }
+  if (S.view === 'dev') render();
+}
+function devKeys() {
+  if (!bridge.keys) return '';
+  const d = KY.dev;
+  if (!d) { devKeysLoad(); return `<section class="panel"><div class="label">Access keys</div><p class="muted" style="margin:0">Loading…</p></section>`; }
+  if (d.error) return `<section class="panel"><div class="label">Access keys</div><p class="bad" style="margin:0">${esc(d.error)}</p></section>`;
+  if (!d.server) return `<section class="panel stack"><div class="label">Access keys</div><p class="muted" style="margin:0">The key server is not online yet. Add the <b>CLOUDFLARE_API_TOKEN</b> and <b>CLOUDFLARE_ACCOUNT_ID</b> secrets to the poe2-companion repo on GitHub. The GitHub build puts the server online by itself, then press Reload.</p><button class="btn small" data-act="x-keys-reload">${icon('refresh')} Reload</button></section>`;
+  if (!d.connected) return `<section class="panel stack"><div class="label">Access keys</div><p class="muted" style="margin:0">Your key server is online at <b>${esc(d.server)}</b>. Connect it to this PC. After that, only this PC can make or change keys.</p><button class="btn primary" data-act="x-keys-connect">${icon('key')} Connect key server</button></section>`;
+  const L = KY.list || {}, ks = L.keys || [], now = Date.now();
+  const fmtD = (t) => (t ? new Date(t).toLocaleDateString() : '—');
+  return `<section class="panel stack"><div class="row"><div class="label grow">Access keys</div><button class="btn small ghost" data-act="x-keys-reload">${icon('refresh')} Reload</button></div>
+    ${L.error ? `<p class="bad" style="margin:0">${esc(L.error)}</p>` : ''}
+    <label class="toggle"><input type="checkbox" data-chg="x-keys-required" ${L.required ? 'checked' : ''}><span><b>Require a key to use the app</b><br><span class="muted">${L.required ? 'On: players without a working key see the key screen.' : 'Off: everyone can use the app. Make keys for your players first, then turn this on.'}</span></span></label>
+    <form class="row wrap" data-form="x-key-make" style="gap:8px">
+      <input class="input" name="label" placeholder="Who is it for? (e.g. Mike)" style="max-width:190px">
+      <input class="input" name="key" placeholder="Custom key (blank = random)" style="max-width:210px">
+      <input class="input" name="days" type="number" min="0" placeholder="Days (blank = forever)" style="max-width:170px">
+      <input class="input" name="maxPcs" type="number" min="0" placeholder="PCs (blank = unlimited)" style="max-width:170px">
+      <button class="btn primary">${icon('plus')} Make key</button></form>
+    ${KY.created ? `<div class="guide-card"><b>New key: <span class="mono">${esc(KY.created)}</span></b><div class="row"><button class="btn small primary" data-act="x-key-copy" data-k="${esc(KY.created)}">${icon('copy')} Copy</button><span class="muted small">Send it to the player. It's also saved (encrypted) in your dev folder.</span></div></div>` : ''}
+    <div class="keys-list">${ks.length ? ks.map((k) => { const pcs = Object.values(k.pcs || {}); const last = Math.max(0, ...pcs.map((p) => p.last || 0)); const mine = KY.made[k.id];
+      return `<div class="key-row ${k.state}"><div class="grow"><b>${esc(k.label || 'No name')}</b> <span class="mono muted">…${esc(k.hint || '')}</span> <span class="st ${k.state === 'active' ? 'live' : k.state === 'revoked' ? 'req' : 'draft'}">${k.state === 'active' ? 'Active' : k.state === 'revoked' ? 'Revoked' : 'Expired'}</span>
+        <div class="muted small">${pcs.length ? `Used on ${pcs.length}${k.maxPcs ? '/' + k.maxPcs : ''} PC${pcs.length === 1 ? '' : 's'} · last used ${fmtD(last)}` : `Not used yet${k.maxPcs ? ` · up to ${k.maxPcs} PC${k.maxPcs > 1 ? 's' : ''}` : ' · unlimited PCs'}`} · ${k.expires ? (k.expires > now ? 'ends ' + fmtD(k.expires) : 'ended ' + fmtD(k.expires)) : 'never ends'} · made ${fmtD(k.created)}</div></div>
+        ${mine ? `<button class="btn small ghost" data-act="x-key-copy" data-k="${esc(mine)}">${icon('copy')}</button>` : ''}
+        ${k.state === 'revoked' ? `<button class="btn small" data-act="x-key-upd" data-id="${k.id}" data-f="restore">Restore</button>` : `<button class="btn small danger" data-act="x-key-upd" data-id="${k.id}" data-f="revoke">Revoke</button>`}
+        ${pcs.length ? `<button class="btn small ghost" data-act="x-key-upd" data-id="${k.id}" data-f="resetPcs" title="Let it be used on new PCs again">Reset PCs</button>` : ''}
+        <button class="btn small ghost" data-act="x-key-del" data-id="${k.id}" aria-label="Delete key">${icon('x')}</button></div>`; }).join('') : '<p class="muted" style="margin:0">No keys yet.</p>'}</div>
+    <p class="muted small" style="margin:0">Revoked or deleted keys stop working the next time the player opens the app or presses Refresh. With no internet, a working key keeps going for up to 3 days.</p></section>
+    <section class="panel stack"><div class="row"><div class="label grow">Feedback from players</div><span class="muted small">${((KY.fb || {}).items || []).length} message${((KY.fb || {}).items || []).length === 1 ? '' : 's'}</span></div>
+      ${((KY.fb || {}).items || []).map((f) => `<div class="key-row"><div class="grow"><div>${esc(f.text)}</div><div class="muted small">${new Date(f.at).toLocaleString()} · v${esc(f.version || '?')}${f.contact ? ' · ' + esc(f.contact) : ''}</div></div><button class="btn small ghost" data-act="x-fb-del" data-id="${esc(f.id)}" aria-label="Delete">${icon('x')}</button></div>`).join('') || '<p class="muted" style="margin:0">No messages yet.</p>'}</section>`;
+}
+Object.assign(EXTRA_ACTIONS, {
+  'x-keys-reload': () => { KY.dev = null; KY.list = null; render(); },
+  'x-keys-connect': async () => { try { await bridge.keys.connect(); toast('Key server connected to this PC.'); } catch (e) { toast(e.message, true); } KY.dev = null; render(); },
+  'x-key-copy': async (el) => { await bridge.copyText(el.dataset.k); toast('Key copied.'); },
+  'x-key-upd': async (el) => { const f = el.dataset.f; if (f === 'revoke' && !confirm('Revoke this key? The player is locked out the next time they open the app or press Refresh.')) return; try { await bridge.keys.admin('update', { id: el.dataset.id, ...(f === 'revoke' ? { revoked: true } : f === 'restore' ? { revoked: false } : { resetPcs: true }) }); } catch (e) { toast(e.message, true); } devKeysLoad(); },
+  'x-key-del': async (el) => { if (!confirm('Delete this key for good? It stops working and cannot be brought back.')) return; try { await bridge.keys.admin('delete', { id: el.dataset.id }); } catch (e) { toast(e.message, true); } devKeysLoad(); },
+  'x-fb-del': async (el) => { try { await bridge.keys.admin('feedback-del', { id: el.dataset.id }); } catch (e) { toast(e.message, true); } devKeysLoad(); }
+});
+const _extrasInputBase = extrasInput;
+extrasInput = function (e) {
+  const t = e.target;
+  if (e.type === 'change' && t.dataset && t.dataset.chg === 'x-keys-required') {
+    const on = t.checked;
+    if (on && !confirm('Require a key? Anyone without a working key is locked out the next time they open the app or press Refresh. Make keys for your current players first.')) { t.checked = false; return true; }
+    bridge.keys.admin('required', { on }).then(() => { toast(on ? 'Keys are now required.' : 'Keys are off. Everyone can use the app.'); devKeysLoad(); }).catch((err) => { toast(err.message, true); t.checked = !on; });
+    return true;
+  }
+  return _extrasInputBase(e);
+};
+const _extrasSubmitBase = extrasSubmit;
+extrasSubmit = function (kind, f) {
+  const v = Object.fromEntries(new FormData(f).entries());
+  if (kind === 'x-key') { keyActivate(v.k); return true; }
+  if (kind === 'x-fb') { bridge.keys.feedback(v.text, v.contact).then((r) => { if (r && r.ok) { toast('Sent. Thank you!'); f.reset(); } else toast((r && r.error) || 'Could not send it.', true); }); return true; }
+  if (kind === 'x-key-make') {
+    bridge.keys.admin('create', { label: v.label, key: v.key, days: v.days, maxPcs: v.maxPcs }).then((r) => { KY.created = r.key; toast('Key made.'); devKeysLoad(); }).catch((e) => toast(e.message, true));
+    return true;
+  }
+  return _extrasSubmitBase(kind, f);
+};
