@@ -1,0 +1,38 @@
+name: Game data (maps)
+
+# Pulls a few public tables and art files from GGG's patch CDN with the open-source pathofexile-dat tool.
+# Only used to make data/*.json; nothing from here ships in the app by itself.
+on:
+  workflow_dispatch:
+    inputs:
+      patch: { description: 'PoE2 patch version (blank = newest)', required: false, default: '' }
+      files: { description: 'Extra game files to download, one per line', required: false, default: '' }
+  push:
+    branches: [main]
+    paths: ['tools/gamedata/**', '.github/workflows/gamedata.yml']
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Get the tool
+        working-directory: tools/gamedata
+        run: npm install --no-audit --no-fund --no-save pathofexile-dat@16
+      - name: Download
+        working-directory: tools/gamedata
+        env:
+          PATCH: ${{ github.event.inputs.patch }}
+          FILES: ${{ github.event.inputs.files }}
+          TABLES: >-
+            MapPins WorldAreas VisualPinProperties MapPinLogicTypes WorldMapLegends WorldScreenMapPinDialogue
+            EndgameMapAtlas EndgameMapAtlasTowers EndgameMapBiomes EndgameMapBiomeGroundTypes EndgameMapLocations EndgameMapLocation
+            EndgameMapPins EndgameMapPinIcons EndgameMapDecorations EndgameMaps EndgameMapContent EndgameMapContentVisualIdentity
+            EndgameMapFastTravelPins EndgameQuickTravelHubs QuestFlags Quest
+        run: node extract.mjs out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gamedata
+          path: tools/gamedata/out
