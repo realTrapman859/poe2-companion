@@ -947,7 +947,7 @@ document.addEventListener('paste', async (e) => {
 });
 
 // ======================= ACCESS KEYS + FEEDBACK =======================
-const KY = { st: null, busy: false, err: '', dev: null, list: null, made: {}, fb: null, created: null, showOff: false };
+const KY = { st: null, busy: false, err: '', dev: null, list: null, made: {}, fb: null, created: null, showOff: false, form: {} };
 async function keyCheck() {
   if (!bridge.keys) return;
   try { KY.st = await bridge.keys.status(); } catch (_) { KY.st = { ok: true }; }
@@ -1002,10 +1002,10 @@ function devKeys() {
     ${L.error ? `<p class="bad" style="margin:0">${esc(L.error)}</p>` : ''}
     <label class="toggle"><input type="checkbox" data-chg="x-keys-required" ${L.required ? 'checked' : ''}><span><b>Require a key to use the app</b><br><span class="muted">${L.required ? 'On: players without a working key see the key screen.' : 'Off: everyone can use the app. Make keys for your players first, then turn this on.'}</span></span></label>
     <form class="row wrap" data-form="x-key-make" style="gap:8px">
-      <input class="input" name="label" placeholder="Who is it for? (e.g. Mike)" style="max-width:190px">
-      <input class="input" name="key" placeholder="Custom key (blank = random)" style="max-width:210px">
-      <input class="input" name="days" type="number" min="0" placeholder="Days (blank = forever)" style="max-width:170px">
-      <input class="input" name="maxPcs" type="number" min="0" placeholder="PCs (blank = unlimited)" style="max-width:170px">
+      <input class="input" name="label" data-kf="label" value="${esc(KY.form.label || '')}" placeholder="Who is it for? (e.g. Mike)" style="max-width:190px">
+      <input class="input" name="key" data-kf="key" value="${esc(KY.form.key || '')}" placeholder="Custom key, or leave blank for random" style="min-width:250px" autocomplete="off" spellcheck="false">
+      <input class="input" name="days" data-kf="days" value="${esc(KY.form.days || '')}" type="number" min="0" placeholder="Days (blank = forever)" style="max-width:170px">
+      <input class="input" name="maxPcs" data-kf="maxPcs" value="${esc(KY.form.maxPcs || '')}" type="number" min="0" placeholder="PCs (blank = unlimited)" style="max-width:170px">
       <button class="btn primary">${icon('plus')} Make key</button></form>
     ${KY.created ? `<div class="guide-card"><b>New key: <span class="mono">${esc(KY.created)}</span></b><div class="row"><button class="btn small primary" data-act="x-key-copy" data-k="${esc(KY.created)}">${icon('copy')} Copy</button><span class="muted small">Send it to the player. It's also saved (encrypted) in your dev folder.</span></div></div>` : ''}
     <div class="keys-list">${ks.length ? ks.map((k) => { const pcs = Object.values(k.pcs || {}); const last = Math.max(0, ...pcs.map((p) => p.last || 0)); const mine = KY.made[k.id];
@@ -1044,7 +1044,7 @@ extrasSubmit = function (kind, f) {
   if (kind === 'x-key') { keyActivate(v.k); return true; }
   if (kind === 'x-fb') { bridge.keys.feedback(v.text, v.contact).then((r) => { if (r && r.ok) { toast('Sent. Thank you!'); f.reset(); } else toast((r && r.error) || 'Could not send it.', true); }); return true; }
   if (kind === 'x-key-make') {
-    bridge.keys.admin('create', { label: v.label, key: v.key, days: v.days, maxPcs: v.maxPcs }).then((r) => { KY.created = r.key; toast('Key made.'); devKeysLoad(); }).catch((e) => toast(e.message, true));
+    bridge.keys.admin('create', { label: v.label, key: v.key, days: v.days, maxPcs: v.maxPcs }).then((r) => { KY.created = r.key; KY.form = {}; toast('Key made.'); devKeysLoad(); }).catch((e) => toast(e.message, true));
     return true;
   }
   return _extrasSubmitBase(kind, f);
@@ -1108,7 +1108,7 @@ Object.assign(EXTRA_ACTIONS, {
   'x-font-pick': (el) => { const n = el.dataset.n, panel = el.closest('.panel'), b = panel && panel.querySelector('.muted b'); saveSettings({ font: { ...(S.data.settings.font || {}), name: n, src: el.dataset.s } }); applyFont(); if (b) b.textContent = n; drawFontList(); toast('Font changed to ' + n + '.'); },
   'x-font-reset': () => { saveSettings({ font: null }); applyFont(); render(); }
 });
-document.addEventListener('input', (e) => { if (e.target && e.target.id === 'font-q') { FT.q = e.target.value; drawFontList(); } });
+document.addEventListener('input', (e) => { if (e.target && e.target.id === 'font-q') { FT.q = e.target.value; drawFontList(); } if (e.target && e.target.dataset && e.target.dataset.kf) KY.form[e.target.dataset.kf] = e.target.value; });
 const _extrasInput2 = extrasInput;
 extrasInput = function (e) {
   const t = e.target, k = t.dataset && t.dataset.chg;

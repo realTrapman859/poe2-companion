@@ -233,7 +233,11 @@ function render() {
   if (web) ensureSite(S.view);
   $('#sites').classList.toggle('on', web);
   document.querySelectorAll('.site').forEach((el) => el.classList.toggle('off', el.dataset.site !== S.view));
+  // a redraw must not steal the box you are typing in
+  const ae = document.activeElement, keep = ae && ae.closest && ae.closest('#content') && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)
+    ? { sel: ae.id ? '#' + CSS.escape(ae.id) : ae.name && ae.form && ae.form.dataset.form ? `form[data-form="${ae.form.dataset.form}"] [name="${ae.name}"]` : null, val: ae.value, pos: ae.selectionStart } : null;
   if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, larry: viewLarry, craft: viewCraft, regex: viewRegex, timer: viewTimer, notes: viewNotes, leveling: viewLeveling, buildcheck: viewBuildCheck, items: viewItems, tracker: viewTracker, gear: viewGear, atlas: viewAtlas, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+  if (keep && keep.sel) { const n = document.querySelector(keep.sel); if (n && n !== document.activeElement) { if (n.value === '' && keep.val && n.type !== 'checkbox' && n.type !== 'radio' && n.type !== 'range') n.value = keep.val; n.focus(); try { n.setSelectionRange(keep.pos, keep.pos); } catch (_) {} } }
   if (S.view === 'tree') mountTree();
   if (S.view === 'ai') afterAI();
   if (S.view === 'larry') afterLarry();
@@ -433,11 +437,11 @@ function viewSettings() {
         <div class="row"><button class="btn" data-act="refresh">${icon('refresh')} Check for updates now</button><span class="muted">You have v${esc(S.info.version)}${S.update ? ' · v' + esc(S.update.version) + ' is available' : S.updState && S.updState.status === 'none' ? ' · newest version' : ''}</span></div>
         ${S.updState && S.updState.status === 'error' ? `<div class="msg-err">Couldn't check for updates: ${esc(S.updState.message)}</div>` : ''}
       </section>
+      ${settingsExtras()}
       <section class="panel"><div class="label">About</div>
         <p style="margin:0"><b>POE2 Companion</b> v${esc(S.info.version)} · © 2026 realTrapman859. All rights reserved.</p>
         <p style="margin:0" class="muted">Free, fan-made app. Not affiliated with or endorsed by Grinding Gear Games. "Path of Exile" and related names and art belong to Grinding Gear Games. Passive tree data and icons from Path of Building (PoE2), MIT license. Item pictures, base stats and lore come from the game's own files via the RePoE export. Fonts: Cinzel and Alegreya Sans (SIL Open Font License). The app's code, screens and designs may not be copied or reused without permission.</p>
       </section>
-      ${settingsExtras()}
       <section class="panel"><div class="label">Ban safety</div>
         <p style="margin:0" class="muted">POE2 Companion is its own window. It never reads game memory, never reads or changes game files (including the log), never sends key presses and never injects anything.</p>
       </section>
