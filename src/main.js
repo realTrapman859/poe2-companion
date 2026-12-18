@@ -10,6 +10,7 @@ const { AI } = require('./ai');
 const { ChatGPTPlan } = require('./chatgpt');
 const pob = require('./pob');
 const kb = require('./kb');
+const extras = require('./extras-main');
 
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch (_) { /* dev run without deps */ }
@@ -93,6 +94,8 @@ app.on('web-contents-created', (_e, contents) => {
         const dir = path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2');
         try { fs.mkdirSync(dir, { recursive: true }); } catch (_) {}
         item.setSaveDialogOptions({ title: 'Save loot filter', defaultPath: path.join(dir, name), filters: [{ name: 'Loot filter', extensions: ['filter'] }] });
+        // remember which filter version was saved (read from the file this app just saved, for the update notice)
+        item.once('done', (_e2, state) => { if (state === 'completed') { const v = extras.filterVersionOf(item.getSavePath()); if (v) send('filter:saved', v); } });
       }
     });
     // Pop-ups: sign-in pages (Discord, Google, Steam...) and links on the same site open right in the tab so
@@ -115,6 +118,7 @@ app.on('web-contents-created', (_e, contents) => {
 });
 
 function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); }
+extras.register({ getWin: () => win, getStore: () => store, log, send });
 
 // ---------- overlay: a hotkey shows the app on top of everything, press again to hide ----------
 // It only shows and hides this window. It never reads, touches or talks to the game.
@@ -330,6 +334,13 @@ ipcMain.handle('atlas:bgPick', async (_e, id) => {
   fs.copyFileSync(src, bgFile(id)); fs.writeFileSync(bgFile(id) + '.type', type);
   return readBg(id);
 });
+ipcMain.handle('atlas:bgPaste', (_e, { id, dataUrl }) => {
+  const m = /^data:image\/(png|jpeg|webp);base64,(.+)$/.exec(String(dataUrl || ''));
+  if (!m) throw new Error('That was not a picture.');
+  fs.mkdirSync(path.dirname(bgFile(id)), { recursive: true });
+  fs.writeFileSync(bgFile(id), Buffer.from(m[2], 'base64')); fs.writeFileSync(bgFile(id) + '.type', 'image/' + m[1]);
+  return readBg(id);
+});
 ipcMain.handle('atlas:bgClear', (_e, id) => { for (const f of [bgFile(id), bgFile(id) + '.type']) if (fs.existsSync(f)) fs.unlinkSync(f); return true; });
 ipcMain.handle('atlas:get', () => {
   if (!atlasCache) atlasCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'atlas-data.json'), 'utf8'));
@@ -373,7 +384,19 @@ async function smokeShot() {
   send('smoke:view', 'craft'); await wait(3000); await shot('craft');
   send('smoke:view', 'regex'); await wait(2000); await shot('regex');
   send('smoke:view', 'timer'); await wait(1500); await shot('timer');
-  send('smoke:view', 'mob'); await wait(12000); await shot('mob');
+  send('smoke:view', 'leveling'); await wait(2500); await shot('leveling');
+  send('smoke:view', 'tab:lev:gems'); await wait(1200); await shot('gems');
+  send('smoke:view', 'buildcheck'); await wait(2000); await shot('buildcheck');
+  send('smoke:view', 'tab:bc:runes'); await wait(1200); await shot('runes');
+  send('smoke:view', 'items'); await wait(2500); await shot('items');
+  send('smoke:view', 'tab:items:uniques'); await wait(1500); await shot('uniques');
+  send('smoke:view', 'tracker'); await wait(1500); await shot('tracker');
+  send('smoke:view', 'search'); await wait(2500); await shot('search');
+  send('smoke:view', 'ocrtest'); await wait(9000); await shot('ocr');
+  send('smoke:view', 'mini'); await wait(2500);
+  try { const m = BrowserWindow.getAllWindows().find((w) => w !== win && w.getTitle().includes('mini')); if (m) { const img = await m.webContents.capturePage(); fs.writeFileSync(SMOKE.replace(/\.png$/i, '-mini.png'), img.toPNG()); log('smoke screenshot saved mini'); } } catch (e) { log('mini shot failed', e); }
+  send('smoke:view', 'gpt'); await wait(9000); await shot('gpt');
+  send('smoke:view', 'mob'); await wait(10000); await shot('mob');
   quitting = true; app.exit(0);
 }
 ipcMain.handle('open:external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
@@ -399,7 +422,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
   app.whenReady().then(() => {
-    if (SMOKE) setTimeout(() => { log('SMOKE TIMEOUT: renderer never said ready'); app.exit(1); }, 80000);
+    if (SMOKE) setTimeout(() => { log('SMOKE TIMEOUT: renderer never said ready'); app.exit(1); }, 170000);
     store = new Store(app.getPath('userData'));
     createWindow();
     if (process.argv.includes('--hidden') && store.get().settings.tray) win.once('ready-to-show', () => win.hide());

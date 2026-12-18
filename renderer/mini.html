@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="ember">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>POE2 Companion mini</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  html, body { background: transparent; margin: 0; overflow: hidden; }
+  .mini { margin: 6px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 12px; color: var(--text); font-size: 13px; box-shadow: 0 6px 24px #0008; }
+  .mini-bar { -webkit-app-region: drag; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+  .mini-bar button { -webkit-app-region: no-drag; }
+  .mini .time { font: 600 30px/1.1 ui-monospace, Consolas, monospace; color: var(--text); }
+  .mini .sec { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+  .mini .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .mini .note { white-space: pre-wrap; max-height: 140px; overflow: auto; }
+  .mini .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .mini .btns button, .mini-bar button { background: var(--panel2); color: var(--text); border: 1px solid var(--line2); border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
+  .mini .btns button:hover { border-color: var(--accent); }
+  .mini .split { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="mini" id="mini"><div class="mini-bar"><span style="flex:1">POE2 Companion</span><button id="hide" title="Hide (your mini hotkey shows it again)">✕</button></div><div id="body">Loading…</div></div>
+<script src="mini.js"></script>
+</body>
+</html>

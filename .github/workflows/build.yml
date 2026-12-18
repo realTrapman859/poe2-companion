@@ -22,6 +22,15 @@ jobs:
       - name: Install
         run: npm install --no-audit --no-fund
 
+      # Release copy only: main process -> V8 bytecode, page scripts scrambled (see build/protect.js).
+      - name: Protect the code
+        shell: bash
+        run: |
+          npm install --no-save --no-audit --no-fund javascript-obfuscator@4
+          node build/protect.js renderer
+          ELECTRON_RUN_AS_NODE=1 npx electron build/protect.js main
+          ls src
+
       # With the RELEASES_TOKEN secret (in this code repo), the build is uploaded to poe2-companion-releases as a
       # "Test only" draft that the Dev Panel can test and push. Without it, it only builds.
       - name: Build installer
@@ -45,7 +54,7 @@ jobs:
         run: |
           $exe = Get-ChildItem "dist\win-unpacked\*.exe" | Select-Object -First 1
           $p = Start-Process -FilePath $exe.FullName -ArgumentList "--smoke-test=$PWD\dist\smoke.png" -PassThru
-          $p | Wait-Process -Timeout 120 -ErrorAction SilentlyContinue
+          $p | Wait-Process -Timeout 200 -ErrorAction SilentlyContinue
           if (!$p.HasExited) { $p | Stop-Process -Force; "TEST TIMED OUT" | Out-File dist\smoke-log.txt }
           $log = Join-Path $env:APPDATA "POE2 Companion\logs\app.log"
           if (Test-Path $log) { Get-Content $log | Add-Content dist\smoke-log.txt } else { "no log file" | Add-Content dist\smoke-log.txt }
@@ -73,7 +82,7 @@ jobs:
         run: |
           V="v$(node -p "require('./package.json').version")"
           FILES=(dist/*.exe dist/*.blockmap dist/latest.yml)
-          for f in dist/smoke.png dist/smoke-tree.png dist/smoke-ai.png dist/smoke-larry.png dist/smoke-craft.png dist/smoke-regex.png dist/smoke-timer.png dist/smoke-settings.png dist/smoke-atlas.png dist/smoke-world.png dist/smoke-gear.png dist/smoke-mob.png dist/smoke-log.txt dist/asar-list.txt dist/build-log.txt; do [ -s "$f" ] && FILES+=("$f"); done
+          for f in dist/smoke.png dist/smoke-tree.png dist/smoke-ai.png dist/smoke-larry.png dist/smoke-craft.png dist/smoke-regex.png dist/smoke-timer.png dist/smoke-settings.png dist/smoke-atlas.png dist/smoke-world.png dist/smoke-gear.png dist/smoke-mob.png dist/smoke-leveling.png dist/smoke-gems.png dist/smoke-buildcheck.png dist/smoke-runes.png dist/smoke-items.png dist/smoke-uniques.png dist/smoke-tracker.png dist/smoke-search.png dist/smoke-ocr.png dist/smoke-mini.png dist/smoke-gpt.png dist/smoke-log.txt dist/asar-list.txt dist/build-log.txt; do [ -s "$f" ] && FILES+=("$f"); done
           if gh release view "$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$V" "${FILES[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           else

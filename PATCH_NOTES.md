@@ -1,4 +1,36 @@
-# POE2 Companion — v1.12.1
+# POE2 Companion — v1.13.0
+
+The big update. Everything here works offline or reads public websites, and nothing reads, watches or touches the game.
+
+- **Search everything with Ctrl+K**: uniques, bases, gems, zones, bosses, maps, passives, builds and every page, from anywhere in the app.
+- **Leveling** (new page):
+  - **Checklist** of every campaign zone in order, with the next zone highlighted and the permanent rewards (resistances, Spirit, passive points) marked. Ticks are shared with the World map.
+  - **Gems**: your build's gems in the order you can get them, with the uncut gem level each one needs and the supports the game recommends.
+  - **Bosses**: fight tips for every act and pinnacle boss, read from the wiki and saved on your PC.
+  - **League start** checklist you can edit.
+- **Build Check** (new page):
+  - **Guide**: paste a guide's Path of Building (pobb.in, poe.ninja, pastebin or the code). The app shows how far you are, the next passives to take in order, and **Follow it on the tree** makes the next ones glow.
+  - **Gear vs guide**: what your gear is missing compared to the guide, slot by slot.
+  - **Respec**: which passives to refund and which to take, against the guide or a saved copy of your tree.
+  - **Resists**: your resistances against the cap, with room to try out new gear.
+  - **Runes**: the best runes and soul cores for each socket on your gear, ranked for your build.
+  - **Patch notes**: the lines in the newest official patch notes about your skills, uniques and class.
+  - **Share card**: a picture of your character to copy or save for Discord.
+- **Items** (new page):
+  - **Item check**: paste an item (Ctrl+C in the game) to see the tier of every mod, Larry's verdict and a trade search.
+  - **Waystone check**: paste a waystone to see which mods are dangerous for your build.
+  - **Wishlist** with one-click trade searches, and a **Unique collection** to tick off every unique you find.
+- **Tracker** (new page): a **farming log** with currency per hour, a **session** summary, a **history** chart of your character over time, and the **pinnacle bosses** you have killed.
+- **Skill tree**: hovering a passive shows how many points it costs from your tree (the path planner).
+- **Larry reads screenshots.** Press Windows + Shift + S, select part of the game (your stats, an item, the quest log, the World screen, your Atlas) and paste it into Larry with Ctrl+V. Windows' own text reader reads it on your PC, and nothing changes until you press a button.
+- **ChatGPT tab** under Helpers: the normal chatgpt.com website with your own sign-in, kept only on this PC. **Copy my character info** and **Ask about my build** paste into the message box, and you press Send yourself. Settings has **Sign out of ChatGPT**.
+- **Mini window**: a small window that stays on top with your timer, next zone, running map and pinned note. Turn it on and set its hotkey in Settings.
+- **World map** pins now use the game's own World screen icons and boss pictures. Zone tooltips list the side content from the game files (chests, rare monsters, runestones and more) and the game's line once a zone is done.
+- **Match my game** on the Atlas: paste your Atlas screenshot with Ctrl+V, type a map name and click where it is.
+- **Settings**: **Back up** and **Restore** all your app data, **Copy bug report**, and a **loot filter update** notice when a new NeverSink filter is out.
+- The app's code is now packed and scrambled, so it is much harder to copy.
+
+# v1.12.1
 
 - The sidebar is sorted A to Z inside each group: your pages, Helpers, Tools and Websites.
 

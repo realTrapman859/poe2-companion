@@ -181,6 +181,7 @@ class AtlasView {
   setOnlyMine(on) { this.onlyMine = !!on; this.dirty = true; }
   _shown(n) { return !this.onlyMine || n.kind === 'hub' || this.done.has(n.id) || (this.mine && this.mine.has(n.id)); }
   setEditing(on) { this.editing = !!on; this.dirty = true; }
+  setPlacing(id) { this.placing = id || null; this.canvas.style.cursor = id ? 'crosshair' : 'grab'; }
   // Screenshot of the player's in-game Atlas drawn behind the map: { src, alpha, size, x, y } (x/y = offset, size = width in map units).
   setBackdrop(b) {
     this.bgOpts = b || null;
@@ -249,6 +250,12 @@ class AtlasView {
       if (!drag || !drag.moved) c.style.cursor = n ? (this.editing ? 'move' : 'pointer') : 'grab';
     });
     c.addEventListener('pointerup', (e) => {
+      if (drag && !drag.moved && this.placing) {
+        // "click where it is": put the chosen place on the spot you clicked (Match my game)
+        const r = c.getBoundingClientRect(), n = this.byId.get(this.placing);
+        if (n) { n.x = (e.clientX - r.left - this.ox) / this.s; n.y = (e.clientY - r.top - this.oy) / this.s; this.dirty = true; this.opts.onMoveNode && this.opts.onMoveNode(n); }
+        this.placing = null; this.opts.onPlaced && this.opts.onPlaced(n); drag = null; return;
+      }
       if (drag && !drag.moved) { const r = c.getBoundingClientRect(); const n = this._hit(e.clientX - r.left, e.clientY - r.top); if (n && n.kind !== 'hub') { this.sel = n; this.dirty = true; this.opts.onSelect && this.opts.onSelect(n); } }
       if (drag && drag.moved && drag.node && this.opts.onMoveNode) this.opts.onMoveNode(drag.node);
       if (drag && drag.moved && drag.bgMove && this.opts.onMoveBackdrop) this.opts.onMoveBackdrop(this.bgOpts);

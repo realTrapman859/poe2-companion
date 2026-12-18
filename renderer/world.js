@@ -145,20 +145,30 @@ class WorldView {
       ctx.font = `600 ${fs * 0.72}px 'Alegreya Sans', sans-serif`; ctx.strokeText(z.town ? 'Town' : `Level ${z.level}`, z.x, y + fs * 0.9); ctx.fillStyle = '#cbbf9f'; ctx.fillText(z.town ? 'Town' : `Level ${z.level}`, z.x, y + fs * 0.9);
     }
   }
+  // the game's own World screen pins (from the game files), with a drawn fallback until they load
+  _img(name) {
+    const C = (WorldView._imgs = WorldView._imgs || {});
+    if (!C[name]) { const i = new Image(); i.onload = () => { this.dirty = true; }; i.src = `assets/world/${name}.webp`; C[name] = i; }
+    return C[name].complete && C[name].naturalWidth ? C[name] : null;
+  }
   _icon(ctx, z) {
     const done = this.done.has(z.id), r = z.town ? 40 : 28, x = z.x, y = z.y;
     const halo = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 2.3); halo.addColorStop(0, done ? 'rgba(90,255,120,.5)' : z.town ? 'rgba(255,210,120,.45)' : 'rgba(120,180,255,.4)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = halo; ctx.fillRect(x - r * 2.3, y - r * 2.3, r * 4.6, r * 4.6);
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#121212'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = z.town ? '#e7c27a' : '#b89a62'; ctx.stroke();
-    if (z.town) {
-      ctx.fillStyle = done ? '#7dff95' : '#ffd98a';
-      ctx.beginPath(); ctx.moveTo(x - 18, y + 4); ctx.lineTo(x, y - 16); ctx.lineTo(x + 18, y + 4); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 12, y + 4, 24, 14);
+    const pin = this._img(z.town ? (done ? 'worldmapnodetownvisited' : 'worldmapnodetown') : z.wp ? (done ? 'worldmapnodewaypointvisited' : 'worldmapnodewaypoint') : (done ? 'worldmapnodevisited' : 'worldmapnode'));
+    if (pin) {
+      const k = (z.town ? 3.2 : 3.6) * r / Math.max(pin.naturalWidth, pin.naturalHeight);
+      ctx.drawImage(pin, x - pin.naturalWidth * k / 2, y - pin.naturalHeight * k / 2, pin.naturalWidth * k, pin.naturalHeight * k);
     } else {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#121212'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = z.town ? '#e7c27a' : '#b89a62'; ctx.stroke();
       const cg = ctx.createRadialGradient(x - 6, y - 7, 1, x, y, r * 0.64); cg.addColorStop(0, '#fff'); cg.addColorStop(0.45, done ? '#5cff7c' : '#8fc4ff'); cg.addColorStop(1, done ? '#1d7a32' : '#2b4f8c');
       ctx.beginPath(); ctx.arc(x, y, r * 0.64, 0, Math.PI * 2); ctx.fillStyle = cg; ctx.fill();
     }
-    if (z.wp && !z.town) { ctx.save(); ctx.translate(x + r * 0.85, y - r * 0.85); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#5fd0ff'; ctx.strokeStyle = '#0b2a3a'; ctx.lineWidth = 3; ctx.fillRect(-8, -8, 16, 16); ctx.strokeRect(-8, -8, 16, 16); ctx.restore(); }
-    if ((z.bosses || []).length) { ctx.font = '700 22px serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff6a55'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText('☠', x - r * 0.9, y - r * 0.6); ctx.fillText('☠', x - r * 0.9, y - r * 0.6); }
+    // boss portrait pin, like the game shows next to the area
+    const boss = (z.side || []).find((s) => s.kind === 'boss' && s.icon);
+    const bimg = boss && this._img(boss.icon);
+    if (bimg) { const b = r * 1.7; ctx.drawImage(bimg, x - r * 1.15 - b / 2, y - r * 1.0 - b / 2, b, b); }
+    else if ((z.bosses || []).length) { ctx.font = '700 22px serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff6a55'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText('☠', x - r * 0.9, y - r * 0.6); ctx.fillText('☠', x - r * 0.9, y - r * 0.6); }
     if (this.sel === z || this.hover === z) { ctx.beginPath(); ctx.arc(x, y, r + 12, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); }
   }
 }

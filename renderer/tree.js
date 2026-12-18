@@ -101,6 +101,8 @@ class TreeView {
     return [...this.planned].filter((id) => !this.taken.has(id) && this.nodes.get(id) && this.nodes.get(id).adj.some((a) => reach.has(a)))
       .map((id) => this.nodes.get(id));
   }
+  // how many points it takes to reach a node from what is taken now (path planner)
+  pathCost(id) { const n = this.nodes.get(id); if (!n || this.taken.has(id) || !this._visible(n)) return 0; const p = this._path(n, this.taken); return p ? p.length : null; }
   counts() {
     let main = 0, asc = 0;
     for (const id of this.taken) { const n = this.nodes.get(id); if (!n) continue; if (n.asc) { if (n.t !== 5) asc++; } else if (n.t !== 4) main++; }
@@ -392,6 +394,7 @@ class TreeView {
     // nodes
     const showIcons = this.s > 0.035 && this.sprite && this.sprite.complete;
     const matchSet = new Set(this.matches.map((m) => m.id));
+    const nextSet = new Set(this.planned.size ? this.nextToTake().map((m) => m.id) : []);
     const reach = new Set([...this.taken]);
     const near = (n) => n.adj.some((a) => reach.has(a) || a === this.cls.start || (this._ascStart() && a === this._ascStart()));
     for (const n of this.nodes.values()) {
@@ -418,6 +421,7 @@ class TreeView {
         ctx.beginPath(); ctx.arc(n.x, n.y, fr * 0.9, 0, Math.PI * 2); ctx.lineWidth = fr * 0.18; ctx.strokeStyle = state === 2 ? '#e7c27a' : '#6b6152'; ctx.stroke();
       }
       if (state === 1) { ctx.beginPath(); ctx.arc(n.x, n.y, fr + 8, 0, Math.PI * 2); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(140,200,255,.9)'; ctx.stroke(); }
+      if (nextSet.has(n.id)) { ctx.beginPath(); ctx.arc(n.x, n.y, fr + 20, 0, Math.PI * 2); ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,214,120,.95)'; ctx.stroke(); ctx.beginPath(); ctx.arc(n.x, n.y, fr + 32, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,190,80,.35)'; ctx.stroke(); }
       if (matchSet.has(n.id)) { ctx.beginPath(); ctx.arc(n.x, n.y, fr + 26, 0, Math.PI * 2); ctx.lineWidth = 12; ctx.strokeStyle = '#FF5DA2'; ctx.stroke(); }
       if (this.hover === n) { ctx.beginPath(); ctx.arc(n.x, n.y, fr + 14, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#ffffff'; ctx.stroke(); }
     }

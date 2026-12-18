@@ -103,6 +103,7 @@ const SITES = {
   mob: { name: 'Mobalytics', home: 'https://mobalytics.gg/poe-2', links: [['Home', 'https://mobalytics.gg/poe-2'], ['Tier list', 'https://mobalytics.gg/poe-2/tier-list'], ['Classes', 'https://mobalytics.gg/poe-2/classes']] },
   ninja: { name: 'poe.ninja', home: 'https://poe.ninja/poe2/builds', links: [['Builds', 'https://poe.ninja/poe2/builds'], ['Home', 'https://poe.ninja/poe2']] },
   filter: { name: 'FilterBlade', home: 'https://www.filterblade.xyz/?game=Poe2', links: [['Filter', 'https://www.filterblade.xyz/?game=Poe2'], ['Home', 'https://www.filterblade.xyz/']], note: 'Make your loot filter here, then press Download or Sync. Downloads go to your Path of Exile 2 filter folder.', tool: true },
+  gpt: { name: 'ChatGPT', home: 'https://chatgpt.com/', links: [['New chat', 'https://chatgpt.com/']], partition: 'persist:chatgpt', tool: true, gpt: true, note: 'This is the normal chatgpt.com website. Sign in with your own account; the sign-in stays only on this PC. The buttons copy your character info or paste a question into the message box. You always press Send yourself.' },
   db: { name: 'poe2db', home: 'https://poe2db.tw/us/', links: [['Home', 'https://poe2db.tw/us/'], ['Uniques', 'https://poe2db.tw/us/Unique_item'], ['Gems', 'https://poe2db.tw/us/Gem'], ['Passives', 'https://poe2db.tw/us/Passive_Skill_Tree']] }
 };
 
@@ -206,7 +207,8 @@ function renderRequired() {
 function renderSidebar() {
   const groups = [
     [null, [['builds', 'grid', 'Builds'], ['tree', 'tree', 'Skill Tree'], ['gear', 'helm', 'Gear'], ['atlas', 'atlas', 'Atlas'], ['progress', 'target', 'My Progress'], ['chars', 'users', 'Characters']]],
-    ['Helpers', [['larry', 'larry', 'Larry the Life Coach'], ['ai', 'spark', 'AI Helper']]],
+    ['Helpers', [['larry', 'larry', 'Larry the Life Coach'], ['ai', 'spark', 'AI Helper'], ['gpt', 'chat', 'ChatGPT']]],
+    ['Plan & track', [['buildcheck', 'shield', 'Build Check'], ['items', 'bag', 'Items'], ['leveling', 'route', 'Leveling'], ['tracker', 'pulse', 'Tracker']]],
     ['Tools', [['craft', 'anvil', 'Crafting Lab'], ['regex', 'search', 'Regex Builder'], ['timer', 'clock', 'Speedrun Timer'], ['notes', 'note', 'Notes']]],
     ['Websites', [['mob', 'globe', 'Mobalytics'], ['ninja', 'chart', 'poe.ninja'], ['db', 'book', 'poe2db'], ['filter', 'funnel', 'FilterBlade']]],
     [null, [['settings', 'gear', 'Settings']]]
@@ -217,7 +219,7 @@ function renderSidebar() {
   const n = allBuilds().filter((b) => S.newIds.has(b.id)).length;
   const navBtn = ([v, ic, label]) => `<button class="nav" data-act="go" data-v="${v}" aria-current="${S.view === v ? 'page' : 'false'}">${icon(ic)}<span class="nav-l">${label}</span>${v === 'builds' && n ? `<span class="tag">${n} NEW</span>` : ''}</button>`;
   void items;
-  $('#sidebar').innerHTML = groups.map(([title, it]) => (title ? `<div class="side-title">${title}</div>` : '') + it.map(navBtn).join('')).join('') +
+  $('#sidebar').innerHTML = `<button class="nav ksearch-btn" data-act="x-search" title="Search everything (Ctrl+K)">${icon('search')}<span class="nav-l">Search</span><kbd>Ctrl K</kbd></button>` + groups.map(([title, it]) => (title ? `<div class="side-title">${title}</div>` : '') + it.map(navBtn).join('')).join('') +
     (S.info.dev ? `<div class="side-sep"></div><button class="nav" data-act="go" data-v="dev" aria-current="${S.view === 'dev' ? 'page' : 'false'}">${icon('code')}Dev Panel<span class="tag">ONLY YOU</span></button>` : '') +
     `<div class="side-foot">${icon('shield')}<div><b>Ban-safe.</b> This app never touches the game, its files or your keys.</div></div>`;
 }
@@ -231,11 +233,12 @@ function render() {
   if (web) ensureSite(S.view);
   $('#sites').classList.toggle('on', web);
   document.querySelectorAll('.site').forEach((el) => el.classList.toggle('off', el.dataset.site !== S.view));
-  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, larry: viewLarry, craft: viewCraft, regex: viewRegex, timer: viewTimer, notes: viewNotes, gear: viewGear, atlas: viewAtlas, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
+  if (!web) $('#content').innerHTML = ({ builds: viewBuilds, tree: viewTree, ai: viewAI, larry: viewLarry, craft: viewCraft, regex: viewRegex, timer: viewTimer, notes: viewNotes, leveling: viewLeveling, buildcheck: viewBuildCheck, items: viewItems, tracker: viewTracker, gear: viewGear, atlas: viewAtlas, progress: viewProgress, chars: viewChars, settings: viewSettings, dev: viewDev }[S.view] || viewBuilds)();
   if (S.view === 'tree') mountTree();
   if (S.view === 'ai') afterAI();
   if (S.view === 'larry') afterLarry();
   if (S.view === 'atlas') mountAtlas();
+  afterExtras();
 }
 
 function viewBuilds() {
@@ -434,6 +437,7 @@ function viewSettings() {
         <p style="margin:0"><b>POE2 Companion</b> v${esc(S.info.version)} · © 2026 realTrapman859. All rights reserved.</p>
         <p style="margin:0" class="muted">Free, fan-made app. Not affiliated with or endorsed by Grinding Gear Games. "Path of Exile" and related names and art belong to Grinding Gear Games. Passive tree data and icons from Path of Building (PoE2), MIT license. Item pictures, base stats and lore come from the game's own files via the RePoE export. Fonts: Cinzel and Alegreya Sans (SIL Open Font License). The app's code, screens and designs may not be copied or reused without permission.</p>
       </section>
+      ${settingsExtras()}
       <section class="panel"><div class="label">Ban safety</div>
         <p style="margin:0" class="muted">POE2 Companion is its own window. It never reads game memory, never reads or changes game files (including the log), never sends key presses and never injects anything.</p>
       </section>
@@ -588,7 +592,8 @@ function showTip(n, x, y) {
   tip.innerHTML = `<div class="tt-h"><b>${esc(n.t === 4 ? (cur().cls || 'Start') : n.t === 5 ? n.asc : n.name)}</b><span>${kind}${n.asc && n.t !== 5 ? ' · ' + esc(n.asc) : ''}${st ? ' · ' + st : ''}</span></div>
     ${n.stats ? `<div class="tt-b">${esc(n.stats).replace(/\n/g, '<br>')}</div>` : ''}
     ${n.opts.length ? `<div class="tt-o">${opt ? `<div class="tt-chosen">Chosen: <b>${esc(opt[0])}</b><br>${esc(opt[1]).replace(/\n/g, '<br>')}</div>` : `<i>Select one option to allocate:</i>${n.opts.map((o, i) => `<div><span class="opt-n sm">${i + 1}</span> <b>${esc(o[0])}</b>${o[1] ? ': ' + esc(o[1]).replace(/\n/g, ' ') : ''}</div>`).join('')}`}</div>` : ''}
-    ${n.lore ? `<div class="tt-lore">${esc(n.lore).replace(/\n/g, '<br>')}</div>` : ''}`;
+    ${n.lore ? `<div class="tt-lore">${esc(n.lore).replace(/\n/g, '<br>')}</div>` : ''}
+    ${(() => { if (n.t === 4 || n.t === 5 || T.view.taken.has(n.id)) return ''; const k = T.view.pathCost(n.id); return k ? `<div class="tt-cost">${icon('route')} ${k} point${k > 1 ? 's' : ''} from your tree${S.treeMode === 'plan' ? ' · click to plan the path' : ''}</div>` : ''; })()}`;
   placeTip(tip, x, y);
 }
 // Campaign quest rewards around the centre ring: what this character has, and which option they picked.
@@ -853,8 +858,10 @@ function viewLarry() {
                 <div class="chips" style="justify-content:center">${LARRY_CHIPS.map((q) => `<button class="chip" data-act="larry-ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`}
         </div>
         ${L.err ? `<div class="msg-err" style="margin:0 16px">${esc(L.err)}</div>` : ''}
+        ${ocrCard()}
         <form class="ai-input" data-form="larry">
-          <textarea class="input" name="q" id="larry-q" rows="2" placeholder="Ask Larry anything, or paste an item (Ctrl+C in game)…"></textarea>
+          <button type="button" class="btn ghost icon" data-act="x-ocr-clip" title="Read a screenshot: press Windows + Shift + S, select part of the game, then press this (or just paste with Ctrl+V)" aria-label="Read a screenshot">${icon('image')}</button>
+          <textarea class="input" name="q" id="larry-q" rows="2" placeholder="Ask Larry anything, paste an item (Ctrl+C in game), or paste a screenshot (Windows + Shift + S)…"></textarea>
           <button class="btn primary" ${L.busy ? 'disabled' : ''}>${icon('send')} Send</button>
         </form>
       </section>
@@ -945,6 +952,7 @@ async function importCode(code, { targetId = null, name = '', source = null } = 
     save({ characters: [...S.data.characters, { id, name: name || (source && source.name) || cls || 'Imported', buildId: null, acts: {}, tree: [], gear: [], notes: '', ...fields, passives: { taken: p.taken, planned: [] } }] });
   }
   saveSettings({ activeChar: id });
+  try { addSnapshot(id, true); } catch (_) {}
   if (T.view) T.view.cls = null; // re-centre the tree on the new class
   return { id, parsed: p };
 }
@@ -1170,9 +1178,10 @@ function atlasMatchPanel() {
     ${AT.match ? `
       <ol class="howto">
         <li>In the game, open your Atlas and take a screenshot (<b>Win + Shift + S</b> or Print Screen), then save it.</li>
-        <li>Press <b>Add my Atlas screenshot</b>. It shows behind this map.</li>
-        <li>Press <b>Move places</b> and drag each place onto where it is in your screenshot.</li>
+        <li>Press <b>Ctrl+V</b> here to paste it (or <b>Add my Atlas screenshot</b> to pick a saved file). It shows behind this map.</li>
+        <li>Pick a place below and click where it is on your screenshot. Or press <b>Move places</b> and drag them.</li>
       </ol>
+      <form class="row" data-form="atlas-place"><input class="input grow" name="n" list="atlas-names" placeholder="Place name (e.g. Burial Bog)" required><datalist id="atlas-names">${((AT.data && AT.data.areas) || []).map((x) => `<option value="${esc(x.name)}">`).join('')}</datalist><button class="btn small ${AT.placing ? 'primary' : ''}">${AT.placing ? 'Now click on the map…' : 'Place it'}</button></form>
       <div class="row wrap">
         <button class="btn small ${AT.editing ? 'primary' : ''}" data-act="atlas-edit">${AT.editing ? '✓ Done moving' : '✥ Move places'}</button>
         <button class="btn small" data-act="atlas-bg">${icon('import')} ${AT.bgSrc ? 'Change screenshot' : 'Add my Atlas screenshot'}</button>
@@ -1244,7 +1253,8 @@ async function mountWorld() {
 function zoneTip(z, x, y) {
   const tip = document.getElementById('atlas-tip'); if (!tip) return;
   if (!z) { tip.hidden = true; return; }
-  tip.innerHTML = `<div class="tt-h"><b>${esc(z.name)}</b><span>${z.town ? 'Town' : 'Level ' + z.level}${z.wp ? ' · Waypoint' : ''}${zonesDone().includes(z.id) ? ' · Done' : ''}</span></div>${z.desc ? `<div class="tt-lore">${esc(z.desc)}</div>` : ''}${(z.bosses || []).length ? `<div class="tt-b">Boss: ${esc(z.bosses.join(', '))}</div>` : ''}`;
+  tip.innerHTML = `<div class="tt-h"><b>${esc(z.name)}</b><span>${z.town ? 'Town' : 'Level ' + z.level}${z.wp ? ' · Waypoint' : ''}${zonesDone().includes(z.id) ? ' · Done' : ''}</span></div>${z.desc ? `<div class="tt-lore">${esc(z.desc)}</div>` : ''}${(z.side || []).length ? `<div class="tt-side">${z.side.map((x) => `<div class="side-row">${x.icon ? `<img src="assets/world/${esc(x.icon)}.webp" alt="" loading="lazy">` : `<span class="side-dot k-${esc(x.kind)}"></span>`}<span>${esc(x.name)}</span><small>${esc({ boss: 'Boss', chest: 'Chest', rare: 'Rare monster', loot: 'Loot', camp: 'Camp', quest: 'Quest', ritual: 'Ritual', expedition: 'Expedition', rune: 'Runestones', exit: 'Exit' }[x.kind] || '')}</small></div>`).join('')}</div>`
+    : (z.bosses || []).length ? `<div class="tt-b">Boss: ${esc(z.bosses.join(', '))}</div>` : ''}${z.after && zonesDone().includes(z.id) ? `<div class="tt-lore">${esc(z.after)}</div>` : ''}`;
   tip.hidden = false;
   const page = document.querySelector('.tree-page').getBoundingClientRect();
   let left = x - page.left + 18; if (left + 320 > page.width) left = x - page.left - 330;
@@ -1289,6 +1299,7 @@ async function mountAtlasMap() {
     AT.loading = false;
     AT.view = new AtlasView(AT.data, {
       onSelect: () => refreshAtlasSide(),
+      onPlaced: (n) => { AT.placing = null; if (n) toast(`${n.name} placed. Pick the next one.`); refreshAtlasSide(); },
       onMoveNode: (n) => { saveAtlas({ pos: { ...(atlasOf().pos || {}), [n.id]: [Math.round(n.x), Math.round(n.y)] } }); AT.view.setPositions(atlasOf().pos); refreshAtlasSide(); },
       onMoveBackdrop: (b) => saveAtlas({ bg: { ...(atlasOf().bg || {}), x: Math.round(b.x), y: Math.round(b.y) } }),
       onHover: (n, x, y) => atlasTip(n, x, y)
@@ -1333,6 +1344,7 @@ function buildSites() {
         <button class="btn icon ghost" data-act="web-reload" data-s="${k}" aria-label="Reload page">${icon('refresh')}</button>
         ${s.links.map(([n, u]) => `<button class="btn small ghost" data-act="web-go" data-s="${k}" data-u="${u}">${n}</button>`).join('')}
         <div class="url" id="url-${k}">${s.home}</div>
+        ${s.gpt ? `<button class="btn small" data-act="x-gpt-copy" title="Copy your character, gear, tree and skills as text">${icon('copy')} Copy my character info</button><button class="btn small primary" data-act="x-gpt-ask" title="Paste a question about your build into ChatGPT's message box">${icon('chat')} Ask about my build</button>` : ''}
         ${s.pob ? `<button class="btn small primary" data-act="copy-pob" title="Copy your character's Path of Building code, then paste it into this site's PoB import">${icon('bookmark')} Copy my PoB code</button>` : ''}
         ${s.note ? `<span class="muted webnote" title="${esc(s.note)}">${icon('info')} How it works</span>` : ''}
         <span id="imp-${k}" ${s.pob || s.tool ? 'hidden' : ''}><button class="btn small primary" data-act="web-import" data-s="${k}" title="Bring this character's level, tree, gear and skills into the app">${icon('import')} Import this character</button></span>
@@ -1350,7 +1362,8 @@ function ensureSite(k) {
   if (!inApp || webOf(k)) return;
   const wrap = document.getElementById('wrap-' + k); if (!wrap) return;
   const wv = document.createElement('webview');
-  wv.id = 'wv-' + k; wv.setAttribute('partition', 'persist:web'); wv.setAttribute('src', pendingUrl[k] || SITES[k].home);
+  wv.id = 'wv-' + k; wv.setAttribute('partition', SITES[k].partition || 'persist:web');
+  if (SITES[k].gpt) wv.setAttribute('allowpopups', ''); wv.setAttribute('src', pendingUrl[k] || SITES[k].home);
   wv.setAttribute('webpreferences', 'backgroundThrottling=yes, spellcheck=no');
   wrap.innerHTML = ''; wrap.appendChild(wv);
   const upd = () => { const u = document.getElementById('url-' + k); try { if (u) u.textContent = wv.getURL(); } catch (_) {} importButton(k); };
@@ -1673,7 +1686,7 @@ const ACTIONS = {
   }
 };
 
-Object.assign(ACTIONS, TOOL_ACTIONS);
+Object.assign(ACTIONS, TOOL_ACTIONS, EXTRA_ACTIONS);
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el) { if (S.charMenu && !e.target.closest('.menu')) { S.charMenu = false; renderTitle(); } return; }
@@ -1739,7 +1752,7 @@ document.addEventListener('keydown', (e) => {
   applyOverlay();
 }, true);
 document.addEventListener('input', (e) => {
-  if (toolsInput(e)) return;
+  if (toolsInput(e) || extrasInput(e)) return;
   if (e.target.dataset && e.target.dataset.zoom != null) {
     const f = +e.target.value; const v = document.getElementById('zoom-val'); if (v) v.textContent = Math.round(f * 100) + '%';
     clearTimeout(S.zoomT); S.zoomT = setTimeout(() => { saveSettings({ zoom: f }); bridge.setZoom && bridge.setZoom(f); }, 250);
@@ -1773,7 +1786,7 @@ document.addEventListener('input', (e) => {
   }
 });
 document.addEventListener('change', (e) => {
-  if (toolsInput(e)) return;
+  if (toolsInput(e) || extrasInput(e)) return;
   const t = e.target, k = t.dataset.chg, c = S.data && cur();
   if (!k) return;
   if (k === 'atlas-mine') { saveAtlas({ onlyMine: t.checked }); AT.view && AT.view.setOnlyMine(t.checked); refreshAtlasSide(); return; }
@@ -1793,7 +1806,8 @@ document.addEventListener('change', (e) => {
 document.addEventListener('submit', async (e) => {
   const f = e.target, kind = f.dataset.form; if (!kind) return;
   e.preventDefault();
-  if (toolsSubmit(kind, f)) return;
+  if (toolsSubmit(kind, f) || extrasSubmit(kind, f)) return;
+  if (kind === 'atlas-place') { const nm = String(new FormData(f).get('n') || '').trim().toLowerCase(); const a = ((AT.data && AT.data.areas) || []).find((x) => x.name.toLowerCase() === nm) || ((AT.data && AT.data.areas) || []).find((x) => x.name.toLowerCase().includes(nm)); if (!a) { toast('No place with that name.', true); return; } AT.placing = a.id; AT.view && AT.view.setPlacing(a.id); refreshAtlasSide(); toast(`Now click where ${a.name} is on your screenshot.`); return; }
   const v = Object.fromEntries(new FormData(f).entries());
   const c = cur();
   if (kind === 'step') { saveChar({ tree: [...(c.tree || []), { lv: Math.min(100, Math.max(1, +v.lv || 1)), text: v.text.trim(), done: false }] }); render(); }
@@ -1854,9 +1868,9 @@ function loadFonts() {}
   bridge.onUpdateReady(() => { S.updProgress = 100; renderBanner(); });
   bridge.onUpdateError((m) => { if (S.updProgress != null) { S.updProgress = null; toast('Update failed: ' + m, true); render(); } });
   bridge.onBuildsUpdated((list) => { setBuilds(list); render(); });
-  if (bridge.onSmokeView) bridge.onSmokeView((v) => { if (v.startsWith('world:')) { S.view = 'atlas'; AT.mode = +v.slice(6); render(); return; } if (v.startsWith('ask:')) { S.view = 'larry'; render(); larrySend(v.slice(4)); return; } S.view = v; render(); });
+  if (bridge.onSmokeView) bridge.onSmokeView((v) => { if (smokeExtras(v)) return; if (v.startsWith('world:')) { S.view = 'atlas'; AT.mode = +v.slice(6); render(); return; } if (v.startsWith('ask:')) { S.view = 'larry'; render(); larrySend(v.slice(4)); return; } S.view = v; render(); });
   if (bridge.onTimerKey) { bridge.onTimerKey((k) => timerAct(k)); applyTimerKeys(); }
-  if (!['builds','tree','gear','atlas','progress','chars','settings','dev','ai','larry','craft','regex','timer','notes'].includes(S.view) && !SITES[S.view]) S.view = 'builds';
+  if (!['builds','tree','gear','atlas','progress','chars','settings','dev','ai','larry','craft','regex','timer','notes','leveling','buildcheck','items','tracker'].includes(S.view) && !SITES[S.view]) S.view = 'builds';
   if (bridge.overlay) bridge.overlay.onState((on) => { S.overlay = on; document.body.classList.toggle('overlay-mode', on); });
   try { A.saved = await bridge.ai.saved(); A.gpt = await bridge.ai.gptStatus(); } catch (_) {}
   bridge.ai.onChunk(({ id, text }) => {
@@ -1865,6 +1879,7 @@ function loadFonts() {}
     const el = document.getElementById('msg-' + (A.chat.length - 1));
     if (el) { el.innerHTML = md(m.content); const box = document.getElementById('ai-msgs'); if (box) box.scrollTop = box.scrollHeight; }
   });
+  extrasIcons(); extrasStart();
   render();
   S.started = true;
   if (bridge.ready) bridge.ready(Math.round(performance.now() - BOOT_T));
@@ -1903,8 +1918,15 @@ function makeMockApi() {
     getItems: async () => (await fetch('../data/items-data.json')).json(),
     getCraft: async () => (await fetch('../data/craft-data.json')).json(),
     copyText: async () => true,
-    kb: { pack: async () => ({ ok: true, ...(await (await fetch('../data/larry-knowledge.json')).json()) }), search: async () => ({ results: [{ title: 'Spirit', url: 'https://www.poe2wiki.net/wiki/Spirit', text: 'Spirit is a resource...' }] }), news: async () => ({ ok: true, items: [{ title: 'Path of Exile 2: 1.0.1 Patch Notes', url: 'https://store.steampowered.com/news/app/2694490', date: '2026-12-16', text: 'Fixes and balance changes.' }] }) },
+    kb: { patchNotes: async () => ({ ok: true, items: [{ title: 'Path of Exile 2 1.0.5 Patch Notes', url: 'https://www.pathofexile.com', date: '2026-12-15', text: 'Lightning Arrow now deals 10% more damage.\nDeadeye: Gathering Winds now grants Tailwind more often.\nFixed a bug.' }] }), pack: async () => ({ ok: true, ...(await (await fetch('../data/larry-knowledge.json')).json()) }), search: async () => ({ results: [{ title: 'Spirit', url: 'https://www.poe2wiki.net/wiki/Spirit', text: 'Spirit is a resource...' }] }), news: async () => ({ ok: true, items: [{ title: 'Path of Exile 2: 1.0.1 Patch Notes', url: 'https://store.steampowered.com/news/app/2694490', date: '2026-12-16', text: 'Fixes and balance changes.' }] }) },
     patchNotes: async () => '',
+    getExtras: async () => (await fetch('../data/extras-data.json')).json(),
+    ocr: async () => ({ ok: true, lines: [{ text: 'Life 1,234' }, { text: 'Fire Resistance 75%' }, { text: 'The Grelwood' }] }),
+    pobFetch: async (c) => ({ ok: true, code: c }), filterLatest: async () => ({ ok: true, version: '0.9.3' }), onFilterSaved: noop(),
+    copyImage: async () => true, readClipboardImage: async () => null, savePng: async () => ({ ok: false }),
+    backup: async () => ({ ok: false }), restore: async () => ({ ok: false }), bugReport: async () => ({ ok: true }),
+    mini: { toggle: async (on) => !!on, setKey: async (k) => ({ ok: true, key: k }), onState: noop(), act: async () => true, resize: async () => true },
+    gptWeb: { signOut: async () => true, paste: async () => true },
     parsePob: async () => { throw new Error('Only works in the app.'); },
     readClipboard: async () => '',
     ai: {
