@@ -28,8 +28,9 @@ async function patchVersion() {
   const tries = [['patch.pathofexile2.com', 13060, [1, 7]], ['patch.pathofexile2.com', 13060, [1, 6]], ['patch.pathofexile.com', 12995, [1, 7]]];
   for (const [h, p, b] of tries) {
     const buf = await ask(h, p, b);
-    for (const txt of [buf.toString('utf16le'), buf.toString('latin1')]) {
-      const m = [...txt.matchAll(/\/(\d+\.\d+\.\d+\.\d+(?:\.\d+)?)\//g)].map((x) => x[1]).find((v) => !v.startsWith('3.'));
+    console.log(buf.toString('hex'));
+    for (const txt of [buf.toString('utf16le'), buf.subarray(1).toString('utf16le'), buf.toString('latin1').replace(/\0/g, '')]) {
+      const m = [...txt.matchAll(/(\d+\.\d+\.\d+\.\d+(?:\.\d+)?)/g)].map((x) => x[1]).find((v) => !v.startsWith('3.'));
       console.log(`${h}:${p} [${b}] -> ${buf.length} bytes ${m || ''}`);
       if (m) return m;
     }
