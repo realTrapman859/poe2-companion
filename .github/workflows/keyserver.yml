@@ -46,7 +46,7 @@ jobs:
       - name: Tell the app where the key server is
         if: steps.s.outputs.go == 'yes'
         run: |
-          for i in 1 2 3 4 5 6; do PUB=$(curl -s "$URL/status" | jq -c '.pub // empty'); [ -n "$PUB" ] && break; sleep 5; done
+          for i in $(seq 1 24); do PUB=$(curl -s "$URL/status" | jq -c '.pub // empty' 2>/dev/null || true); [ -n "$PUB" ] && break; echo "waiting for the new address to go live ($i)"; sleep 5; done
           if [ -z "$PUB" ]; then echo "The key server did not answer."; exit 1; fi
           echo "{\"url\":\"$URL\",\"pub\":$PUB,\"updated\":\"$(date -u +%FT%TZ)\"}" > keyserver.json
           cat keyserver.json
