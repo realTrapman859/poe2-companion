@@ -50,5 +50,6 @@ jobs:
           if [ -z "$PUB" ]; then echo "The key server did not answer."; exit 1; fi
           echo "{\"url\":\"$URL\",\"pub\":$PUB,\"updated\":\"$(date -u +%FT%TZ)\"}" > keyserver.json
           cat keyserver.json
-          SHA=$(gh api repos/realTrapman859/poe2-companion-releases/contents/keyserver.json -q .sha 2>/dev/null || true)
-          gh api -X PUT repos/realTrapman859/poe2-companion-releases/contents/keyserver.json -f message="Key server address" -f content="$(base64 -w0 keyserver.json)" ${SHA:+-f sha=$SHA} -q .content.path
+          ARGS=(-X PUT repos/realTrapman859/poe2-companion-releases/contents/keyserver.json -f message="Key server address" -f content="$(base64 -w0 keyserver.json)")
+          if gh api repos/realTrapman859/poe2-companion-releases/contents/keyserver.json >/dev/null 2>&1; then ARGS+=(-f sha="$(gh api repos/realTrapman859/poe2-companion-releases/contents/keyserver.json -q .sha)"); fi
+          gh api "${ARGS[@]}" -q .content.path
