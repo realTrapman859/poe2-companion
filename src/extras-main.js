@@ -43,9 +43,14 @@ $dec = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([
 $bmp = Await ($dec.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
 $res = Await ($eng.RecognizeAsync($bmp)) ([Windows.Media.Ocr.OcrResult])
 Write-Output ('OCR_MAX ' + [Windows.Media.Ocr.OcrEngine]::MaxImageDimension)
-foreach ($l in $res.Lines) { $r = $l.Words[0].BoundingRect; $lx = [int]($r.X); $ly = [int]($r.Y); Write-Output ('{0}|{1}|{2}' -f $lx, $ly, $l.Text) }
+foreach ($l in $res.Lines) {
+  $lx = 0; $ly = 0
+  foreach ($w in $l.Words) { $r = $w.BoundingRect; $lx = [int][Math]::Round([double]$r.X); $ly = [int][Math]::Round([double]$r.Y); break }
+  Write-Output ('{0}|{1}|{2}' -f $lx, $ly, $l.Text)
+}
 $stream.Dispose()
 `;
+let log = () => {};
 function ocrImage(dataUrl) {
   return new Promise((resolve) => {
     if (process.platform !== 'win32') return resolve({ ok: false, error: 'Reading pictures uses the text reader built into Windows.' });
@@ -69,7 +74,7 @@ function ocrImage(dataUrl) {
       if (/NO_OCR_LANGUAGE/.test(out)) return resolve({ ok: false, error: 'Windows has no text-reading language installed. Add English in Windows Settings > Time & language > Language.' });
       const lines = out.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('OCR_MAX'))
         .map((l) => { const x = /^(-?\d+)\|(-?\d+)\|(.*)$/.exec(l); return x ? { x: +x[1], y: +x[2], text: x[3] } : { x: 0, y: 0, text: l }; });
-      if (code !== 0 && !lines.length) return resolve({ ok: false, error: (err.split('\n').find((l) => l.trim()) || 'The text reader did not answer.').slice(0, 300) });
+      if (code !== 0 && !lines.length) { log('text reader error: ' + err.replace(/\s+/g, ' ').slice(0, 900)); return resolve({ ok: false, error: (err.split('\n').find((l) => l.trim()) || 'The text reader did not answer.').slice(0, 300) }); }
       resolve({ ok: true, lines });
     });
     p.on('error', (e) => { clearTimeout(t); resolve({ ok: false, error: e.message }); });
@@ -134,7 +139,8 @@ function miniWindow(log) {
 }
 
 const isGpt = (ses) => { try { return /[\\/]Partitions[\\/]chatgpt$/i.test(ses.getStoragePath() || ''); } catch (_) { return false; } };
-function register({ getWin, getStore, log, send }) {
+function register({ getWin, getStore, log: logFn, send }) {
+  log = logFn;
   ipcMain.handle('extras:get', () => readJson('extras-data.json'));
   ipcMain.handle('mapdata:get', () => { try { return readJson('map-pins.json'); } catch (_) { return null; } });
   ipcMain.handle('ocr:read', async (_e, dataUrl) => { const r = await ocrImage(dataUrl); log('picture read', r.ok ? (r.lines.length + ' lines') : r.error); return r; });
