@@ -43,7 +43,7 @@ $dec = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([
 $bmp = Await ($dec.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
 $res = Await ($eng.RecognizeAsync($bmp)) ([Windows.Media.Ocr.OcrResult])
 Write-Output ('OCR_MAX ' + [Windows.Media.Ocr.OcrEngine]::MaxImageDimension)
-foreach ($l in $res.Lines) { $r = $l.Words[0].BoundingRect; Write-Output ('{0}|{1}|{2}' -f [int]$r.X, [int]$r.Y, $l.Text) }
+foreach ($l in $res.Lines) { $r = $l.Words[0].BoundingRect; $lx = [int]($r.X); $ly = [int]($r.Y); Write-Output ('{0}|{1}|{2}' -f $lx, $ly, $l.Text) }
 $stream.Dispose()
 `;
 function ocrImage(dataUrl) {
@@ -218,8 +218,12 @@ function register({ getWin, getStore, log, send }) {
       cb((perm === 'media' || perm === 'clipboard-sanitized-write') && /^https:\/\/([a-z0-9-]+\.)*chatgpt\.com\//i.test(u));
     });
     ses.on('will-download', (_ev, item) => { item.setSaveDialogOptions({ title: 'Save file from ChatGPT', defaultPath: path.join(app.getPath('downloads'), item.getFilename()) }); });
-    const st = getStore().get().settings || {};
-    if (st.mini && st.mini.key) { try { if (globalShortcut.register(st.mini.key, () => toggleMini())) miniKey = st.mini.key; } catch (_) {} }
+    // the app's save file is opened a moment later by main.js
+    setTimeout(() => {
+      const store = getStore(); if (!store) return;
+      const st = store.get().settings || {};
+      if (st.mini && st.mini.key) { try { if (globalShortcut.register(st.mini.key, () => toggleMini())) miniKey = st.mini.key; } catch (_) {} }
+    }, 1500);
   });
   ipcMain.handle('gptweb:signOut', async () => { const ses = session.fromPartition('persist:chatgpt'); await ses.clearStorageData(); await ses.clearCache(); return true; });
   ipcMain.handle('gptweb:paste', (_e, { id, text }) => {
